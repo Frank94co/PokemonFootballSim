@@ -36,7 +36,7 @@ class ManagementTest(unittest.TestCase):
         self.assertGreater(s.query(PlayerMovement).filter_by(kind="transfer").count(),0)
         self.assertEqual(sum(a.transfers_in for a in s.query(SeasonAccount)),sum(a.transfers_out for a in s.query(SeasonAccount)))
         for a in s.query(SeasonAccount):
-            self.assertEqual(a.closing,a.opening+a.gate+a.tv+a.sponsors+a.prizes+a.transfers_in-a.wages-a.operations-a.academy_cost-a.transfers_out)
+            self.assertEqual(a.closing,a.opening+a.gate+a.tv+a.sponsors+a.prizes+a.commercial_income+a.international_income+a.transfers_in+a.owner_funding-a.wages-a.operations-a.academy_cost-a.transfers_out-a.facility_cost-a.travel_cost-a.capital_expenditure-a.debt_interest)
             self.assertEqual(a.closing,s.get(TeamFinance,a.team_id).balance)
         for t in s.query(Team):
             roster=[p for p in t.players if p.is_active]

@@ -78,7 +78,7 @@ with get_db() as _db:
         latest=johto_reform.latest_male(_db)
         if latest is not None:repair_unplayed_cup(_db,latest)
         _db.commit()
-app = FastAPI(title="Ligas Pokémon — FIFP", version="1.11.0")
+app = FastAPI(title="Ligas Pokémon — FIFP", version="1.12.0")
 
 # ─────────────────────────────────────────────────────────────────
 # HELPERS

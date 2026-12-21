@@ -20,7 +20,7 @@ def value(p,year):
     a=age(p,year) or 25
     return max(1000,int(460*(max(15,p.overall or 50)/25)**5 * (1.2 if a<23 else 1 if a<30 else .5)))
 def wage(p,year,d,region,gender):
-    return max(1000,int(tier(region,gender,d)*.022*(.5+(p.overall or 50)/100)))
+    return max(120,int(tier(region,gender,d)*.022*(.5+(p.overall or 50)/100)))
 def membership(s,region,gender,year):
     return dict(s.query(TeamSeason.team_id,Competition.division).join(Season,TeamSeason.season_id==Season.id)
           .join(Competition,Season.competition_id==Competition.id).join(Country,Country.id==Competition.country_id)
@@ -41,12 +41,10 @@ def process_offseason(s,region,gender,year):
     prospects=defaultdict(list)
     for p in s.query(AcademyProspect).filter(AcademyProspect.team_id.in_(ids),AcademyProspect.status=="academy"):
         prospects[p.team_id].append(p)
-    points=dict(s.query(Standing.team_id,func.sum(Standing.points)).join(Season).join(Competition).join(Country)
-        .filter(Country.code==region,Competition.gender==gender,Competition.type==CompetitionType.LEAGUE,Season.name==str(year))
-        .group_by(Standing.team_id))
-    homegames=dict(s.query(Match.home_team_id,func.count(Match.id)).join(Season).join(Competition).join(Country)
-        .filter(Country.code==region,Competition.gender==gender,Season.name==str(year),Match.status==MatchStatus.FINISHED)
-        .group_by(Match.home_team_id))
+    from commercial_economy import prepare,annual
+    from institution_management import administration_teams
+    blocked=administration_teams(s)
+    profiles,sponsors,metrics,standings,international=prepare(s,region,gender,year,old,new,teams,tier)
     rng=random.Random(f"management:{region}:{gender}:{year}")
     ledgers={};rosters={};before={}
     book=ContractBook(s,ids)
@@ -79,7 +77,7 @@ def process_offseason(s,region,gender,year):
         used={(p.first_name,p.last_name) for p in rosters[t.id]}|{(p.first_name,p.last_name) for p in prospects[t.id]}
         a,b=generate_name(region,gender,rng=rng,used=used)
         base=max(28,min(79,avg(rosters[t.id])-rng.uniform(5,15)))
-        potential=min(96,base+rng.uniform(8,22)+(3 if t.city=="Malva" else 0))
+        potential=min(96,base+rng.uniform(8,22)+(3 if t.city=="Malva" else 0)+profiles[t.id].academy_level*.35)
         p=AcademyProspect(team_id=t.id,name=a+" "+b,first_name=a,last_name=b,birth_year=birth_year,
                           position=pos,overall=round(base,1),potential=round(potential,1),intake_year=nxt,status="academy")
         s.add(p);prospects[t.id].append(p);return p
@@ -96,15 +94,15 @@ def process_offseason(s,region,gender,year):
             f=TeamFinance(team_id=tid,balance=base);s.add(f);finances[tid]=f
         # No fictitious income for a new replacement club that did not play the season.
         exists=tid in old
-        gate=int(base*.30*min(1.4,homegames.get(tid,0)/15)) if exists else 0
-        tv=int(base*.40) if exists else 0;sponsor=int(base*(.40+(.30 if "Corona Dorada" in t.name and region=="JHT" else 0))) if exists else 0
-        prize=int(base*.20*min(1,points.get(tid,0)/75)) if exists else 0
         wages=(sum(book.current[p.id].annual_wage for p in roster)+payroll_adjustments[tid]) if exists else 0
         ops=int(base*.24) if exists else 0
         youth=int(base*(.07 if t.city=="Malva" else .04)) if tid in new and roster else 0
-        closing=f.balance+gate+tv+sponsor+prize-wages-ops-youth
-        ledger=SeasonAccount(team_id=tid,year=year,division=d,opening=f.balance,gate=gate,tv=tv,sponsors=sponsor,prizes=prize,
-                             wages=wages,operations=ops,academy_cost=youth,transfers_in=0,transfers_out=0,closing=closing)
+        commercial=annual(s,t,profiles[tid],sponsors.get(tid),metrics[tid],standings.get(tid),international[tid],
+                          region,gender,year,d,new.get(tid),base,f.balance,wages,youth,ops,tier,tid in blocked) if exists else {
+            k:0 for k in ("gate","tv","sponsors","prizes","commercial_income","international_income","facility_cost","travel_cost","capital_expenditure")}
+        closing=f.balance+sum(commercial[k] for k in ("gate","tv","sponsors","prizes","commercial_income","international_income"))-wages-ops-youth-sum(commercial[k] for k in ("facility_cost","travel_cost","capital_expenditure"))
+        ledger=SeasonAccount(team_id=tid,year=year,division=d,opening=f.balance,
+                             wages=wages,operations=ops,academy_cost=youth,transfers_in=0,transfers_out=0,closing=closing,**commercial)
         s.add(ledger);ledgers[tid]=ledger;f.balance=closing
         if tid not in new:
             for p in list(roster):release(t,p,"retired" if (age(p,nxt) or 0)>=35 else "released")
@@ -131,12 +129,12 @@ def process_offseason(s,region,gender,year):
         # Young first-team players develop, veterans decline; attributes follow overall.
         for player in roster:
             years=age(player,nxt) or 25
-            change=rng.uniform(.5,2.4) if years<=23 else rng.uniform(-.35,.55) if years<31 else rng.uniform(-2.3,-.6)
+            change=rng.uniform(.5,2.4)+profiles[tid].training_level*.06 if years<=23 else rng.uniform(-.35,.55) if years<31 else rng.uniform(-2.3,-.6)
             for field in ("overall","pace","shooting","passing","defending"):
                 v=getattr(player,field) or 50
                 setattr(player,field,round(max(25,min(97,v+change)),1))
         for p in prospects[tid]:
-            p.overall=round(min(p.potential,p.overall+rng.uniform(1,4)),1)
+            p.overall=round(min(p.potential,p.overall+rng.uniform(1,4)+profiles[tid].academy_level*.08),1)
         mature=[p for p in prospects[tid] if nxt-p.birth_year>=18]
         for p in mature:
             same=[x for x in roster if x.position==p.position and not x.is_titular]
@@ -164,8 +162,6 @@ def process_offseason(s,region,gender,year):
             if not p.is_titular and (age(p,nxt) or 99)<=29:
                 offers[(p.position,new[tid])].append((tid,p))
     for arr in offers.values():arr.sort(key=lambda row:(-(row[1].overall or 0),row[0],row[1].id))
-    from institution_management import administration_teams
-    blocked=administration_teams(s)
     sold=set(); bought=set();max_div=max(new.values())
     for tid in sorted(new,key=lambda i:(new[i],i)):
         t=teams[tid];d=new[tid];f=finances[tid]

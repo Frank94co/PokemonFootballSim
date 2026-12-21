@@ -58,10 +58,20 @@ def router_management(engine):
                     "reviews":[{"year":h.year,"balance":h.balance,"debt":h.debt,"funding":h.owner_funding,"interest":h.interest,"status":h.status,
                      "successor":s.get(Club,h.successor_club_id).name if h.successor_club_id else None} for h in history]}
             def asdict(a):return {c.name:getattr(a,c.name) for c in a.__table__.columns if c.name!="id"}
+            cp=s.get(CommercialProfile,tid)
+            commercial=None
+            if cp:
+                season_metrics=s.query(CommercialSeason).filter_by(team_id=tid).order_by(CommercialSeason.year.desc()).all()
+                sponsorships=s.query(Sponsorship).filter_by(team_id=tid).order_by(Sponsorship.start_year.desc()).all()
+                sponsor_names={sp.id:sp.name for sp in sponsorships}
+                settlements=s.query(FifpClubSettlement,FifpEdition.year).join(FifpEdition,FifpEdition.id==FifpClubSettlement.edition_id).filter(FifpClubSettlement.team_id==tid).order_by(FifpEdition.year.desc()).all()
+                commercial={"profile":asdict(cp),"sponsorships":[asdict(sp) for sp in sponsorships],
+                    "seasons":[dict(asdict(x),sponsor=sponsor_names.get(x.sponsor_id),average_attendance=round(x.attendance/max(1,x.home_matches)),occupancy=round(100*x.attendance/max(1,x.capacity*x.home_matches),1)) for x in season_metrics],
+                    "fifp":[{"edition":edition,"account_year":x.account_year,"amount":x.amount} for x,edition in settlements]}
             return {"id":tid,"name":t.name,"city":t.city,"stadium":t.stadium,"founded":t.founded,"region":region,"gender":t.gender,
                 "year":year,"division":div,"active":t.is_active,"parent":t.parent_team.name if t.parent_team else None,
                 "institution":t.club.name if t.club else t.name,"history":t.club.status_note if t.club else None,"attack":t.attack,"defense":t.defense,
-                "institution_finance":institution,"loans":[dict(asdict(l),player=s.get(Player,l.player_id).full_name,lender=allnames.get(l.lender_id),borrower=allnames.get(l.borrower_id)) for l in loanrows],
+                "commercial":commercial,"institution_finance":institution,"loans":[dict(asdict(l),player=s.get(Player,l.player_id).full_name,lender=allnames.get(l.lender_id),borrower=allnames.get(l.borrower_id)) for l in loanrows],
                 "balance":f.balance if f else None,"accounts":[asdict(x) for x in accounts],
                 "players":[{"id":p.id,"name":p.full_name,"number":p.dorsal,"position":p.position,"age":age(p,year),"overall":p.overall,"nationality":p.nationality,
                             "value":value(p,year),"wage":active_loans[p.id].borrower_wage if p.id in active_loans else current[p.id].annual_wage if p.id in current else wage(p,year,div,region,t.gender),"loan_from":allnames.get(active_loans[p.id].lender_id) if p.id in active_loans else None,"contract":asdict(current[p.id]) if p.id in current else None} for p in sorted(t.players,key=lambda x:x.dorsal or 999) if p.is_active],

@@ -1,4 +1,4 @@
-# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.11.0 — Cesiones y economía institucional)
+# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.12.0 — Economía comercial, asistencia e instalaciones)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.
 
@@ -756,3 +756,18 @@ Actualización aditiva de SQLite: copiar primero la base de datos existente y co
 - En Gestión > Institución: propietario, reserva disponible, situación, deuda neta, secciones, revisión anual y vínculo con el predecesor. En Economía se distinguen aportes e intereses.
 
 Pruebas específicas: `python -m unittest test_institution_loans`. Para ejecutar también contratos, mercado y gestión: `python -m unittest test_institution_loans test_management test_contract_market`.
+
+## v1.12.0 — Economía comercial, asistencia e instalaciones
+
+Actualización aditiva de SQLite. Cierra Uvicorn y conserva una copia de la BD antes de actualizar. El módulo se aplica al próximo cierre, no recontabiliza cursos anteriores. Las partidas antiguas conservan los importes previos (los nuevos conceptos tienen valor cero hasta el primer cierre con esta versión).
+
+- **Reputación y afición:** se inicializan de forma diferenciada según división, rama, tamaño, fuerza del equipo y región. La reputación evoluciona por resultados por partido, ascensos, descensos y premios internacionales; la afición evoluciona gradualmente. No se usan datos reales de población.
+- **Aforo y taquilla:** cada sección tiene un aforo estimado, no un catastro físico compartido. Se calculan entradas vendidas utilizando afición, prestigio, rival, derbi, tipo de encuentro y ruido reproducible por partido. La ocupación nunca supera el aforo. En liga ordinaria el local se queda la recaudación; copas y promociones 60/40, neutral 50/50, con redondeo a favor del local. Se registra asistencia en cada partido doméstico terminado al cerrar el curso; no se inventa asistencia de cursos cerrados antes de esta versión.
+- **Patrocinio:** contratos de 2–3 temporadas, anualidad fija y bono pactado por ascenso o al menos 2,1 puntos por partido. Empresas ficticias; se distinguen tamaño, reputación y el proyecto Corona Dorada. La permanencia del contrato permite ingresos superiores/inferiores a la división actual hasta vencimiento.
+- **Ingresos:** TV diferenciada por referencia de división y desempeño, premios ligueros normalizados por puntos por partido, premio de copas, comercial/merchandising y FIFP. El premio FIFP se contabiliza una sola vez por edición/club, en el cierre doméstico Y para la edición Y+1 conforme al flujo global. Si una edición elegible se simula más tarde, se abona en el siguiente cierre; no se abonan ediciones anteriores a la activación del perfil comercial. Se excluyen las competiciones de selecciones. Los premios y los ingresos internacionales son importes convencionales, no datos reales.
+- **Costes:** salarios, operaciones, cantera, compras, intereses, desplazamientos domésticos (tarifa estimada por localía distinta, sin distancias geográficas exactas), mantenimiento y capital de infraestructura. La remuneración mínima nueva baja a 120 créditos para permitir categorías semiprofesionales/amateur; contratos existentes mantienen su salario hasta renegociación, y la división determina la referencia.
+- **Infraestructura:** estado del estadio, aforo, instalaciones de entrenamiento y cantera (1–8). Se deteriora el estado del estadio; si hay excedente, después de reservar liquidez, se autoriza como máximo un proyecto anual: renovación, ampliación, entrenamiento o cantera. No se financia inversión con deuda adicional; la administración económica impide proyectos. Entrenamiento y cantera aportan beneficios moderados al crecimiento de jóvenes. No modifica resultados disputados. Las instalaciones son asignaciones simuladas por sección, no estadios físicamente vinculados entre ramas.
+- **Gestión > Comercial e instalaciones:** reputación, aficionados, aforo, estado del estadio, niveles, contratos de patrocinio, historial de asistencia e inversiones, ingresos FIFP. La pestaña Economía desglosa los nuevos conceptos y la ficha de un partido muestra espectadores cuando ya se han registrado.
+- **Límites:** quedan pendientes el mercado de derechos televisivos negociados, construcción de estadios plurianual, préstamos bancarios con amortización, depósitos, impuestos, valoración patrimonial y presupuestos gestionados manualmente. La aproximación económica de largo plazo requiere calibración con muchas temporadas, y el simulador sigue usando un único escritor SQLite.
+
+Pruebas: `python -m unittest test_commercial_economy test_management test_institution_loans test_contract_market test_match_center`.

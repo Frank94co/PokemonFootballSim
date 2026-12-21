@@ -381,7 +381,7 @@ def init_db(engine):
         additions = {"clubs": {"is_active":"BOOLEAN NOT NULL DEFAULT 1","predecessor_club_id":"INTEGER REFERENCES clubs(id)","last_division":"INTEGER","status_note":"VARCHAR(250)"}, "teams": {"club_id": "INTEGER REFERENCES clubs(id)", "parent_team_id": "INTEGER REFERENCES teams(id)",
                       "catalog_key": "VARCHAR(30)", "territory": "VARCHAR(100)", "size": "VARCHAR(1)"},
                      "team_seasons": {"group_number": "INTEGER", "side": "VARCHAR(1)"},
-                     "season_accounts": {"owner_funding":"INTEGER NOT NULL DEFAULT 0","debt_interest":"INTEGER NOT NULL DEFAULT 0"}}
+                     "season_accounts": {"owner_funding":"INTEGER NOT NULL DEFAULT 0","debt_interest":"INTEGER NOT NULL DEFAULT 0",**{k:"INTEGER NOT NULL DEFAULT 0" for k in ("commercial_income","international_income","facility_cost","capital_expenditure","travel_cost")}}}
         with engine.begin() as conn:
             for table, fields in additions.items():
                 present = {c["name"] for c in inspect(conn).get_columns(table)}
@@ -439,6 +439,11 @@ class SeasonAccount(Base):
     closing=Column(Integer,nullable=False)
     owner_funding=Column(Integer,nullable=False,default=0)
     debt_interest=Column(Integer,nullable=False,default=0)
+    commercial_income=Column(Integer,nullable=False,default=0)
+    international_income=Column(Integer,nullable=False,default=0)
+    facility_cost=Column(Integer,nullable=False,default=0)
+    capital_expenditure=Column(Integer,nullable=False,default=0)
+    travel_cost=Column(Integer,nullable=False,default=0)
     __table_args__=(UniqueConstraint("team_id","year"),)
 
 class MarketCycle(Base):
@@ -551,3 +556,70 @@ class InstitutionReview(Base):
     status=Column(String(30),nullable=False)
     successor_club_id=Column(Integer,ForeignKey("clubs.id"))
     __table_args__=(UniqueConstraint("club_id","year"),)
+
+# Commercial and infrastructure system. Each section has a simulated allocation
+# of seating and facilities; this is not a registry of physical shared stadiums.
+class CommercialProfile(Base):
+    __tablename__="commercial_profiles"
+    team_id=Column(Integer,ForeignKey("teams.id"),primary_key=True)
+    reputation=Column(Float,nullable=False)
+    supporters=Column(Integer,nullable=False)
+    capacity=Column(Integer,nullable=False)
+    condition=Column(Integer,nullable=False)
+    training_level=Column(Integer,nullable=False)
+    academy_level=Column(Integer,nullable=False)
+    first_year=Column(Integer,nullable=False)
+
+class Sponsorship(Base):
+    __tablename__="sponsorships"
+    id=Column(Integer,primary_key=True)
+    team_id=Column(Integer,ForeignKey("teams.id"),nullable=False,index=True)
+    name=Column(String(150),nullable=False)
+    start_year=Column(Integer,nullable=False)
+    end_year=Column(Integer,nullable=False)
+    annual_fee=Column(Integer,nullable=False)
+    bonus=Column(Integer,nullable=False)
+    __table_args__=(UniqueConstraint("team_id","start_year"),CheckConstraint("end_year > start_year"),CheckConstraint("annual_fee >= 0 AND bonus >= 0"))
+
+class MatchReceipt(Base):
+    __tablename__="match_receipts"
+    match_id=Column(Integer,ForeignKey("matches.id"),primary_key=True)
+    capacity=Column(Integer,nullable=False)
+    attendance=Column(Integer,nullable=False)
+    ticket_price=Column(Integer,nullable=False)
+    gross=Column(Integer,nullable=False)
+    home_share=Column(Integer,nullable=False)
+    away_share=Column(Integer,nullable=False)
+    neutral=Column(Boolean,nullable=False)
+
+class CommercialSeason(Base):
+    __tablename__="commercial_seasons"
+    id=Column(Integer,primary_key=True)
+    team_id=Column(Integer,ForeignKey("teams.id"),nullable=False,index=True)
+    year=Column(Integer,nullable=False)
+    capacity=Column(Integer,nullable=False)
+    supporters=Column(Integer,nullable=False)
+    reputation=Column(Float,nullable=False)
+    home_matches=Column(Integer,nullable=False)
+    attendance=Column(Integer,nullable=False)
+    ticket_price=Column(Integer,nullable=False)
+    sponsor_bonus=Column(Integer,nullable=False)
+    sponsor_id=Column(Integer,ForeignKey("sponsorships.id"),nullable=False)
+    investment=Column(String(40),nullable=True)
+    investment_cost=Column(Integer,nullable=False,default=0)
+    next_capacity=Column(Integer,nullable=False)
+    next_reputation=Column(Float,nullable=False)
+    next_supporters=Column(Integer,nullable=False)
+    next_condition=Column(Integer,nullable=False)
+    next_training=Column(Integer,nullable=False)
+    next_academy=Column(Integer,nullable=False)
+    __table_args__=(UniqueConstraint("team_id","year"),)
+
+class FifpClubSettlement(Base):
+    __tablename__="fifp_club_settlements"
+    id=Column(Integer,primary_key=True)
+    edition_id=Column(Integer,ForeignKey("fifp_editions.id"),nullable=False)
+    team_id=Column(Integer,ForeignKey("teams.id"),nullable=False,index=True)
+    account_year=Column(Integer,nullable=False)
+    amount=Column(Integer,nullable=False)
+    __table_args__=(UniqueConstraint("edition_id","team_id"),)

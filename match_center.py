@@ -1,6 +1,6 @@
 """Read-only presentation of domestic matches and historical promotion ties."""
 import re
-from models import Match, MatchRound, MatchStatus, Season, Competition, CompetitionType, TeamSeason
+from models import MatchReceipt, Match, MatchRound, MatchStatus, Season, Competition, CompetitionType, TeamSeason
 ROUND_NAMES={"round_of_128":"Ronda de 128","round_of_64":"Ronda de 64","round_of_32":"Ronda de 32","round_of_16":"Octavos de final","quarterfinal":"Cuartos de final","semifinal":"Semifinal","final":"Final","regular":"Partido","playoff_round":"Promoción"}
 JOHTO_LABELS={"pen_div3":"Permanencia en Tercera","sub_div3_pro":"Promoción de subcampeones de Tercera","prom_2nd_1st":"Promoción a Primera"}
 
@@ -93,6 +93,9 @@ def detail(m,session):
         d.update(winner=w,tie_winner=w,tie_reason=reason)
     stadium=next((x.removeprefix("Sede:").strip() for x in (m.notes or "").split("|") if x.startswith("Sede:")),None)
     d["venue"]=stadium or ("Sede neutral" if "|neutral|" in (m.notes or "") else getattr(m.home_team,"stadium",None))
+    receipt=session.get(MatchReceipt,m.id)
+    if receipt:
+        d["attendance"]=receipt.attendance;d["capacity"]=receipt.capacity;d["ticket_price"]=receipt.ticket_price
     d["events"]=[{"minute":e.minute,"type":e.type.value,"team_id":e.team_id,"is_home":e.team_id==m.home_team_id,
       "player":e.player.full_name if e.player else None,"player_out":e.player_out.full_name if e.player_out else None,
       "player_dorsal":e.player.dorsal if e.player else None,"player_out_dorsal":e.player_out.dorsal if e.player_out else None,
