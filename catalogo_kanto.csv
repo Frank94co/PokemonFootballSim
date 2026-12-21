@@ -1,0 +1,599 @@
+﻿team_id,name,city,division,group,territory,size,gender,parent_team_name,institution_name,cup_eligible,origin,parent_team_id,institution_id,team_type,section_type
+KNT-M-001,Deportivo Azulona,Azulona,1,1,Azulonesa,G,M,,Deportivo Azulona,True,manual,,KNT-C-001,first,men
+KNT-M-002,CA Azafrán,Azafrán,1,1,Azafranesa,G,M,,CA Azafrán,True,manual,,KNT-C-002,first,men
+KNT-M-003,Sporting Carmín,Carmín,1,1,Meridional e Insular,G,M,,Sporting Carmín,True,manual,,KNT-C-003,first,men
+KNT-M-004,Real Celeste CF,Celeste,1,1,Nororiental,G,M,,Real Celeste CF,True,manual,,KNT-C-004,first,men
+KNT-M-005,UD Volcán de Canela,Isla Canela,1,1,Meridional e Insular,G,M,,UD Volcán de Canela,True,manual,,KNT-C-005,first,men
+KNT-M-006,Atlético Silph,Azafrán,1,1,Azafranesa,G,M,,Atlético Silph,True,manual,,KNT-C-006,first,men
+KNT-M-007,SD Vileplume,Azulona,1,1,Azulonesa,M,M,,SD Vileplume,True,manual,,KNT-C-007,first,men
+KNT-M-008,Unión Portuaria,Carmín,1,1,Meridional e Insular,M,M,,Unión Portuaria,True,manual,,KNT-C-008,first,men
+KNT-M-009,CD Magnético,Carmín,1,1,Meridional e Insular,M,M,,CD Magnético,True,manual,,KNT-C-009,first,men
+KNT-M-010,Racing de Azafrán,Azafrán,1,1,Azafranesa,M,M,,Racing de Azafrán,True,manual,,KNT-C-010,first,men
+KNT-M-011,Azulona Athletic,Azulona,1,1,Azulonesa,M,M,,Azulona Athletic,True,manual,,KNT-C-011,first,men
+KNT-M-012,Gimnástica de Azulona,Azulona,1,1,Azulonesa,M,M,,Gimnástica de Azulona,True,manual,,KNT-C-012,first,men
+KNT-M-013,UD Fucsia,Fucsia,1,1,Meridional e Insular,P,M,,UD Fucsia,True,manual,,KNT-C-013,first,men
+KNT-M-014,Ferroviarios de Azafrán,Azafrán,1,1,Azafranesa,P,M,,Ferroviarios de Azafrán,True,manual,,KNT-C-014,first,men
+KNT-M-015,Atlético Beedrill,Azulona,1,1,Azulonesa,P,M,,Atlético Beedrill,True,manual,,KNT-C-015,first,men
+KNT-M-016,Marítimo de Carmín,Carmín,1,1,Meridional e Insular,P,M,,Marítimo de Carmín,True,manual,,KNT-C-016,first,men
+KNT-M-017,Atlético Plateado,Plateada,2,1,Occidental,G,M,,Atlético Plateado,True,manual,,KNT-C-017,first,men
+KNT-M-018,CD Esmeralda,Verde,2,1,Occidental,G,M,,CD Esmeralda,True,manual,,KNT-C-018,first,men
+KNT-M-019,Deportivo Safari,Fucsia,2,1,Meridional e Insular,G,M,,Deportivo Safari,True,manual,,KNT-C-019,first,men
+KNT-M-020,Deportivo Azulona B,Azulona,2,1,Azulonesa,G,M,Deportivo Azulona,Deportivo Azulona,False,manual,KNT-M-001,KNT-C-001,reserve,men
+KNT-M-021,CA Azafrán B,Azafrán,2,1,Azafranesa,M,M,CA Azafrán,CA Azafrán,False,manual,KNT-M-002,KNT-C-002,reserve,men
+KNT-M-022,Sporting Carmín B,Carmín,2,1,Meridional e Insular,M,M,Sporting Carmín,Sporting Carmín,False,manual,KNT-M-003,KNT-C-003,reserve,men
+KNT-M-023,UD Monte Moon,Plateada,2,1,Occidental,M,M,,UD Monte Moon,True,manual,,KNT-C-020,first,men
+KNT-M-024,SC Roca Firme,Plateada,2,1,Occidental,M,M,,SC Roca Firme,True,manual,,KNT-C-021,first,men
+KNT-M-025,Olímpico del Bosque,Verde,2,1,Occidental,M,M,,Olímpico del Bosque,True,manual,,KNT-C-022,first,men
+KNT-M-026,SD Viridiana,Verde,2,1,Occidental,M,M,,SD Viridiana,True,manual,,KNT-C-023,first,men
+KNT-M-027,CD Venonat,Fucsia,2,1,Meridional e Insular,M,M,,CD Venonat,True,manual,,KNT-C-024,first,men
+KNT-M-028,Atlético Koga,Fucsia,2,1,Meridional e Insular,P,M,,Atlético Koga,True,manual,,KNT-C-025,first,men
+KNT-M-029,AD Lavanda,Lavanda,2,1,Nororiental,P,M,,AD Lavanda,True,manual,,KNT-C-026,first,men
+KNT-M-030,Torre Lavanda CF,Lavanda,2,1,Nororiental,P,M,,Torre Lavanda CF,True,manual,,KNT-C-027,first,men
+KNT-M-031,Paleta FC,Paleta,2,1,Occidental,P,M,,Paleta FC,True,manual,,KNT-C-028,first,men
+KNT-M-032,Celeste Náutico,Celeste,2,1,Nororiental,P,M,,Celeste Náutico,True,manual,,KNT-C-029,first,men
+KNT-M-033,CD Granito de Plateada,Plateada,3,1,Occidental,G,M,,CD Granito de Plateada,True,manual,,KNT-C-030,first,men
+KNT-M-034,SD Bosque Verde,Verde,3,1,Occidental,G,M,,SD Bosque Verde,True,manual,,KNT-C-031,first,men
+KNT-M-035,Atlético Paleta,Paleta,3,1,Occidental,G,M,,Atlético Paleta,True,manual,,KNT-C-032,first,men
+KNT-M-036,CA Pidgeot,Verde,3,1,Occidental,G,M,,CA Pidgeot,True,manual,,KNT-C-033,first,men
+KNT-M-037,Unión Minera,Plateada,3,1,Occidental,G,M,,Unión Minera,True,manual,,KNT-C-034,first,men
+KNT-M-038,Deportivo Tangela,Azulona,3,1,Azulonesa,M,M,,Deportivo Tangela,True,manual,,KNT-C-035,first,men
+KNT-M-039,AC Hitmonchan,Azulona,3,1,Azulonesa,M,M,,AC Hitmonchan,True,manual,,KNT-C-036,first,men
+KNT-M-040,CF Cascada,Plateada,3,1,Occidental,M,M,,CF Cascada,True,manual,,KNT-C-037,first,men
+KNT-M-041,CD Marowak,Plateada,3,1,Occidental,M,M,,CD Marowak,True,manual,,KNT-C-038,first,men
+KNT-M-042,SD Butterfree,Verde,3,1,Occidental,M,M,,SD Butterfree,True,manual,,KNT-C-039,first,men
+KNT-M-043,Mercantil de Azulona,Azulona,3,1,Azulonesa,M,M,,Mercantil de Azulona,True,manual,,KNT-C-040,first,men
+KNT-M-044,Vía 1 FC,Paleta,3,1,Occidental,P,M,,Vía 1 FC,True,manual,,KNT-C-041,first,men
+KNT-M-045,AD Bellossom,Azulona,3,1,Azulonesa,P,M,,AD Bellossom,True,manual,,KNT-C-042,first,men
+KNT-M-046,Atlético Nidorino,Verde,3,1,Occidental,P,M,,Atlético Nidorino,True,manual,,KNT-C-043,first,men
+KNT-M-047,CA Ruta Cuatro,Plateada,3,1,Occidental,P,M,,CA Ruta Cuatro,True,manual,,KNT-C-044,first,men
+KNT-M-048,Deportivo Abra,Azulona,3,1,Azulonesa,P,M,,Deportivo Abra,True,manual,,KNT-C-045,first,men
+KNT-M-049,Atlético Silph B,Azafrán,3,2,Azafranesa,G,M,Atlético Silph,Atlético Silph,False,manual,KNT-M-006,KNT-C-006,reserve,men
+KNT-M-050,Real Celeste B,Celeste,3,2,Nororiental,G,M,Real Celeste CF,Real Celeste CF,False,manual,KNT-M-004,KNT-C-004,reserve,men
+KNT-M-051,Atlético Golduck,Celeste,3,2,Nororiental,G,M,,Atlético Golduck,True,manual,,KNT-C-046,first,men
+KNT-M-052,SD Electabuzz,Carmín,3,2,Meridional e Insular,G,M,,SD Electabuzz,True,manual,,KNT-C-047,first,men
+KNT-M-053,CD Haunter,Lavanda,3,2,Nororiental,G,M,,CD Haunter,True,manual,,KNT-C-048,first,men
+KNT-M-054,Unión de Azafrán,Azafrán,3,2,Azafranesa,M,M,,Unión de Azafrán,True,manual,,KNT-C-049,first,men
+KNT-M-055,AC Scyther,Fucsia,3,2,Meridional e Insular,M,M,,AC Scyther,True,manual,,KNT-C-050,first,men
+KNT-M-056,Deportivo Seadra,Carmín,3,2,Meridional e Insular,M,M,,Deportivo Seadra,True,manual,,KNT-C-051,first,men
+KNT-M-057,Gimnástica de Celeste,Celeste,3,2,Nororiental,M,M,,Gimnástica de Celeste,True,manual,,KNT-C-052,first,men
+KNT-M-058,CD Hypno,Azafrán,3,2,Azafranesa,M,M,,CD Hypno,True,manual,,KNT-C-053,first,men
+KNT-M-059,CA Pescadores,Carmín,3,2,Meridional e Insular,M,M,,CA Pescadores,True,manual,,KNT-C-054,first,men
+KNT-M-060,AD Venomoth,Fucsia,3,2,Meridional e Insular,P,M,,AD Venomoth,True,manual,,KNT-C-055,first,men
+KNT-M-061,Espiritual CF,Lavanda,3,2,Nororiental,P,M,,Espiritual CF,True,manual,,KNT-C-056,first,men
+KNT-M-062,Vía 12 Deportivo,Lavanda,3,2,Nororiental,P,M,,Vía 12 Deportivo,True,manual,,KNT-C-057,first,men
+KNT-M-063,Atlético Tauros,Fucsia,3,2,Meridional e Insular,P,M,,Atlético Tauros,True,manual,,KNT-C-058,first,men
+KNT-M-064,Club Naval de Carmín,Carmín,3,2,Meridional e Insular,P,M,,Club Naval de Carmín,True,manual,,KNT-C-059,first,men
+KNT-M-065,Sporting Arcanine,Verde,4,1,Occidental,G,M,,Sporting Arcanine,True,manual,,KNT-C-060,first,men
+KNT-M-066,Real Sable CF,Sable,4,1,Occidental,G,M,,Real Sable CF,True,manual,,KNT-C-061,first,men
+KNT-M-067,Deportivo Mora,Mora,4,1,Occidental,G,M,,Deportivo Mora,True,manual,,KNT-C-062,first,men
+KNT-M-068,Atlético Nidoking,Plateada,4,1,Occidental,G,M,,Atlético Nidoking,True,manual,,KNT-C-063,first,men
+KNT-M-069,SD Rhyhorn,Plateada,4,1,Occidental,M,M,,SD Rhyhorn,True,manual,,KNT-C-064,first,men
+KNT-M-070,CA Prima Paleta,Paleta,4,1,Occidental,M,M,,CA Prima Paleta,True,manual,,KNT-C-065,first,men
+KNT-M-071,Marítimo de Terracota,Terracota,4,1,Occidental,M,M,,Marítimo de Terracota,True,manual,,KNT-C-066,first,men
+KNT-M-072,CD Ninetales,Verde,4,1,Occidental,M,M,,CD Ninetales,True,manual,,KNT-C-067,first,men
+KNT-M-073,UD Cremini,Champiñón,4,1,Occidental,M,M,,UD Cremini,True,manual,,KNT-C-068,first,men
+KNT-M-074,Atlético Metapod,Verde,4,1,Occidental,M,M,,Atlético Metapod,True,manual,,KNT-C-069,first,men
+KNT-M-075,CA Nidorina,Verde,4,1,Occidental,P,M,,CA Nidorina,True,manual,,KNT-C-070,first,men
+KNT-M-076,Viajeros de la Ruta 3,Plateada,4,1,Occidental,P,M,,Viajeros de la Ruta 3,True,manual,,KNT-C-071,first,men
+KNT-M-077,CD Kakuna,Verde,4,1,Occidental,P,M,,CD Kakuna,True,manual,,KNT-C-072,first,men
+KNT-M-078,AD Morera,Mora,4,1,Occidental,P,M,,AD Morera,True,manual,,KNT-C-073,first,men
+KNT-M-079,Deportivo Azulona C,Azulona,4,2,Azulonesa,G,M,Deportivo Azulona B,Deportivo Azulona,False,manual,KNT-M-020,KNT-C-001,reserve,men
+KNT-M-080,Universitario de Azulona,Azulona,4,2,Azulonesa,G,M,,Universitario de Azulona,True,manual,,KNT-C-074,first,men
+KNT-M-081,HopHopHop Athletic,HopHopHop,4,2,Azulonesa,G,M,,HopHopHop Athletic,True,manual,,KNT-C-075,first,men
+KNT-M-082,AC Victreebel,Azulona,4,2,Azulonesa,G,M,,AC Victreebel,True,manual,,KNT-C-076,first,men
+KNT-M-083,Atlético Jardines,HopHopHop,4,2,Azulonesa,M,M,,Atlético Jardines,True,manual,,KNT-C-077,first,men
+KNT-M-084,CD Parasect,Azulona,4,2,Azulonesa,M,M,,CD Parasect,True,manual,,KNT-C-078,first,men
+KNT-M-085,SD Tangrowth,Azulona,4,2,Azulonesa,M,M,,SD Tangrowth,True,manual,,KNT-C-079,first,men
+KNT-M-086,Hattrick FC,HopHopHop,4,2,Azulonesa,M,M,,Hattrick FC,True,manual,,KNT-C-080,first,men
+KNT-M-087,CF Rosaledo,Azulona,4,2,Azulonesa,M,M,,CF Rosaledo,True,manual,,KNT-C-081,first,men
+KNT-M-088,Deportivo Exeggutor,Azulona,4,2,Azulonesa,M,M,,Deportivo Exeggutor,True,manual,,KNT-C-082,first,men
+KNT-M-089,AC Bellsprout,Azulona,4,2,Azulonesa,P,M,,AC Bellsprout,True,manual,,KNT-C-083,first,men
+KNT-M-090,SD Azucena,Azulona,4,2,Azulonesa,P,M,,SD Azucena,True,manual,,KNT-C-084,first,men
+KNT-M-091,CD Perfumeros,Azulona,4,2,Azulonesa,P,M,,CD Perfumeros,True,manual,,KNT-C-085,first,men
+KNT-M-092,AD Gloom,Azulona,4,2,Azulonesa,P,M,,AD Gloom,True,manual,,KNT-C-086,first,men
+KNT-M-093,CA Azafrán C,Azafrán,4,3,Azafranesa,G,M,CA Azafrán B,CA Azafrán,False,manual,KNT-M-021,KNT-C-002,reserve,men
+KNT-M-094,Sporting Alakazam,Azafrán,4,3,Azafranesa,G,M,,Sporting Alakazam,True,manual,,KNT-C-087,first,men
+KNT-M-095,CA Plata,Pueblo Plata,4,3,Azafranesa,G,M,,CA Plata,True,manual,,KNT-C-088,first,men
+KNT-M-096,Atlético Machamp,Azafrán,4,3,Azafranesa,G,M,,Atlético Machamp,True,manual,,KNT-C-089,first,men
+KNT-M-097,Electrónica de Azafrán,Azafrán,4,3,Azafranesa,M,M,,Electrónica de Azafrán,True,manual,,KNT-C-090,first,men
+KNT-M-098,CD Drowzee,Azafrán,4,3,Azafranesa,M,M,,CD Drowzee,True,manual,,KNT-C-091,first,men
+KNT-M-099,Argentum CF,Pueblo Plata,4,3,Azafranesa,M,M,,Argentum CF,True,manual,,KNT-C-092,first,men
+KNT-M-100,SD Fighting Spirit,Azafrán,4,3,Azafranesa,M,M,,SD Fighting Spirit,True,manual,,KNT-C-093,first,men
+KNT-M-101,AC Kadabra,Azafrán,4,3,Azafranesa,M,M,,AC Kadabra,True,manual,,KNT-C-094,first,men
+KNT-M-102,Deportivo Empresarial,Azafrán,4,3,Azafranesa,M,M,,Deportivo Empresarial,True,manual,,KNT-C-095,first,men
+KNT-M-103,CD Porygon,Azafrán,4,3,Azafranesa,P,M,,CD Porygon,True,manual,,KNT-C-096,first,men
+KNT-M-104,Atlético Espeon,Azafrán,4,3,Azafranesa,P,M,,Atlético Espeon,True,manual,,KNT-C-097,first,men
+KNT-M-105,CF Vía 8,Pueblo Plata,4,3,Azafranesa,P,M,,CF Vía 8,True,manual,,KNT-C-098,first,men
+KNT-M-106,AD Magnetotrén,Azafrán,4,3,Azafranesa,P,M,,AD Magnetotrén,True,manual,,KNT-C-099,first,men
+KNT-M-107,AD Starmie,Celeste,4,4,Nororiental,G,M,,AD Starmie,True,manual,,KNT-C-100,first,men
+KNT-M-108,Real Rifure,Rifure,4,4,Nororiental,G,M,,Real Rifure,True,manual,,KNT-C-101,first,men
+KNT-M-109,Atlético Gengar,Lavanda,4,4,Nororiental,G,M,,Atlético Gengar,True,manual,,KNT-C-102,first,men
+KNT-M-110,UD Zapdos,Celeste,4,4,Nororiental,G,M,,UD Zapdos,True,manual,,KNT-C-103,first,men
+KNT-M-111,Deportivo Lacustre,Rifure,4,4,Nororiental,M,M,,Deportivo Lacustre,True,manual,,KNT-C-104,first,men
+KNT-M-112,CD Poliwrath,Celeste,4,4,Nororiental,M,M,,CD Poliwrath,True,manual,,KNT-C-105,first,men
+KNT-M-113,SD Electrode,Celeste,4,4,Nororiental,M,M,,SD Electrode,True,manual,,KNT-C-106,first,men
+KNT-M-114,CF Mar de Lavanda,Lavanda,4,4,Nororiental,M,M,,CF Mar de Lavanda,True,manual,,KNT-C-107,first,men
+KNT-M-115,Atlético de la Torre,Lavanda,4,4,Nororiental,M,M,,Atlético de la Torre,True,manual,,KNT-C-108,first,men
+KNT-M-116,AC Psyduck,Celeste,4,4,Nororiental,M,M,,AC Psyduck,True,manual,,KNT-C-109,first,men
+KNT-M-117,CD Staryu,Celeste,4,4,Nororiental,P,M,,CD Staryu,True,manual,,KNT-C-110,first,men
+KNT-M-118,SD Magnemite,Celeste,4,4,Nororiental,P,M,,SD Magnemite,True,manual,,KNT-C-111,first,men
+KNT-M-119,Deportivo Onix,Celeste,4,4,Nororiental,P,M,,Deportivo Onix,True,manual,,KNT-C-112,first,men
+KNT-M-120,Atlético Cubone,Lavanda,4,4,Nororiental,P,M,,Atlético Cubone,True,manual,,KNT-C-113,first,men
+KNT-M-121,UD Volcán de Canela B,Isla Canela,4,5,Meridional e Insular,G,M,UD Volcán de Canela,UD Volcán de Canela,False,manual,KNT-M-005,KNT-C-005,reserve,men
+KNT-M-122,Neón Athletic,Neón,4,5,Meridional e Insular,G,M,,Neón Athletic,True,manual,,KNT-C-114,first,men
+KNT-M-123,Industrial Grisácea,Grisácea,4,5,Meridional e Insular,G,M,,Industrial Grisácea,True,manual,,KNT-C-115,first,men
+KNT-M-124,Atlético Yas,Oscura,4,5,Meridional e Insular,G,M,,Atlético Yas,True,manual,,KNT-C-116,first,men
+KNT-M-125,Deportivo Kaz,Oscura,4,5,Meridional e Insular,M,M,,Deportivo Kaz,True,manual,,KNT-C-117,first,men
+KNT-M-126,Sporting Tentacruel,Carmín,4,5,Meridional e Insular,M,M,,Sporting Tentacruel,True,manual,,KNT-C-118,first,men
+KNT-M-127,Atlético Arbok,Fucsia,4,5,Meridional e Insular,M,M,,Atlético Arbok,True,manual,,KNT-C-119,first,men
+KNT-M-128,Deportivo Muk,Grisácea,4,5,Meridional e Insular,M,M,,Deportivo Muk,True,manual,,KNT-C-120,first,men
+KNT-M-129,UD Evolución,Roca,4,5,Meridional e Insular,M,M,,UD Evolución,True,manual,,KNT-C-121,first,men
+KNT-M-130,SD Nidoqueen,Fucsia,4,5,Meridional e Insular,M,M,,SD Nidoqueen,True,manual,,KNT-C-122,first,men
+KNT-M-131,Eevee Sporting Club,Roca,4,5,Meridional e Insular,P,M,,Eevee Sporting Club,True,manual,,KNT-C-123,first,men
+KNT-M-132,CA Luminaria,Neón,4,5,Meridional e Insular,P,M,,CA Luminaria,True,manual,,KNT-C-124,first,men
+KNT-M-133,CD Omanyte,Isla Canela,4,5,Meridional e Insular,P,M,,CD Omanyte,True,manual,,KNT-C-125,first,men
+KNT-M-134,Unión Golbat,Fucsia,4,5,Meridional e Insular,P,M,,Unión Golbat,True,manual,,KNT-C-126,first,men
+KNT-M-135,Deportivo Pidgey,Paleta,5,1,Occidental,G,M,,Deportivo Pidgey,True,generated_draft,,KNT-C-127,first,men
+KNT-M-136,Guardia CF,Verde,5,1,Occidental,G,M,,Guardia CF,True,generated_draft,,KNT-C-128,first,men
+KNT-M-137,Unión Rattata,Terracota,5,1,Occidental,G,M,,Unión Rattata,True,generated_draft,,KNT-C-129,first,men
+KNT-M-138,Deportivo Esmeralda,Verde,5,1,Occidental,G,M,,Deportivo Esmeralda,True,generated_draft,,KNT-C-130,first,men
+KNT-M-139,Racing de Paleta,Paleta,5,1,Occidental,M,M,,Racing de Paleta,True,generated_draft,,KNT-C-131,first,men
+KNT-M-140,Primeape FC,Verde,5,1,Occidental,M,M,,Primeape FC,True,generated_draft,,KNT-C-132,first,men
+KNT-M-141,CA Alborada,Terracota,5,1,Occidental,M,M,,CA Alborada,True,generated_draft,,KNT-C-133,first,men
+KNT-M-142,Mankey FC,Verde,5,1,Occidental,M,M,,Mankey FC,True,generated_draft,,KNT-C-134,first,men
+KNT-M-143,SD Alborada,Paleta,5,1,Occidental,M,M,,SD Alborada,True,generated_draft,,KNT-C-135,first,men
+KNT-M-144,Juventud de Verde,Verde,5,1,Occidental,M,M,,Juventud de Verde,True,generated_draft,,KNT-C-136,first,men
+KNT-M-145,CA Tauros,Terracota,5,1,Occidental,P,M,,CA Tauros,True,generated_draft,,KNT-C-137,first,men
+KNT-M-146,SD Robles,Verde,5,1,Occidental,P,M,,SD Robles,True,generated_draft,,KNT-C-138,first,men
+KNT-M-147,CD Pidgey,Paleta,5,1,Occidental,P,M,,CD Pidgey,True,generated_draft,,KNT-C-139,first,men
+KNT-M-148,Deportivo Sendero,Verde,5,1,Occidental,P,M,,Deportivo Sendero,True,generated_draft,,KNT-C-140,first,men
+KNT-M-149,SD Weedle,Verde,5,2,Occidental,G,M,,SD Weedle,True,generated_draft,,KNT-C-141,first,men
+KNT-M-150,CA Cantera,Plateada,5,2,Occidental,G,M,,CA Cantera,True,generated_draft,,KNT-C-142,first,men
+KNT-M-151,AC Weedle,Champiñón,5,2,Occidental,G,M,,AC Weedle,True,generated_draft,,KNT-C-143,first,men
+KNT-M-152,Canteros CF,Sable,5,2,Occidental,G,M,,Canteros CF,True,generated_draft,,KNT-C-144,first,men
+KNT-M-153,Recreativo de Verde,Verde,5,2,Occidental,M,M,,Recreativo de Verde,True,generated_draft,,KNT-C-145,first,men
+KNT-M-154,Sporting Sandshrew,Mora,5,2,Occidental,M,M,,Sporting Sandshrew,True,generated_draft,,KNT-C-146,first,men
+KNT-M-155,CD Encina,Champiñón,5,2,Occidental,M,M,,CD Encina,True,generated_draft,,KNT-C-147,first,men
+KNT-M-156,SD Sandshrew,Plateada,5,2,Occidental,M,M,,SD Sandshrew,True,generated_draft,,KNT-C-148,first,men
+KNT-M-157,CA Musgo,Verde,5,2,Occidental,M,M,,CA Musgo,True,generated_draft,,KNT-C-149,first,men
+KNT-M-158,Juventud de Sable,Sable,5,2,Occidental,M,M,,Juventud de Sable,True,generated_draft,,KNT-C-150,first,men
+KNT-M-159,CA Beedrill,Champiñón,5,2,Occidental,P,M,,CA Beedrill,True,generated_draft,,KNT-C-151,first,men
+KNT-M-160,CD Cantera,Mora,5,2,Occidental,P,M,,CD Cantera,True,generated_draft,,KNT-C-152,first,men
+KNT-M-161,Sporting Caterpie,Verde,5,2,Occidental,P,M,,Sporting Caterpie,True,generated_draft,,KNT-C-153,first,men
+KNT-M-162,Canteros Athletic,Plateada,5,2,Occidental,P,M,,Canteros Athletic,True,generated_draft,,KNT-C-154,first,men
+KNT-M-163,AD Oddish,Azulona,5,3,Azulonesa,G,M,,AD Oddish,True,generated_draft,,KNT-C-155,first,men
+KNT-M-164,Comercio Athletic,Azulona,5,3,Azulonesa,G,M,,Comercio Athletic,True,generated_draft,,KNT-C-156,first,men
+KNT-M-165,AC Venusaur,Azulona,5,3,Azulonesa,G,M,,AC Venusaur,True,generated_draft,,KNT-C-157,first,men
+KNT-M-166,Deportivo Mercado,Azulona,5,3,Azulonesa,G,M,,Deportivo Mercado,True,generated_draft,,KNT-C-158,first,men
+KNT-M-167,Cultural de Azulona,Azulona,5,3,Azulonesa,M,M,,Cultural de Azulona,True,generated_draft,,KNT-C-159,first,men
+KNT-M-168,Unión Jolteon,Azulona,5,3,Azulonesa,M,M,,Unión Jolteon,True,generated_draft,,KNT-C-160,first,men
+KNT-M-169,AC Jazmín,Azulona,5,3,Azulonesa,M,M,,AC Jazmín,True,generated_draft,,KNT-C-161,first,men
+KNT-M-170,AC Jolteon,Azulona,5,3,Azulonesa,M,M,,AC Jolteon,True,generated_draft,,KNT-C-162,first,men
+KNT-M-171,Gardenia CF,Azulona,5,3,Azulonesa,M,M,,Gardenia CF,True,generated_draft,,KNT-C-163,first,men
+KNT-M-172,Tradición de Azulona,Azulona,5,3,Azulonesa,M,M,,Tradición de Azulona,True,generated_draft,,KNT-C-164,first,men
+KNT-M-173,Sporting Ivysaur,Azulona,5,3,Azulonesa,P,M,,Sporting Ivysaur,True,generated_draft,,KNT-C-165,first,men
+KNT-M-174,Sporting Comercio,Azulona,5,3,Azulonesa,P,M,,Sporting Comercio,True,generated_draft,,KNT-C-166,first,men
+KNT-M-175,Deportivo Venusaur,Azulona,5,3,Azulonesa,P,M,,Deportivo Venusaur,True,generated_draft,,KNT-C-167,first,men
+KNT-M-176,Atlético Fortuna,Azulona,5,3,Azulonesa,P,M,,Atlético Fortuna,True,generated_draft,,KNT-C-168,first,men
+KNT-M-177,AD Victreebel,Azulona,5,4,Azulonesa,G,M,,AD Victreebel,True,generated_draft,,KNT-C-169,first,men
+KNT-M-178,AD Jardineros,HopHopHop,5,4,Azulonesa,G,M,,AD Jardineros,True,generated_draft,,KNT-C-170,first,men
+KNT-M-179,SD Weepinbell,Azulona,5,4,Azulonesa,G,M,,SD Weepinbell,True,generated_draft,,KNT-C-171,first,men
+KNT-M-180,Colibrí CF,Azulona,5,4,Azulonesa,G,M,,Colibrí CF,True,generated_draft,,KNT-C-172,first,men
+KNT-M-181,Independiente de Azulona,Azulona,5,4,Azulonesa,M,M,,Independiente de Azulona,True,generated_draft,,KNT-C-173,first,men
+KNT-M-182,Deportivo Pidgeotto,HopHopHop,5,4,Azulonesa,M,M,,Deportivo Pidgeotto,True,generated_draft,,KNT-C-174,first,men
+KNT-M-183,Clavel Athletic,Azulona,5,4,Azulonesa,M,M,,Clavel Athletic,True,generated_draft,,KNT-C-175,first,men
+KNT-M-184,Atlético Hypno,Azulona,5,4,Azulonesa,M,M,,Atlético Hypno,True,generated_draft,,KNT-C-176,first,men
+KNT-M-185,Sporting Clavel,Azulona,5,4,Azulonesa,M,M,,Sporting Clavel,True,generated_draft,,KNT-C-177,first,men
+KNT-M-186,Olímpico de HopHopHop,HopHopHop,5,4,Azulonesa,M,M,,Olímpico de HopHopHop,True,generated_draft,,KNT-C-178,first,men
+KNT-M-187,Deportivo Weepinbell,Azulona,5,4,Azulonesa,P,M,,Deportivo Weepinbell,True,generated_draft,,KNT-C-179,first,men
+KNT-M-188,Deportivo Mirador,Azulona,5,4,Azulonesa,P,M,,Deportivo Mirador,True,generated_draft,,KNT-C-180,first,men
+KNT-M-189,Sporting Weepinbell,Azulona,5,4,Azulonesa,P,M,,Sporting Weepinbell,True,generated_draft,,KNT-C-181,first,men
+KNT-M-190,AD Cúpula,HopHopHop,5,4,Azulonesa,P,M,,AD Cúpula,True,generated_draft,,KNT-C-182,first,men
+KNT-M-191,Atlético Silph C,Azafrán,5,5,Azafranesa,G,M,Atlético Silph B,Atlético Silph,False,manual,KNT-M-049,KNT-C-006,reserve,men
+KNT-M-192,CD Aurora,Azafrán,5,5,Azafranesa,G,M,,CD Aurora,True,generated_draft,,KNT-C-183,first,men
+KNT-M-193,Hitmonlee Athletic,Azafrán,5,5,Azafranesa,G,M,,Hitmonlee Athletic,True,generated_draft,,KNT-C-184,first,men
+KNT-M-194,Metrópoli CF,Azafrán,5,5,Azafranesa,G,M,,Metrópoli CF,True,generated_draft,,KNT-C-185,first,men
+KNT-M-195,Estudiantes de Azafrán,Azafrán,5,5,Azafranesa,M,M,,Estudiantes de Azafrán,True,generated_draft,,KNT-C-186,first,men
+KNT-M-196,CA Kadabra,Azafrán,5,5,Azafranesa,M,M,,CA Kadabra,True,generated_draft,,KNT-C-187,first,men
+KNT-M-197,CA Talleres,Azafrán,5,5,Azafranesa,M,M,,CA Talleres,True,generated_draft,,KNT-C-188,first,men
+KNT-M-198,Slowpoke CF,Azafrán,5,5,Azafranesa,M,M,,Slowpoke CF,True,generated_draft,,KNT-C-189,first,men
+KNT-M-199,Obreros Athletic,Azafrán,5,5,Azafranesa,M,M,,Obreros Athletic,True,generated_draft,,KNT-C-190,first,men
+KNT-M-200,Independiente de Azafrán,Azafrán,5,5,Azafranesa,M,M,,Independiente de Azafrán,True,generated_draft,,KNT-C-191,first,men
+KNT-M-201,Deportivo Machop,Azafrán,5,5,Azafranesa,P,M,,Deportivo Machop,True,generated_draft,,KNT-C-192,first,men
+KNT-M-202,SD Aurora,Azafrán,5,5,Azafranesa,P,M,,SD Aurora,True,generated_draft,,KNT-C-193,first,men
+KNT-M-203,Machoke FC,Azafrán,5,5,Azafranesa,P,M,,Machoke FC,True,generated_draft,,KNT-C-194,first,men
+KNT-M-204,Atlético Ateneo,Azafrán,5,5,Azafranesa,P,M,,Atlético Ateneo,True,generated_draft,,KNT-C-195,first,men
+KNT-M-205,Mime CF,Azafrán,5,6,Azafranesa,G,M,,Mime CF,True,generated_draft,,KNT-C-196,first,men
+KNT-M-206,AC Imperial,Azafrán,5,6,Azafranesa,G,M,,AC Imperial,True,generated_draft,,KNT-C-197,first,men
+KNT-M-207,AD Mime,Pueblo Plata,5,6,Azafranesa,G,M,,AD Mime,True,generated_draft,,KNT-C-198,first,men
+KNT-M-208,AC Vanguardia,Azafrán,5,6,Azafranesa,G,M,,AC Vanguardia,True,generated_draft,,KNT-C-199,first,men
+KNT-M-209,Asociación Deportiva de Azafrán,Azafrán,5,6,Azafranesa,M,M,,Asociación Deportiva de Azafrán,True,generated_draft,,KNT-C-200,first,men
+KNT-M-210,Sporting Hitmontop,Azafrán,5,6,Azafranesa,M,M,,Sporting Hitmontop,True,generated_draft,,KNT-C-201,first,men
+KNT-M-211,Argentífero FC,Pueblo Plata,5,6,Azafranesa,M,M,,Argentífero FC,True,generated_draft,,KNT-C-202,first,men
+KNT-M-212,Primeape Athletic,Azafrán,5,6,Azafranesa,M,M,,Primeape Athletic,True,generated_draft,,KNT-C-203,first,men
+KNT-M-213,Atlético Cristal,Azafrán,5,6,Azafranesa,M,M,,Atlético Cristal,True,generated_draft,,KNT-C-204,first,men
+KNT-M-214,Cultural de Azafrán,Azafrán,5,6,Azafranesa,M,M,,Cultural de Azafrán,True,generated_draft,,KNT-C-205,first,men
+KNT-M-215,Atlético Mime,Pueblo Plata,5,6,Azafranesa,P,M,,Atlético Mime,True,generated_draft,,KNT-C-206,first,men
+KNT-M-216,Nexo CF,Azafrán,5,6,Azafranesa,P,M,,Nexo CF,True,generated_draft,,KNT-C-207,first,men
+KNT-M-217,Sporting Electabuzz,Azafrán,5,6,Azafranesa,P,M,,Sporting Electabuzz,True,generated_draft,,KNT-C-208,first,men
+KNT-M-218,Deportivo Distrito,Azafrán,5,6,Azafranesa,P,M,,Deportivo Distrito,True,generated_draft,,KNT-C-209,first,men
+KNT-M-219,Real Celeste C,Celeste,5,7,Nororiental,G,M,Real Celeste B,Real Celeste CF,False,manual,KNT-M-050,KNT-C-004,reserve,men
+KNT-M-220,CD Nenúfar,Celeste,5,7,Nororiental,G,M,,CD Nenúfar,True,generated_draft,,KNT-C-210,first,men
+KNT-M-221,Sporting Psyduck,Rifure,5,7,Nororiental,G,M,,Sporting Psyduck,True,generated_draft,,KNT-C-211,first,men
+KNT-M-222,Sporting Acuario,Celeste,5,7,Nororiental,G,M,,Sporting Acuario,True,generated_draft,,KNT-C-212,first,men
+KNT-M-223,Recreativo de Celeste,Celeste,5,7,Nororiental,M,M,,Recreativo de Celeste,True,generated_draft,,KNT-C-213,first,men
+KNT-M-224,Sporting Goldeen,Celeste,5,7,Nororiental,M,M,,Sporting Goldeen,True,generated_draft,,KNT-C-214,first,men
+KNT-M-225,SD Remanso,Rifure,5,7,Nororiental,M,M,,SD Remanso,True,generated_draft,,KNT-C-215,first,men
+KNT-M-226,AD Seaking,Celeste,5,7,Nororiental,M,M,,AD Seaking,True,generated_draft,,KNT-C-216,first,men
+KNT-M-227,Río Athletic,Celeste,5,7,Nororiental,M,M,,Río Athletic,True,generated_draft,,KNT-C-217,first,men
+KNT-M-228,Olímpico de Celeste,Celeste,5,7,Nororiental,M,M,,Olímpico de Celeste,True,generated_draft,,KNT-C-218,first,men
+KNT-M-229,Golduck Athletic,Rifure,5,7,Nororiental,P,M,,Golduck Athletic,True,generated_draft,,KNT-C-219,first,men
+KNT-M-230,Sporting Ribera,Celeste,5,7,Nororiental,P,M,,Sporting Ribera,True,generated_draft,,KNT-C-220,first,men
+KNT-M-231,SD Poliwhirl,Celeste,5,7,Nororiental,P,M,,SD Poliwhirl,True,generated_draft,,KNT-C-221,first,men
+KNT-M-232,Náutico Athletic,Celeste,5,7,Nororiental,P,M,,Náutico Athletic,True,generated_draft,,KNT-C-222,first,men
+KNT-M-233,AD Magnemite,Celeste,5,8,Nororiental,G,M,,AD Magnemite,True,generated_draft,,KNT-C-223,first,men
+KNT-M-234,Sporting Ciprés,Lavanda,5,8,Nororiental,G,M,,Sporting Ciprés,True,generated_draft,,KNT-C-224,first,men
+KNT-M-235,AC Magneton,Celeste,5,8,Nororiental,G,M,,AC Magneton,True,generated_draft,,KNT-C-225,first,men
+KNT-M-236,Unión Lirio,Lavanda,5,8,Nororiental,G,M,,Unión Lirio,True,generated_draft,,KNT-C-226,first,men
+KNT-M-237,Unión de Celeste,Celeste,5,8,Nororiental,M,M,,Unión de Celeste,True,generated_draft,,KNT-C-227,first,men
+KNT-M-238,AC Marowak,Lavanda,5,8,Nororiental,M,M,,AC Marowak,True,generated_draft,,KNT-C-228,first,men
+KNT-M-239,Hidroeléctrica CF,Celeste,5,8,Nororiental,M,M,,Hidroeléctrica CF,True,generated_draft,,KNT-C-229,first,men
+KNT-M-240,SD Haunter,Lavanda,5,8,Nororiental,M,M,,SD Haunter,True,generated_draft,,KNT-C-230,first,men
+KNT-M-241,AD Dinamo,Celeste,5,8,Nororiental,M,M,,AD Dinamo,True,generated_draft,,KNT-C-231,first,men
+KNT-M-242,Olímpico de Lavanda,Lavanda,5,8,Nororiental,M,M,,Olímpico de Lavanda,True,generated_draft,,KNT-C-232,first,men
+KNT-M-243,CD Magnemite,Celeste,5,8,Nororiental,P,M,,CD Magnemite,True,generated_draft,,KNT-C-233,first,men
+KNT-M-244,Campanario Athletic,Lavanda,5,8,Nororiental,P,M,,Campanario Athletic,True,generated_draft,,KNT-C-234,first,men
+KNT-M-245,Zapdos CF,Celeste,5,8,Nororiental,P,M,,Zapdos CF,True,generated_draft,,KNT-C-235,first,men
+KNT-M-246,Víspera Athletic,Lavanda,5,8,Nororiental,P,M,,Víspera Athletic,True,generated_draft,,KNT-C-236,first,men
+KNT-M-247,Sporting Carmín C,Carmín,5,9,Meridional e Insular,G,M,Sporting Carmín B,Sporting Carmín,False,manual,KNT-M-022,KNT-C-003,reserve,men
+KNT-M-248,AD Estibadores,Carmín,5,9,Meridional e Insular,G,M,,AD Estibadores,True,generated_draft,,KNT-C-237,first,men
+KNT-M-249,Venonat CF,Fucsia,5,9,Meridional e Insular,G,M,,Venonat CF,True,generated_draft,,KNT-C-238,first,men
+KNT-M-250,Astillero Athletic,Carmín,5,9,Meridional e Insular,G,M,,Astillero Athletic,True,generated_draft,,KNT-C-239,first,men
+KNT-M-251,Estudiantes de Grisácea,Grisácea,5,9,Meridional e Insular,M,M,,Estudiantes de Grisácea,True,generated_draft,,KNT-C-240,first,men
+KNT-M-252,Tentacool CF,Carmín,5,9,Meridional e Insular,M,M,,Tentacool CF,True,generated_draft,,KNT-C-241,first,men
+KNT-M-253,Juncal CF,Fucsia,5,9,Meridional e Insular,M,M,,Juncal CF,True,generated_draft,,KNT-C-242,first,men
+KNT-M-254,Deportivo Horsea,Carmín,5,9,Meridional e Insular,M,M,,Deportivo Horsea,True,generated_draft,,KNT-C-243,first,men
+KNT-M-255,Cazadores FC,Grisácea,5,9,Meridional e Insular,M,M,,Cazadores FC,True,generated_draft,,KNT-C-244,first,men
+KNT-M-256,Cultural de Carmín,Carmín,5,9,Meridional e Insular,M,M,,Cultural de Carmín,True,generated_draft,,KNT-C-245,first,men
+KNT-M-257,CA Venonat,Fucsia,5,9,Meridional e Insular,P,M,,CA Venonat,True,generated_draft,,KNT-C-246,first,men
+KNT-M-258,Unión Bahía,Carmín,5,9,Meridional e Insular,P,M,,Unión Bahía,True,generated_draft,,KNT-C-247,first,men
+KNT-M-259,Ekans CF,Grisácea,5,9,Meridional e Insular,P,M,,Ekans CF,True,generated_draft,,KNT-C-248,first,men
+KNT-M-260,Sporting Dársena,Carmín,5,9,Meridional e Insular,P,M,,Sporting Dársena,True,generated_draft,,KNT-C-249,first,men
+KNT-M-261,Deportivo Kabuto,Isla Canela,5,10,Meridional e Insular,G,M,,Deportivo Kabuto,True,generated_draft,,KNT-C-250,first,men
+KNT-M-262,AC Pumita,Neón,5,10,Meridional e Insular,G,M,,AC Pumita,True,generated_draft,,KNT-C-251,first,men
+KNT-M-263,Deportivo Rapidash,Roca,5,10,Meridional e Insular,G,M,,Deportivo Rapidash,True,generated_draft,,KNT-C-252,first,men
+KNT-M-264,AC Fumarola,Oscura,5,10,Meridional e Insular,G,M,,AC Fumarola,True,generated_draft,,KNT-C-253,first,men
+KNT-M-265,Vecinal de Isla Canela,Isla Canela,5,10,Meridional e Insular,M,M,,Vecinal de Isla Canela,True,generated_draft,,KNT-C-254,first,men
+KNT-M-266,Flareon FC,Neón,5,10,Meridional e Insular,M,M,,Flareon FC,True,generated_draft,,KNT-C-255,first,men
+KNT-M-267,Sporting Evolución,Roca,5,10,Meridional e Insular,M,M,,Sporting Evolución,True,generated_draft,,KNT-C-256,first,men
+KNT-M-268,CD Ponyta,Oscura,5,10,Meridional e Insular,M,M,,CD Ponyta,True,generated_draft,,KNT-C-257,first,men
+KNT-M-269,AD Fumarola,Isla Canela,5,10,Meridional e Insular,M,M,,AD Fumarola,True,generated_draft,,KNT-C-258,first,men
+KNT-M-270,Juventud de Neón,Neón,5,10,Meridional e Insular,M,M,,Juventud de Neón,True,generated_draft,,KNT-C-259,first,men
+KNT-M-271,Deportivo Flareon,Roca,5,10,Meridional e Insular,P,M,,Deportivo Flareon,True,generated_draft,,KNT-C-260,first,men
+KNT-M-272,Unión Neón,Oscura,5,10,Meridional e Insular,P,M,,Unión Neón,True,generated_draft,,KNT-C-261,first,men
+KNT-M-273,AC Magmar,Isla Canela,5,10,Meridional e Insular,P,M,,AC Magmar,True,generated_draft,,KNT-C-262,first,men
+KNT-M-274,Deportivo Basalto,Neón,5,10,Meridional e Insular,P,M,,Deportivo Basalto,True,generated_draft,,KNT-C-263,first,men
+KNT-M-275,AD Pidgey,Paleta,6,1,Occidental,G,M,,AD Pidgey,True,generated_draft,,KNT-C-264,first,men
+KNT-M-276,Sporting Gaviotas,Terracota,6,1,Occidental,G,M,,Sporting Gaviotas,True,generated_draft,,KNT-C-265,first,men
+KNT-M-277,Tauros CF,Paleta,6,1,Occidental,G,M,,Tauros CF,True,generated_draft,,KNT-C-266,first,men
+KNT-M-278,CD Amanecer,Terracota,6,1,Occidental,G,M,,CD Amanecer,True,generated_draft,,KNT-C-267,first,men
+KNT-M-279,Olímpico de Paleta,Paleta,6,1,Occidental,M,M,,Olímpico de Paleta,True,generated_draft,,KNT-C-268,first,men
+KNT-M-280,Sporting Doduo,Terracota,6,1,Occidental,M,M,,Sporting Doduo,True,generated_draft,,KNT-C-269,first,men
+KNT-M-281,Gaviotas CF,Paleta,6,1,Occidental,M,M,,Gaviotas CF,True,generated_draft,,KNT-C-270,first,men
+KNT-M-282,Pidgey CF,Terracota,6,1,Occidental,M,M,,Pidgey CF,True,generated_draft,,KNT-C-271,first,men
+KNT-M-283,AC Gaviotas,Paleta,6,1,Occidental,M,M,,AC Gaviotas,True,generated_draft,,KNT-C-272,first,men
+KNT-M-284,Independiente de Terracota,Terracota,6,1,Occidental,M,M,,Independiente de Terracota,True,generated_draft,,KNT-C-273,first,men
+KNT-M-285,CD Rattata,Paleta,6,1,Occidental,P,M,,CD Rattata,True,generated_draft,,KNT-C-274,first,men
+KNT-M-286,Deportivo Gaviotas,Terracota,6,1,Occidental,P,M,,Deportivo Gaviotas,True,generated_draft,,KNT-C-275,first,men
+KNT-M-287,Doduo Athletic,Paleta,6,1,Occidental,P,M,,Doduo Athletic,True,generated_draft,,KNT-C-276,first,men
+KNT-M-288,Litoral CF,Terracota,6,1,Occidental,P,M,,Litoral CF,True,generated_draft,,KNT-C-277,first,men
+KNT-M-289,Atlético Nidoran,Verde,6,2,Occidental,G,M,,Atlético Nidoran,True,generated_draft,,KNT-C-278,first,men
+KNT-M-290,Guardia Athletic,Verde,6,2,Occidental,G,M,,Guardia Athletic,True,generated_draft,,KNT-C-279,first,men
+KNT-M-291,CA Nidorino,Verde,6,2,Occidental,G,M,,CA Nidorino,True,generated_draft,,KNT-C-280,first,men
+KNT-M-292,CD Vivero,Verde,6,2,Occidental,G,M,,CD Vivero,True,generated_draft,,KNT-C-281,first,men
+KNT-M-293,Unión de Verde,Verde,6,2,Occidental,M,M,,Unión de Verde,True,generated_draft,,KNT-C-282,first,men
+KNT-M-294,CA Nidoran,Verde,6,2,Occidental,M,M,,CA Nidoran,True,generated_draft,,KNT-C-283,first,men
+KNT-M-295,AC Pinar,Verde,6,2,Occidental,M,M,,AC Pinar,True,generated_draft,,KNT-C-284,first,men
+KNT-M-296,Atlético Growlithe,Verde,6,2,Occidental,M,M,,Atlético Growlithe,True,generated_draft,,KNT-C-285,first,men
+KNT-M-297,Pinar CF,Verde,6,2,Occidental,M,M,,Pinar CF,True,generated_draft,,KNT-C-286,first,men
+KNT-M-298,Independiente de Verde,Verde,6,2,Occidental,M,M,,Independiente de Verde,True,generated_draft,,KNT-C-287,first,men
+KNT-M-299,CA Growlithe,Verde,6,2,Occidental,P,M,,CA Growlithe,True,generated_draft,,KNT-C-288,first,men
+KNT-M-300,Guardia FC,Verde,6,2,Occidental,P,M,,Guardia FC,True,generated_draft,,KNT-C-289,first,men
+KNT-M-301,Deportivo Primeape,Verde,6,2,Occidental,P,M,,Deportivo Primeape,True,generated_draft,,KNT-C-290,first,men
+KNT-M-302,Atlético Robles,Verde,6,2,Occidental,P,M,,Atlético Robles,True,generated_draft,,KNT-C-291,first,men
+KNT-M-303,Weedle CF,Verde,6,3,Occidental,G,M,,Weedle CF,True,generated_draft,,KNT-C-292,first,men
+KNT-M-304,CA Helechos,Champiñón,6,3,Occidental,G,M,,CA Helechos,True,generated_draft,,KNT-C-293,first,men
+KNT-M-305,Deportivo Caterpie,Verde,6,3,Occidental,G,M,,Deportivo Caterpie,True,generated_draft,,KNT-C-294,first,men
+KNT-M-306,Sporting Bellota,Champiñón,6,3,Occidental,G,M,,Sporting Bellota,True,generated_draft,,KNT-C-295,first,men
+KNT-M-307,Gimnástica de Verde,Verde,6,3,Occidental,M,M,,Gimnástica de Verde,True,generated_draft,,KNT-C-296,first,men
+KNT-M-308,CD Caterpie,Champiñón,6,3,Occidental,M,M,,CD Caterpie,True,generated_draft,,KNT-C-297,first,men
+KNT-M-309,AD Musgo,Verde,6,3,Occidental,M,M,,AD Musgo,True,generated_draft,,KNT-C-298,first,men
+KNT-M-310,CD Weedle,Champiñón,6,3,Occidental,M,M,,CD Weedle,True,generated_draft,,KNT-C-299,first,men
+KNT-M-311,Sporting Musgo,Verde,6,3,Occidental,M,M,,Sporting Musgo,True,generated_draft,,KNT-C-300,first,men
+KNT-M-312,Independiente de Champiñón,Champiñón,6,3,Occidental,M,M,,Independiente de Champiñón,True,generated_draft,,KNT-C-301,first,men
+KNT-M-313,AD Caterpie,Verde,6,3,Occidental,P,M,,AD Caterpie,True,generated_draft,,KNT-C-302,first,men
+KNT-M-314,Atlético Helechos,Champiñón,6,3,Occidental,P,M,,Atlético Helechos,True,generated_draft,,KNT-C-303,first,men
+KNT-M-315,Atlético Caterpie,Verde,6,3,Occidental,P,M,,Atlético Caterpie,True,generated_draft,,KNT-C-304,first,men
+KNT-M-316,Atlético Musgo,Champiñón,6,3,Occidental,P,M,,Atlético Musgo,True,generated_draft,,KNT-C-305,first,men
+KNT-M-317,Atlético Onix,Plateada,6,4,Occidental,G,M,,Atlético Onix,True,generated_draft,,KNT-C-306,first,men
+KNT-M-318,Mineros Athletic,Sable,6,4,Occidental,G,M,,Mineros Athletic,True,generated_draft,,KNT-C-307,first,men
+KNT-M-319,Atlético Geodude,Mora,6,4,Occidental,G,M,,Atlético Geodude,True,generated_draft,,KNT-C-308,first,men
+KNT-M-320,Deportivo Cantera,Plateada,6,4,Occidental,G,M,,Deportivo Cantera,True,generated_draft,,KNT-C-309,first,men
+KNT-M-321,Estudiantes de Sable,Sable,6,4,Occidental,M,M,,Estudiantes de Sable,True,generated_draft,,KNT-C-310,first,men
+KNT-M-322,Sandshrew CF,Mora,6,4,Occidental,M,M,,Sandshrew CF,True,generated_draft,,KNT-C-311,first,men
+KNT-M-323,Atlético Morera,Plateada,6,4,Occidental,M,M,,Atlético Morera,True,generated_draft,,KNT-C-312,first,men
+KNT-M-324,SD Geodude,Sable,6,4,Occidental,M,M,,SD Geodude,True,generated_draft,,KNT-C-313,first,men
+KNT-M-325,Sporting Pedernal,Mora,6,4,Occidental,M,M,,Sporting Pedernal,True,generated_draft,,KNT-C-314,first,men
+KNT-M-326,Vecinal de Plateada,Plateada,6,4,Occidental,M,M,,Vecinal de Plateada,True,generated_draft,,KNT-C-315,first,men
+KNT-M-327,Sporting Graveler,Sable,6,4,Occidental,P,M,,Sporting Graveler,True,generated_draft,,KNT-C-316,first,men
+KNT-M-328,Sporting Mineros,Mora,6,4,Occidental,P,M,,Sporting Mineros,True,generated_draft,,KNT-C-317,first,men
+KNT-M-329,AC Onix,Plateada,6,4,Occidental,P,M,,AC Onix,True,generated_draft,,KNT-C-318,first,men
+KNT-M-330,Unión Pedernal,Sable,6,4,Occidental,P,M,,Unión Pedernal,True,generated_draft,,KNT-C-319,first,men
+KNT-M-331,Atlético Venusaur,Azulona,6,5,Azulonesa,G,M,,Atlético Venusaur,True,generated_draft,,KNT-C-320,first,men
+KNT-M-332,Deportivo Camelia,Azulona,6,5,Azulonesa,G,M,,Deportivo Camelia,True,generated_draft,,KNT-C-321,first,men
+KNT-M-333,Ivysaur Athletic,Azulona,6,5,Azulonesa,G,M,,Ivysaur Athletic,True,generated_draft,,KNT-C-322,first,men
+KNT-M-334,AD Gardenia,Azulona,6,5,Azulonesa,G,M,,AD Gardenia,True,generated_draft,,KNT-C-323,first,men
+KNT-M-335,Estudiantes de Azulona,Azulona,6,5,Azulonesa,M,M,,Estudiantes de Azulona,True,generated_draft,,KNT-C-324,first,men
+KNT-M-336,AD Venusaur,Azulona,6,5,Azulonesa,M,M,,AD Venusaur,True,generated_draft,,KNT-C-325,first,men
+KNT-M-337,Camelia CF,Azulona,6,5,Azulonesa,M,M,,Camelia CF,True,generated_draft,,KNT-C-326,first,men
+KNT-M-338,Oddish Athletic,Azulona,6,5,Azulonesa,M,M,,Oddish Athletic,True,generated_draft,,KNT-C-327,first,men
+KNT-M-339,Sporting Magnolia,Azulona,6,5,Azulonesa,M,M,,Sporting Magnolia,True,generated_draft,,KNT-C-328,first,men
+KNT-M-340,Vecinal de Azulona,Azulona,6,5,Azulonesa,M,M,,Vecinal de Azulona,True,generated_draft,,KNT-C-329,first,men
+KNT-M-341,Atlético Ivysaur,Azulona,6,5,Azulonesa,P,M,,Atlético Ivysaur,True,generated_draft,,KNT-C-330,first,men
+KNT-M-342,SD Dalia,Azulona,6,5,Azulonesa,P,M,,SD Dalia,True,generated_draft,,KNT-C-331,first,men
+KNT-M-343,CA Bulbasaur,Azulona,6,5,Azulonesa,P,M,,CA Bulbasaur,True,generated_draft,,KNT-C-332,first,men
+KNT-M-344,Sporting Laurel,Azulona,6,5,Azulonesa,P,M,,Sporting Laurel,True,generated_draft,,KNT-C-333,first,men
+KNT-M-345,Persian CF,Azulona,6,6,Azulonesa,G,M,,Persian CF,True,generated_draft,,KNT-C-334,first,men
+KNT-M-346,Central Athletic,Azulona,6,6,Azulonesa,G,M,,Central Athletic,True,generated_draft,,KNT-C-335,first,men
+KNT-M-347,Deportivo Persian,Azulona,6,6,Azulonesa,G,M,,Deportivo Persian,True,generated_draft,,KNT-C-336,first,men
+KNT-M-348,Unión Artesanos,Azulona,6,6,Azulonesa,G,M,,Unión Artesanos,True,generated_draft,,KNT-C-337,first,men
+KNT-M-349,Recreativo de Azulona,Azulona,6,6,Azulonesa,M,M,,Recreativo de Azulona,True,generated_draft,,KNT-C-338,first,men
+KNT-M-350,Meowth Athletic,Azulona,6,6,Azulonesa,M,M,,Meowth Athletic,True,generated_draft,,KNT-C-339,first,men
+KNT-M-351,Fortuna FC,Azulona,6,6,Azulonesa,M,M,,Fortuna FC,True,generated_draft,,KNT-C-340,first,men
+KNT-M-352,Sporting Jolteon,Azulona,6,6,Azulonesa,M,M,,Sporting Jolteon,True,generated_draft,,KNT-C-341,first,men
+KNT-M-353,SD Moneda,Azulona,6,6,Azulonesa,M,M,,SD Moneda,True,generated_draft,,KNT-C-342,first,men
+KNT-M-354,Unión de Azulona,Azulona,6,6,Azulonesa,M,M,,Unión de Azulona,True,generated_draft,,KNT-C-343,first,men
+KNT-M-355,SD Eevee,Azulona,6,6,Azulonesa,P,M,,SD Eevee,True,generated_draft,,KNT-C-344,first,men
+KNT-M-356,SD Artesanos,Azulona,6,6,Azulonesa,P,M,,SD Artesanos,True,generated_draft,,KNT-C-345,first,men
+KNT-M-357,CD Meowth,Azulona,6,6,Azulonesa,P,M,,CD Meowth,True,generated_draft,,KNT-C-346,first,men
+KNT-M-358,AD Mercaderes,Azulona,6,6,Azulonesa,P,M,,AD Mercaderes,True,generated_draft,,KNT-C-347,first,men
+KNT-M-359,Victreebel CF,Azulona,6,7,Azulonesa,G,M,,Victreebel CF,True,generated_draft,,KNT-C-348,first,men
+KNT-M-360,Sporting Hiedra,Azulona,6,7,Azulonesa,G,M,,Sporting Hiedra,True,generated_draft,,KNT-C-349,first,men
+KNT-M-361,CD Tangela,Azulona,6,7,Azulonesa,G,M,,CD Tangela,True,generated_draft,,KNT-C-350,first,men
+KNT-M-362,Deportivo Cedro,Azulona,6,7,Azulonesa,G,M,,Deportivo Cedro,True,generated_draft,,KNT-C-351,first,men
+KNT-M-363,Asociación Deportiva de Azulona,Azulona,6,7,Azulonesa,M,M,,Asociación Deportiva de Azulona,True,generated_draft,,KNT-C-352,first,men
+KNT-M-364,Weepinbell Athletic,Azulona,6,7,Azulonesa,M,M,,Weepinbell Athletic,True,generated_draft,,KNT-C-353,first,men
+KNT-M-365,Cedro Athletic,Azulona,6,7,Azulonesa,M,M,,Cedro Athletic,True,generated_draft,,KNT-C-354,first,men
+KNT-M-366,Deportivo Victreebel,Azulona,6,7,Azulonesa,M,M,,Deportivo Victreebel,True,generated_draft,,KNT-C-355,first,men
+KNT-M-367,Clavel CF,Azulona,6,7,Azulonesa,M,M,,Clavel CF,True,generated_draft,,KNT-C-356,first,men
+KNT-M-368,Racing de Azulona,Azulona,6,7,Azulonesa,M,M,,Racing de Azulona,True,generated_draft,,KNT-C-357,first,men
+KNT-M-369,CA Bellsprout,Azulona,6,7,Azulonesa,P,M,,CA Bellsprout,True,generated_draft,,KNT-C-358,first,men
+KNT-M-370,SD Olmo,Azulona,6,7,Azulonesa,P,M,,SD Olmo,True,generated_draft,,KNT-C-359,first,men
+KNT-M-371,AC Weepinbell,Azulona,6,7,Azulonesa,P,M,,AC Weepinbell,True,generated_draft,,KNT-C-360,first,men
+KNT-M-372,AC Violeta,Azulona,6,7,Azulonesa,P,M,,AC Violeta,True,generated_draft,,KNT-C-361,first,men
+KNT-M-373,AD Hypno,HopHopHop,6,8,Azulonesa,G,M,,AD Hypno,True,generated_draft,,KNT-C-362,first,men
+KNT-M-374,Atlético Azotea,Azulona,6,8,Azulonesa,G,M,,Atlético Azotea,True,generated_draft,,KNT-C-363,first,men
+KNT-M-375,CA Pidgeotto,HopHopHop,6,8,Azulonesa,G,M,,CA Pidgeotto,True,generated_draft,,KNT-C-364,first,men
+KNT-M-376,Atlético Mirador,Azulona,6,8,Azulonesa,G,M,,Atlético Mirador,True,generated_draft,,KNT-C-365,first,men
+KNT-M-377,Recreativo de HopHopHop,HopHopHop,6,8,Azulonesa,M,M,,Recreativo de HopHopHop,True,generated_draft,,KNT-C-366,first,men
+KNT-M-378,SD Pidgeotto,Azulona,6,8,Azulonesa,M,M,,SD Pidgeotto,True,generated_draft,,KNT-C-367,first,men
+KNT-M-379,CA Alameda,HopHopHop,6,8,Azulonesa,M,M,,CA Alameda,True,generated_draft,,KNT-C-368,first,men
+KNT-M-380,CA Hypno,Azulona,6,8,Azulonesa,M,M,,CA Hypno,True,generated_draft,,KNT-C-369,first,men
+KNT-M-381,Ático FC,HopHopHop,6,8,Azulonesa,M,M,,Ático FC,True,generated_draft,,KNT-C-370,first,men
+KNT-M-382,Juventud de Azulona,Azulona,6,8,Azulonesa,M,M,,Juventud de Azulona,True,generated_draft,,KNT-C-371,first,men
+KNT-M-383,Unión Hoppip,HopHopHop,6,8,Azulonesa,P,M,,Unión Hoppip,True,generated_draft,,KNT-C-372,first,men
+KNT-M-384,Unión Cúpula,Azulona,6,8,Azulonesa,P,M,,Unión Cúpula,True,generated_draft,,KNT-C-373,first,men
+KNT-M-385,Atlético Pidgeotto,HopHopHop,6,8,Azulonesa,P,M,,Atlético Pidgeotto,True,generated_draft,,KNT-C-374,first,men
+KNT-M-386,AD Alameda,Azulona,6,8,Azulonesa,P,M,,AD Alameda,True,generated_draft,,KNT-C-375,first,men
+KNT-M-387,CD Abra,Azafrán,6,9,Azafranesa,G,M,,CD Abra,True,generated_draft,,KNT-C-376,first,men
+KNT-M-388,Sporting Orión,Azafrán,6,9,Azafranesa,G,M,,Sporting Orión,True,generated_draft,,KNT-C-377,first,men
+KNT-M-389,AD Kadabra,Azafrán,6,9,Azafranesa,G,M,,AD Kadabra,True,generated_draft,,KNT-C-378,first,men
+KNT-M-390,Unión Horizonte,Azafrán,6,9,Azafranesa,G,M,,Unión Horizonte,True,generated_draft,,KNT-C-379,first,men
+KNT-M-391,Vecinal de Azafrán,Azafrán,6,9,Azafranesa,M,M,,Vecinal de Azafrán,True,generated_draft,,KNT-C-380,first,men
+KNT-M-392,Unión Kadabra,Azafrán,6,9,Azafranesa,M,M,,Unión Kadabra,True,generated_draft,,KNT-C-381,first,men
+KNT-M-393,Ateneo CF,Azafrán,6,9,Azafranesa,M,M,,Ateneo CF,True,generated_draft,,KNT-C-382,first,men
+KNT-M-394,Kadabra CF,Azafrán,6,9,Azafranesa,M,M,,Kadabra CF,True,generated_draft,,KNT-C-383,first,men
+KNT-M-395,AD Metrópoli,Azafrán,6,9,Azafranesa,M,M,,AD Metrópoli,True,generated_draft,,KNT-C-384,first,men
+KNT-M-396,Tradición de Azafrán,Azafrán,6,9,Azafranesa,M,M,,Tradición de Azafrán,True,generated_draft,,KNT-C-385,first,men
+KNT-M-397,AD Slowpoke,Azafrán,6,9,Azafranesa,P,M,,AD Slowpoke,True,generated_draft,,KNT-C-386,first,men
+KNT-M-398,Atlético Metrópoli,Azafrán,6,9,Azafranesa,P,M,,Atlético Metrópoli,True,generated_draft,,KNT-C-387,first,men
+KNT-M-399,AD Abra,Azafrán,6,9,Azafranesa,P,M,,AD Abra,True,generated_draft,,KNT-C-388,first,men
+KNT-M-400,AD Orión,Azafrán,6,9,Azafranesa,P,M,,AD Orión,True,generated_draft,,KNT-C-389,first,men
+KNT-M-401,AD Machamp,Azafrán,6,10,Azafranesa,G,M,,AD Machamp,True,generated_draft,,KNT-C-390,first,men
+KNT-M-402,Sporting Forja,Azafrán,6,10,Azafranesa,G,M,,Sporting Forja,True,generated_draft,,KNT-C-391,first,men
+KNT-M-403,SD Hitmonlee,Azafrán,6,10,Azafranesa,G,M,,SD Hitmonlee,True,generated_draft,,KNT-C-392,first,men
+KNT-M-404,Deportivo Locomotora,Azafrán,6,10,Azafranesa,G,M,,Deportivo Locomotora,True,generated_draft,,KNT-C-393,first,men
+KNT-M-405,Recreativo de Azafrán,Azafrán,6,10,Azafranesa,M,M,,Recreativo de Azafrán,True,generated_draft,,KNT-C-394,first,men
+KNT-M-406,Sporting Hitmonlee,Azafrán,6,10,Azafranesa,M,M,,Sporting Hitmonlee,True,generated_draft,,KNT-C-395,first,men
+KNT-M-407,SD Talleres,Azafrán,6,10,Azafranesa,M,M,,SD Talleres,True,generated_draft,,KNT-C-396,first,men
+KNT-M-408,Machamp FC,Azafrán,6,10,Azafranesa,M,M,,Machamp FC,True,generated_draft,,KNT-C-397,first,men
+KNT-M-409,SD Acero,Azafrán,6,10,Azafranesa,M,M,,SD Acero,True,generated_draft,,KNT-C-398,first,men
+KNT-M-410,Gimnástica de Azafrán,Azafrán,6,10,Azafranesa,M,M,,Gimnástica de Azafrán,True,generated_draft,,KNT-C-399,first,men
+KNT-M-411,Deportivo Machamp,Azafrán,6,10,Azafranesa,P,M,,Deportivo Machamp,True,generated_draft,,KNT-C-400,first,men
+KNT-M-412,Atlético Metal,Azafrán,6,10,Azafranesa,P,M,,Atlético Metal,True,generated_draft,,KNT-C-401,first,men
+KNT-M-413,Unión Machoke,Azafrán,6,10,Azafranesa,P,M,,Unión Machoke,True,generated_draft,,KNT-C-402,first,men
+KNT-M-414,Sporting Acero,Azafrán,6,10,Azafranesa,P,M,,Sporting Acero,True,generated_draft,,KNT-C-403,first,men
+KNT-M-415,CD Electabuzz,Azafrán,6,11,Azafranesa,G,M,,CD Electabuzz,True,generated_draft,,KNT-C-404,first,men
+KNT-M-416,Cristal FC,Pueblo Plata,6,11,Azafranesa,G,M,,Cristal FC,True,generated_draft,,KNT-C-405,first,men
+KNT-M-417,Electabuzz FC,Azafrán,6,11,Azafranesa,G,M,,Electabuzz FC,True,generated_draft,,KNT-C-406,first,men
+KNT-M-418,Atlético Circuito,Pueblo Plata,6,11,Azafranesa,G,M,,Atlético Circuito,True,generated_draft,,KNT-C-407,first,men
+KNT-M-419,Olímpico de Azafrán,Azafrán,6,11,Azafranesa,M,M,,Olímpico de Azafrán,True,generated_draft,,KNT-C-408,first,men
+KNT-M-420,Porygon FC,Pueblo Plata,6,11,Azafranesa,M,M,,Porygon FC,True,generated_draft,,KNT-C-409,first,men
+KNT-M-421,Circuito Athletic,Azafrán,6,11,Azafranesa,M,M,,Circuito Athletic,True,generated_draft,,KNT-C-410,first,men
+KNT-M-422,Unión Porygon,Pueblo Plata,6,11,Azafranesa,M,M,,Unión Porygon,True,generated_draft,,KNT-C-411,first,men
+KNT-M-423,Deportivo Argentífero,Azafrán,6,11,Azafranesa,M,M,,Deportivo Argentífero,True,generated_draft,,KNT-C-412,first,men
+KNT-M-424,Tradición de Pueblo Plata,Pueblo Plata,6,11,Azafranesa,M,M,,Tradición de Pueblo Plata,True,generated_draft,,KNT-C-413,first,men
+KNT-M-425,Deportivo Jynx,Azafrán,6,11,Azafranesa,P,M,,Deportivo Jynx,True,generated_draft,,KNT-C-414,first,men
+KNT-M-426,CA Prisma,Pueblo Plata,6,11,Azafranesa,P,M,,CA Prisma,True,generated_draft,,KNT-C-415,first,men
+KNT-M-427,CD Mr.,Azafrán,6,11,Azafranesa,P,M,,CD Mr.,True,generated_draft,,KNT-C-416,first,men
+KNT-M-428,Unión Estación,Pueblo Plata,6,11,Azafranesa,P,M,,Unión Estación,True,generated_draft,,KNT-C-417,first,men
+KNT-M-429,SD Hitmontop,Azafrán,6,12,Azafranesa,G,M,,SD Hitmontop,True,generated_draft,,KNT-C-418,first,men
+KNT-M-430,SD Inter,Azafrán,6,12,Azafranesa,G,M,,SD Inter,True,generated_draft,,KNT-C-419,first,men
+KNT-M-431,AD Mankey,Azafrán,6,12,Azafranesa,G,M,,AD Mankey,True,generated_draft,,KNT-C-420,first,men
+KNT-M-432,Unión Nexo,Azafrán,6,12,Azafranesa,G,M,,Unión Nexo,True,generated_draft,,KNT-C-421,first,men
+KNT-M-433,Juventud de Azafrán,Azafrán,6,12,Azafranesa,M,M,,Juventud de Azafrán,True,generated_draft,,KNT-C-422,first,men
+KNT-M-434,Hitmontop FC,Azafrán,6,12,Azafranesa,M,M,,Hitmontop FC,True,generated_draft,,KNT-C-423,first,men
+KNT-M-435,Sporting Inter,Azafrán,6,12,Azafranesa,M,M,,Sporting Inter,True,generated_draft,,KNT-C-424,first,men
+KNT-M-436,Unión Primeape,Azafrán,6,12,Azafranesa,M,M,,Unión Primeape,True,generated_draft,,KNT-C-425,first,men
+KNT-M-437,AD Inter,Azafrán,6,12,Azafranesa,M,M,,AD Inter,True,generated_draft,,KNT-C-426,first,men
+KNT-M-438,AD Inter de Azafrán,Azafrán,6,12,Azafranesa,M,M,,AD Inter de Azafrán,True,generated_draft,,KNT-C-427,first,men
+KNT-M-439,CA Mankey,Azafrán,6,12,Azafranesa,P,M,,CA Mankey,True,generated_draft,,KNT-C-428,first,men
+KNT-M-440,Sporting Nexo,Azafrán,6,12,Azafranesa,P,M,,Sporting Nexo,True,generated_draft,,KNT-C-429,first,men
+KNT-M-441,Deportivo Hitmonchan,Azafrán,6,12,Azafranesa,P,M,,Deportivo Hitmonchan,True,generated_draft,,KNT-C-430,first,men
+KNT-M-442,Deportivo Imperial,Azafrán,6,12,Azafranesa,P,M,,Deportivo Imperial,True,generated_draft,,KNT-C-431,first,men
+KNT-M-443,Goldeen FC,Celeste,6,13,Nororiental,G,M,,Goldeen FC,True,generated_draft,,KNT-C-432,first,men
+KNT-M-444,Ribera Athletic,Celeste,6,13,Nororiental,G,M,,Ribera Athletic,True,generated_draft,,KNT-C-433,first,men
+KNT-M-445,Atlético Seaking,Celeste,6,13,Nororiental,G,M,,Atlético Seaking,True,generated_draft,,KNT-C-434,first,men
+KNT-M-446,Atlético Estanque,Celeste,6,13,Nororiental,G,M,,Atlético Estanque,True,generated_draft,,KNT-C-435,first,men
+KNT-M-447,Independiente de Celeste,Celeste,6,13,Nororiental,M,M,,Independiente de Celeste,True,generated_draft,,KNT-C-436,first,men
+KNT-M-448,CA Seaking,Celeste,6,13,Nororiental,M,M,,CA Seaking,True,generated_draft,,KNT-C-437,first,men
+KNT-M-449,Cascada CF,Celeste,6,13,Nororiental,M,M,,Cascada CF,True,generated_draft,,KNT-C-438,first,men
+KNT-M-450,Sporting Seaking,Celeste,6,13,Nororiental,M,M,,Sporting Seaking,True,generated_draft,,KNT-C-439,first,men
+KNT-M-451,Celestino Athletic,Celeste,6,13,Nororiental,M,M,,Celestino Athletic,True,generated_draft,,KNT-C-440,first,men
+KNT-M-452,Racing de Celeste,Celeste,6,13,Nororiental,M,M,,Racing de Celeste,True,generated_draft,,KNT-C-441,first,men
+KNT-M-453,SD Seaking,Celeste,6,13,Nororiental,P,M,,SD Seaking,True,generated_draft,,KNT-C-442,first,men
+KNT-M-454,Sporting Náutico,Celeste,6,13,Nororiental,P,M,,Sporting Náutico,True,generated_draft,,KNT-C-443,first,men
+KNT-M-455,Atlético Goldeen,Celeste,6,13,Nororiental,P,M,,Atlético Goldeen,True,generated_draft,,KNT-C-444,first,men
+KNT-M-456,CA Cascada,Celeste,6,13,Nororiental,P,M,,CA Cascada,True,generated_draft,,KNT-C-445,first,men
+KNT-M-457,Poliwhirl FC,Rifure,6,14,Nororiental,G,M,,Poliwhirl FC,True,generated_draft,,KNT-C-446,first,men
+KNT-M-458,Deportivo Junco,Celeste,6,14,Nororiental,G,M,,Deportivo Junco,True,generated_draft,,KNT-C-447,first,men
+KNT-M-459,Deportivo Poliwag,Rifure,6,14,Nororiental,G,M,,Deportivo Poliwag,True,generated_draft,,KNT-C-448,first,men
+KNT-M-460,CD Lago,Celeste,6,14,Nororiental,G,M,,CD Lago,True,generated_draft,,KNT-C-449,first,men
+KNT-M-461,Olímpico de Rifure,Rifure,6,14,Nororiental,M,M,,Olímpico de Rifure,True,generated_draft,,KNT-C-450,first,men
+KNT-M-462,Sporting Poliwag,Celeste,6,14,Nororiental,M,M,,Sporting Poliwag,True,generated_draft,,KNT-C-451,first,men
+KNT-M-463,SD Lago,Rifure,6,14,Nororiental,M,M,,SD Lago,True,generated_draft,,KNT-C-452,first,men
+KNT-M-464,Deportivo Poliwhirl,Celeste,6,14,Nororiental,M,M,,Deportivo Poliwhirl,True,generated_draft,,KNT-C-453,first,men
+KNT-M-465,SD Manantial,Rifure,6,14,Nororiental,M,M,,SD Manantial,True,generated_draft,,KNT-C-454,first,men
+KNT-M-466,Estudiantes de Celeste,Celeste,6,14,Nororiental,M,M,,Estudiantes de Celeste,True,generated_draft,,KNT-C-455,first,men
+KNT-M-467,Golduck FC,Rifure,6,14,Nororiental,P,M,,Golduck FC,True,generated_draft,,KNT-C-456,first,men
+KNT-M-468,Atlético Río,Celeste,6,14,Nororiental,P,M,,Atlético Río,True,generated_draft,,KNT-C-457,first,men
+KNT-M-469,CA Poliwag,Rifure,6,14,Nororiental,P,M,,CA Poliwag,True,generated_draft,,KNT-C-458,first,men
+KNT-M-470,Unión Remanso,Celeste,6,14,Nororiental,P,M,,Unión Remanso,True,generated_draft,,KNT-C-459,first,men
+KNT-M-471,Deportivo Voltorb,Celeste,6,15,Nororiental,G,M,,Deportivo Voltorb,True,generated_draft,,KNT-C-460,first,men
+KNT-M-472,Sporting Dinamo,Celeste,6,15,Nororiental,G,M,,Sporting Dinamo,True,generated_draft,,KNT-C-461,first,men
+KNT-M-473,CD Magneton,Celeste,6,15,Nororiental,G,M,,CD Magneton,True,generated_draft,,KNT-C-462,first,men
+KNT-M-474,CD Voltio,Celeste,6,15,Nororiental,G,M,,CD Voltio,True,generated_draft,,KNT-C-463,first,men
+KNT-M-475,Tradición de Celeste,Celeste,6,15,Nororiental,M,M,,Tradición de Celeste,True,generated_draft,,KNT-C-464,first,men
+KNT-M-476,Magnemite FC,Celeste,6,15,Nororiental,M,M,,Magnemite FC,True,generated_draft,,KNT-C-465,first,men
+KNT-M-477,Sporting Voltio,Celeste,6,15,Nororiental,M,M,,Sporting Voltio,True,generated_draft,,KNT-C-466,first,men
+KNT-M-478,Electrode Athletic,Celeste,6,15,Nororiental,M,M,,Electrode Athletic,True,generated_draft,,KNT-C-467,first,men
+KNT-M-479,Sporting Alternador,Celeste,6,15,Nororiental,M,M,,Sporting Alternador,True,generated_draft,,KNT-C-468,first,men
+KNT-M-480,Juventud de Celeste,Celeste,6,15,Nororiental,M,M,,Juventud de Celeste,True,generated_draft,,KNT-C-469,first,men
+KNT-M-481,AD Magneton,Celeste,6,15,Nororiental,P,M,,AD Magneton,True,generated_draft,,KNT-C-470,first,men
+KNT-M-482,Chispa Athletic,Celeste,6,15,Nororiental,P,M,,Chispa Athletic,True,generated_draft,,KNT-C-471,first,men
+KNT-M-483,Electrode FC,Celeste,6,15,Nororiental,P,M,,Electrode FC,True,generated_draft,,KNT-C-472,first,men
+KNT-M-484,Voltio FC,Celeste,6,15,Nororiental,P,M,,Voltio FC,True,generated_draft,,KNT-C-473,first,men
+KNT-M-485,Deportivo Gastly,Lavanda,6,16,Nororiental,G,M,,Deportivo Gastly,True,generated_draft,,KNT-C-474,first,men
+KNT-M-486,SD Ciprés,Lavanda,6,16,Nororiental,G,M,,SD Ciprés,True,generated_draft,,KNT-C-475,first,men
+KNT-M-487,Deportivo Cubone,Lavanda,6,16,Nororiental,G,M,,Deportivo Cubone,True,generated_draft,,KNT-C-476,first,men
+KNT-M-488,Lirio FC,Lavanda,6,16,Nororiental,G,M,,Lirio FC,True,generated_draft,,KNT-C-477,first,men
+KNT-M-489,Asociación Deportiva de Lavanda,Lavanda,6,16,Nororiental,M,M,,Asociación Deportiva de Lavanda,True,generated_draft,,KNT-C-478,first,men
+KNT-M-490,Sporting Haunter,Lavanda,6,16,Nororiental,M,M,,Sporting Haunter,True,generated_draft,,KNT-C-479,first,men
+KNT-M-491,Santuario Athletic,Lavanda,6,16,Nororiental,M,M,,Santuario Athletic,True,generated_draft,,KNT-C-480,first,men
+KNT-M-492,Haunter FC,Lavanda,6,16,Nororiental,M,M,,Haunter FC,True,generated_draft,,KNT-C-481,first,men
+KNT-M-493,Deportivo Lirio,Lavanda,6,16,Nororiental,M,M,,Deportivo Lirio,True,generated_draft,,KNT-C-482,first,men
+KNT-M-494,Gimnástica de Lavanda,Lavanda,6,16,Nororiental,M,M,,Gimnástica de Lavanda,True,generated_draft,,KNT-C-483,first,men
+KNT-M-495,CD Cubone,Lavanda,6,16,Nororiental,P,M,,CD Cubone,True,generated_draft,,KNT-C-484,first,men
+KNT-M-496,Unión Santuario,Lavanda,6,16,Nororiental,P,M,,Unión Santuario,True,generated_draft,,KNT-C-485,first,men
+KNT-M-497,Deportivo Marowak,Lavanda,6,16,Nororiental,P,M,,Deportivo Marowak,True,generated_draft,,KNT-C-486,first,men
+KNT-M-498,SD Víspera,Lavanda,6,16,Nororiental,P,M,,SD Víspera,True,generated_draft,,KNT-C-487,first,men
+KNT-M-499,Atlético Krabby,Carmín,6,17,Meridional e Insular,G,M,,Atlético Krabby,True,generated_draft,,KNT-C-488,first,men
+KNT-M-500,Astillero CF,Carmín,6,17,Meridional e Insular,G,M,,Astillero CF,True,generated_draft,,KNT-C-489,first,men
+KNT-M-501,Krabby FC,Carmín,6,17,Meridional e Insular,G,M,,Krabby FC,True,generated_draft,,KNT-C-490,first,men
+KNT-M-502,SD Estibadores,Carmín,6,17,Meridional e Insular,G,M,,SD Estibadores,True,generated_draft,,KNT-C-491,first,men
+KNT-M-503,Estudiantes de Carmín,Carmín,6,17,Meridional e Insular,M,M,,Estudiantes de Carmín,True,generated_draft,,KNT-C-492,first,men
+KNT-M-504,Unión Tentacool,Carmín,6,17,Meridional e Insular,M,M,,Unión Tentacool,True,generated_draft,,KNT-C-493,first,men
+KNT-M-505,Calamar CF,Carmín,6,17,Meridional e Insular,M,M,,Calamar CF,True,generated_draft,,KNT-C-494,first,men
+KNT-M-506,Unión Kingler,Carmín,6,17,Meridional e Insular,M,M,,Unión Kingler,True,generated_draft,,KNT-C-495,first,men
+KNT-M-507,Unión Calamar,Carmín,6,17,Meridional e Insular,M,M,,Unión Calamar,True,generated_draft,,KNT-C-496,first,men
+KNT-M-508,Vecinal de Carmín,Carmín,6,17,Meridional e Insular,M,M,,Vecinal de Carmín,True,generated_draft,,KNT-C-497,first,men
+KNT-M-509,SD Tentacool,Carmín,6,17,Meridional e Insular,P,M,,SD Tentacool,True,generated_draft,,KNT-C-498,first,men
+KNT-M-510,CA Dársena,Carmín,6,17,Meridional e Insular,P,M,,CA Dársena,True,generated_draft,,KNT-C-499,first,men
+KNT-M-511,Unión Horsea,Carmín,6,17,Meridional e Insular,P,M,,Unión Horsea,True,generated_draft,,KNT-C-500,first,men
+KNT-M-512,AC Dársena,Carmín,6,17,Meridional e Insular,P,M,,AC Dársena,True,generated_draft,,KNT-C-501,first,men
+KNT-M-513,CA Ekans,Fucsia,6,18,Meridional e Insular,G,M,,CA Ekans,True,generated_draft,,KNT-C-502,first,men
+KNT-M-514,Sporting Juncal,Grisácea,6,18,Meridional e Insular,G,M,,Sporting Juncal,True,generated_draft,,KNT-C-503,first,men
+KNT-M-515,AC Venonat,Fucsia,6,18,Meridional e Insular,G,M,,AC Venonat,True,generated_draft,,KNT-C-504,first,men
+KNT-M-516,Safari CF,Grisácea,6,18,Meridional e Insular,G,M,,Safari CF,True,generated_draft,,KNT-C-505,first,men
+KNT-M-517,Tradición de Fucsia,Fucsia,6,18,Meridional e Insular,M,M,,Tradición de Fucsia,True,generated_draft,,KNT-C-506,first,men
+KNT-M-518,Unión Ekans,Grisácea,6,18,Meridional e Insular,M,M,,Unión Ekans,True,generated_draft,,KNT-C-507,first,men
+KNT-M-519,Unión Safari,Fucsia,6,18,Meridional e Insular,M,M,,Unión Safari,True,generated_draft,,KNT-C-508,first,men
+KNT-M-520,Unión Arbok,Grisácea,6,18,Meridional e Insular,M,M,,Unión Arbok,True,generated_draft,,KNT-C-509,first,men
+KNT-M-521,Conservación Athletic,Fucsia,6,18,Meridional e Insular,M,M,,Conservación Athletic,True,generated_draft,,KNT-C-510,first,men
+KNT-M-522,Tradición de Grisácea,Grisácea,6,18,Meridional e Insular,M,M,,Tradición de Grisácea,True,generated_draft,,KNT-C-511,first,men
+KNT-M-523,CA Grimer,Fucsia,6,18,Meridional e Insular,P,M,,CA Grimer,True,generated_draft,,KNT-C-512,first,men
+KNT-M-524,AC Juncal,Grisácea,6,18,Meridional e Insular,P,M,,AC Juncal,True,generated_draft,,KNT-C-513,first,men
+KNT-M-525,Unión Koffing,Fucsia,6,18,Meridional e Insular,P,M,,Unión Koffing,True,generated_draft,,KNT-C-514,first,men
+KNT-M-526,Unión Exploradores,Grisácea,6,18,Meridional e Insular,P,M,,Unión Exploradores,True,generated_draft,,KNT-C-515,first,men
+KNT-M-527,UD Volcán de Canela C,Isla Canela,6,19,Meridional e Insular,G,M,UD Volcán de Canela B,UD Volcán de Canela,False,manual,KNT-M-121,KNT-C-005,reserve,men
+KNT-M-528,SD Termal,Isla Canela,6,19,Meridional e Insular,G,M,,SD Termal,True,generated_draft,,KNT-C-516,first,men
+KNT-M-529,CD Magmar,Neón,6,19,Meridional e Insular,G,M,,CD Magmar,True,generated_draft,,KNT-C-517,first,men
+KNT-M-530,CA Evolución,Roca,6,19,Meridional e Insular,G,M,,CA Evolución,True,generated_draft,,KNT-C-518,first,men
+KNT-M-531,Unión de Oscura,Oscura,6,19,Meridional e Insular,M,M,,Unión de Oscura,True,generated_draft,,KNT-C-519,first,men
+KNT-M-532,Kabuto FC,Isla Canela,6,19,Meridional e Insular,M,M,,Kabuto FC,True,generated_draft,,KNT-C-520,first,men
+KNT-M-533,CD Evolución,Neón,6,19,Meridional e Insular,M,M,,CD Evolución,True,generated_draft,,KNT-C-521,first,men
+KNT-M-534,SD Flareon,Roca,6,19,Meridional e Insular,M,M,,SD Flareon,True,generated_draft,,KNT-C-522,first,men
+KNT-M-535,CD Casino,Oscura,6,19,Meridional e Insular,M,M,,CD Casino,True,generated_draft,,KNT-C-523,first,men
+KNT-M-536,Olímpico de Isla Canela,Isla Canela,6,19,Meridional e Insular,M,M,,Olímpico de Isla Canela,True,generated_draft,,KNT-C-524,first,men
+KNT-M-537,Deportivo Vaporeon,Neón,6,19,Meridional e Insular,P,M,,Deportivo Vaporeon,True,generated_draft,,KNT-C-525,first,men
+KNT-M-538,Lava Athletic,Roca,6,19,Meridional e Insular,P,M,,Lava Athletic,True,generated_draft,,KNT-C-526,first,men
+KNT-M-539,Atlético Omanyte,Oscura,6,19,Meridional e Insular,P,M,,Atlético Omanyte,True,generated_draft,,KNT-C-527,first,men
+KNT-M-540,SD Evolución,Isla Canela,6,19,Meridional e Insular,P,M,,SD Evolución,True,generated_draft,,KNT-C-528,first,men
+KNT-M-541,CA Prima Insular,Prima,6,20,Meridional e Insular,G,M,,CA Prima Insular,True,manual,,KNT-C-529,first,men
+KNT-M-542,SD Magmar,Prima,6,20,Meridional e Insular,G,M,,SD Magmar,True,manual,,KNT-C-530,first,men
+KNT-M-543,UD Secunda,Secunda,6,20,Meridional e Insular,G,M,,UD Secunda,True,manual,,KNT-C-531,first,men
+KNT-M-544,Atlético Togepi,Secunda,6,20,Meridional e Insular,G,M,,Atlético Togepi,True,manual,,KNT-C-532,first,men
+KNT-M-545,Sporting Dunsparce,Tera,6,20,Meridional e Insular,M,M,,Sporting Dunsparce,True,manual,,KNT-C-533,first,men
+KNT-M-546,CD Bosque de Tera,Tera,6,20,Meridional e Insular,M,M,,CD Bosque de Tera,True,manual,,KNT-C-534,first,men
+KNT-M-547,AD Lapras,Quarta,6,20,Meridional e Insular,M,M,,AD Lapras,True,manual,,KNT-C-535,first,men
+KNT-M-548,Glaciar CF,Quarta,6,20,Meridional e Insular,M,M,,Glaciar CF,True,manual,,KNT-C-536,first,men
+KNT-M-549,Quinta Marítimo,Inta,6,20,Meridional e Insular,M,M,,Quinta Marítimo,True,manual,,KNT-C-537,first,men
+KNT-M-550,SD Hoppip,Inta,6,20,Meridional e Insular,M,M,,SD Hoppip,True,manual,,KNT-C-538,first,men
+KNT-M-551,Atlético Heracross,Exta,6,20,Meridional e Insular,P,M,,Atlético Heracross,True,manual,,KNT-C-539,first,men
+KNT-M-552,Exta Náutico,Exta,6,20,Meridional e Insular,P,M,,Exta Náutico,True,manual,,KNT-C-540,first,men
+KNT-M-553,Unión Tanoby,Sétima,6,20,Meridional e Insular,P,M,,Unión Tanoby,True,manual,,KNT-C-541,first,men
+KNT-M-554,Unown Athletic,Sétima,6,20,Meridional e Insular,P,M,,Unown Athletic,True,manual,,KNT-C-542,first,men
+KNT-F-001,Azulona Venus FC,Azulona,1,1,Azulonesa,G,F,,Azulona Venus FC,True,manual,,KNT-C-543,first,independent
+KNT-F-002,AD Clefable,Azafrán,1,1,Azafranesa,G,F,,AD Clefable,True,manual,,KNT-C-544,first,independent
+KNT-F-003,Celeste Sirenas CF,Celeste,1,1,Nororiental,G,F,,Celeste Sirenas CF,True,manual,,KNT-C-545,first,independent
+KNT-F-004,Deportivo Azulona Femenino,Azulona,1,1,Azulonesa,G,F,,Deportivo Azulona,True,manual,,KNT-C-001,first,women_section
+KNT-F-005,Carmín Estrella Marina,Carmín,1,1,Meridional e Insular,M,F,,Carmín Estrella Marina,True,manual,,KNT-C-546,first,independent
+KNT-F-006,CA Azafrán Femenino,Azafrán,1,1,Azafranesa,M,F,,CA Azafrán,True,manual,,KNT-C-002,first,women_section
+KNT-F-007,SD Ninetales,Isla Canela,1,1,Meridional e Insular,M,F,,SD Ninetales,True,manual,,KNT-C-547,first,independent
+KNT-F-008,Atlético Lilligant,Azulona,1,1,Azulonesa,M,F,,Atlético Lilligant,True,manual,,KNT-C-548,first,independent
+KNT-F-009,Sporting Carmín Femenino,Carmín,1,1,Meridional e Insular,M,F,,Sporting Carmín,True,manual,,KNT-C-003,first,women_section
+KNT-F-010,Fucsia Amazónicas CF,Fucsia,1,1,Meridional e Insular,P,F,,Fucsia Amazónicas CF,True,manual,,KNT-C-549,first,independent
+KNT-F-011,AD Jigglypuff,Plateada,1,1,Occidental,P,F,,AD Jigglypuff,True,manual,,KNT-C-550,first,independent
+KNT-F-012,Unión Petunia,Verde,1,1,Occidental,P,F,,Unión Petunia,True,manual,,KNT-C-551,first,independent
+KNT-F-013,Atlético Silph Femenino,Azafrán,2,1,Azafranesa,G,F,,Atlético Silph,True,manual,,KNT-C-006,first,women_section
+KNT-F-014,UD Volcán de Canela Femenino,Isla Canela,2,1,Meridional e Insular,G,F,,UD Volcán de Canela,True,manual,,KNT-C-005,first,women_section
+KNT-F-015,Estrellas de Mora,Mora,2,1,Occidental,G,F,,Estrellas de Mora,True,manual,,KNT-C-552,first,independent
+KNT-F-016,CF Rosas de Terracota,Terracota,2,1,Occidental,M,F,,CF Rosas de Terracota,True,manual,,KNT-C-553,first,independent
+KNT-F-017,AD Eevee,Roca,2,1,Meridional e Insular,M,F,,AD Eevee,True,manual,,KNT-C-554,first,independent
+KNT-F-018,Unión Magnolias,Azulona,2,1,Azulonesa,M,F,,Unión Magnolias,True,manual,,KNT-C-555,first,independent
+KNT-F-019,CD Vulpix,Verde,2,1,Occidental,M,F,,CD Vulpix,True,manual,,KNT-C-556,first,independent
+KNT-F-020,Atlético Dragonair,Carmín,2,1,Meridional e Insular,M,F,,Atlético Dragonair,True,manual,,KNT-C-557,first,independent
+KNT-F-021,SD Chansey,Azafrán,2,1,Azafranesa,M,F,,SD Chansey,True,manual,,KNT-C-558,first,independent
+KNT-F-022,Círculo Deportivo Gardenia,HopHopHop,2,1,Azulonesa,P,F,,Círculo Deportivo Gardenia,True,manual,,KNT-C-559,first,independent
+KNT-F-023,Torre Violeta CF,Lavanda,2,1,Nororiental,P,F,,Torre Violeta CF,True,manual,,KNT-C-560,first,independent
+KNT-F-024,SD Lapras,Carmín,2,1,Meridional e Insular,P,F,,SD Lapras,True,manual,,KNT-C-561,first,independent
+KNT-F-025,CD Paleta Primavera,Paleta,3,1,Occidental,G,F,,CD Paleta Primavera,True,manual,,KNT-C-562,first,independent
+KNT-F-026,SD Bellossom,Azulona,3,1,Azulonesa,G,F,,SD Bellossom,True,manual,,KNT-C-563,first,independent
+KNT-F-027,Sable Fútbol Club,Sable,3,1,Occidental,G,F,,Sable Fútbol Club,True,manual,,KNT-C-564,first,independent
+KNT-F-028,AD Butterfree,Verde,3,1,Occidental,M,F,,AD Butterfree,True,manual,,KNT-C-565,first,independent
+KNT-F-029,Deportivo Moreras,Mora,3,1,Occidental,M,F,,Deportivo Moreras,True,manual,,KNT-C-566,first,independent
+KNT-F-030,Cultural Champiñón,Champiñón,3,1,Occidental,M,F,,Cultural Champiñón,True,manual,,KNT-C-567,first,independent
+KNT-F-031,CD Clefairy,Plateada,3,1,Occidental,M,F,,CD Clefairy,True,manual,,KNT-C-568,first,independent
+KNT-F-032,Atlético Salto,HopHopHop,3,1,Azulonesa,P,F,,Atlético Salto,True,manual,,KNT-C-569,first,independent
+KNT-F-033,CD Nidorina,Verde,3,1,Occidental,P,F,,CD Nidorina,True,manual,,KNT-C-570,first,independent
+KNT-F-034,Estrella del Acantilado,Terracota,3,1,Occidental,P,F,,Estrella del Acantilado,True,manual,,KNT-C-571,first,independent
+KNT-F-035,Real Celeste Femenino,Celeste,3,2,Nororiental,G,F,,Real Celeste CF,True,manual,,KNT-C-004,first,women_section
+KNT-F-036,SD Staryu,Celeste,3,2,Nororiental,G,F,,SD Staryu,True,manual,,KNT-C-572,first,independent
+KNT-F-037,Rifure Náutico,Rifure,3,2,Nororiental,G,F,,Rifure Náutico,True,manual,,KNT-C-573,first,independent
+KNT-F-038,AD Gastly,Lavanda,3,2,Nororiental,M,F,,AD Gastly,True,manual,,KNT-C-574,first,independent
+KNT-F-039,Unión Las Mareas,Carmín,3,2,Meridional e Insular,M,F,,Unión Las Mareas,True,manual,,KNT-C-575,first,independent
+KNT-F-040,AD Vileplume de Fucsia,Fucsia,3,2,Meridional e Insular,M,F,,AD Vileplume de Fucsia,True,manual,,KNT-C-576,first,independent
+KNT-F-041,Atlético Flareon,Isla Canela,3,2,Meridional e Insular,M,F,,Atlético Flareon,True,manual,,KNT-C-577,first,independent
+KNT-F-042,Deportivo Neón Rosa,Neón,3,2,Meridional e Insular,P,F,,Deportivo Neón Rosa,True,manual,,KNT-C-578,first,independent
+KNT-F-043,CD Nidoqueen,Fucsia,3,2,Meridional e Insular,P,F,,CD Nidoqueen,True,manual,,KNT-C-579,first,independent
+KNT-F-044,Archi7 Sirenas,Prima,3,2,Meridional e Insular,P,F,,Archi7 Sirenas,True,manual,,KNT-C-580,first,independent

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIFP · Fútbol internacional</title>
+<style>
+:root{--bg:#eef2f6;--ink:#142638;--muted:#52667a;--accent:#194a70;--gold:#a86e1d;--border:#d8e0e7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,sans-serif;line-height:1.45}
+header{background:#122b42;color:white;padding:24px max(20px,calc((100vw - 1200px)/2))}header h1{margin:0 0 12px;font-size:clamp(25px,4vw,38px)}header small{color:#c1d6e8;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:12px}nav a{color:#d3e7f9;text-decoration:none}nav a:hover{text-decoration:underline}nav a[aria-current]{font-weight:700;color:white}
+main{max-width:1200px;margin:auto;padding:24px 18px 48px}.controls,.tabs{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.controls label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;color:var(--muted)}button,select,input{font:inherit;padding:10px 13px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--ink)}input{width:104px}button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}.tabs{margin:18px 0}button.active{background:#dbe8f5;color:#153a59;border-color:#c5d7e8}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;overflow:hidden}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.grid .panel{margin:0}.muted{color:var(--muted)}h2{font-size:23px;margin:0 0 14px}h3{font-size:17px;margin:0 0 10px}.notice{padding:12px;color:#85431c;background:#fff0da;border-radius:8px}.ok{color:#215d43}.error{color:#9d2531;background:#ffeded;padding:13px;border-radius:8px}.badge{font-size:12px;background:#e6edf3;border-radius:6px;padding:3px 7px;white-space:nowrap}.champion{border-left:4px solid #b37a25;padding:10px 14px;background:#fff9ec;margin-bottom:16px}.champion strong{font-size:24px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 7px;border-bottom:1px solid #e4eaf0;text-align:left;white-space:nowrap}th{font-size:12px;color:var(--muted)}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.winner{color:#166647;font-weight:700}.match{display:grid;grid-template-columns:minmax(90px,1fr) 72px minmax(90px,1fr);gap:7px;align-items:center;border-bottom:1px solid #e5ebf1;padding:10px 0;font-size:14px}.match span:first-child{text-align:right}.score{text-align:center;font-weight:700;background:#edf2f7;border-radius:5px;padding:4px}.meta{text-align:center;font-size:11px;color:var(--muted);grid-column:1/-1}details{border:1px solid var(--border);border-radius:9px;padding:12px;margin:10px 0}summary{cursor:pointer;font-weight:650}#status{min-height:24px}.league{margin-top:14px}.bar{height:7px;background:#dce7f2;border-radius:8px;overflow:hidden}.bar b{display:block;background:#4579a2;height:100%}@media(max-width:500px){main{padding:16px 10px}.panel{padding:13px}.match{grid-template-columns:1fr 55px 1fr}.controls{gap:8px}.grid{grid-template-columns:1fr}}
+.global-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.global-controls label{font-weight:650;display:flex;gap:8px;align-items:center}.global-progress-row{display:flex;justify-content:space-between;gap:12px;align-items:center}.global-progress-row span{white-space:nowrap;font-variant-numeric:tabular-nums}#global-bar{width:100%;height:12px;accent-color:var(--accent);margin-top:10px}#global-log{max-height:240px;overflow:auto;padding-left:24px;font-size:13px;color:var(--muted)}#global-log li{padding:3px 0}#global-result:empty{display:none}@media(max-width:500px){.global-controls{align-items:stretch;flex-direction:column}.global-controls label{justify-content:space-between}.global-controls button{width:100%}}
+ .international-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.international-groups .panel{margin:0;padding:14px;min-width:0;max-width:100%}
+.international-groups .league-table{min-width:590px}
+.international-groups .league-team-cell{min-width:175px}
+.fifp-team{border:0;background:transparent;color:var(--accent);padding:0;text-align:inherit;font-weight:650;white-space:normal;cursor:pointer}
+.fifp-team:hover{text-decoration:underline}
+.fifp-dialog{width:min(92vw,760px);max-height:88vh;overflow:auto;border:1px solid var(--border);border-radius:14px;padding:18px}
+.fifp-dialog::backdrop{background:#14263899}
+.fifp-dialog header{background:transparent;color:var(--ink);padding:0;display:flex;justify-content:space-between;gap:10px;align-items:start}
+.fifp-dialog .panel{padding:12px}
+</style><link rel="stylesheet" href="/assets/federation.css?v=1.9.5"><script src="/assets/league-ui.js?v=1.9.5"></script><link rel="stylesheet" href="/assets/match-center.css?v=1.9.9"><script src="/assets/match-center.js?v=1.9.9"></script></head><body>
+FEDERATION_HEADER
+<main>
+<section class="panel" id="global-panel">
+  <h2>Simulación global</h2>
+  <p class="muted">Completa un curso en las nueve federaciones, en ambas ramas: ligas, copas, supercopas disponibles, torneos FIFP correspondientes, ascensos, descensos y preparación del siguiente curso. Inicializa las federaciones que falten sin borrar resultados.</p>
+  <div class="global-controls">
+    <label for="global-year">Curso doméstico <input type="number" id="global-year" min="1900" max="9995" value="2025"></label>
+    <button class="primary" id="global-run">Simular todo</button>
+  </div>
+  <p class="muted" id="global-dates"></p>
+  <div id="global-progress" hidden>
+    <div class="global-progress-row"><strong id="global-phase"></strong><span id="global-count"></span></div>
+    <progress id="global-bar" max="1" value="0" aria-label="Progreso global"></progress>
+    <p id="global-result" role="status" aria-live="polite"></p>
+    <details><summary>Registro de ejecución</summary><ol id="global-log"></ol></details>
+  </div>
+  <p class="muted">La operación puede tardar bastante. Puedes navegar o cerrar la página; no apagues el servidor. Si se interrumpe, vuelve a ejecutar el mismo curso para continuar.</p>
+</section>
+<section class="panel"><div class="controls">
+<label>Rama<select id="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label>
+<label>Competiciones<select id="kind"><option value="clubs">Clubes</option><option value="worldcup">Copa Mundial</option><option value="nations">Liga de Naciones</option></select></label>
+<label>Año de inicio<input type="number" id="year" min="1900" max="9997" value="2026"></label>
+<label>Semilla aleatoria<input type="number" id="seed" min="0" max="2147483647" value="2026"></label>
+<button id="load">Consultar</button><button class="primary" id="simulate">Simular edición</button></div>
+<p class="muted" id="calendar">Clubes: liga y copa domésticas del año anterior concluidas; Paldea usa agosto–junio. La edición se guarda al simularla.</p>
+<div id="status" role="status" aria-live="polite"></div></section>
+<div class="tabs"><button data-view="edition" class="active">Edición</button><button data-view="coeff">Coeficientes y cupos</button><button data-view="history">Palmarés</button><button data-view="ranking">Ranking de selecciones</button><button data-view="squads">Convocatorias</button></div>
+<section id="output" aria-live="polite"></section></main>
+<script>
+const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={CL:'Champions League',IL:'International League',CO:'Conference League',SC:'Supercopa Mundial',WC:'Copa Mundial',NL:'Liga de Naciones'};
+const country={PAL:'Paldea',GAL:'Galar',KAL:'Kalos',JHT:'Johto',TES:'Teselia',KNT:'Kanto',SIN:'Sinnoh',HON:'Hoenn',ALO:'Alola'};
+let globalRunning=false,globalTimer=null;
+let view='edition',serial=0,working=false,edition=null,statusData=null,squadData=null,selected=null;
+const params=()=>({gender:$('gender').value,kind:$('kind').value,year:Number($('year').value),seed:Number($('seed').value)});
+const path=(p)=>'/api/fifp/'+p;
+async function api(url,body){let r=await fetch(path(url),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);let d=await r.json();if(!r.ok){let e=new Error(typeof d.detail==='string'?d.detail:'Solicitud inválida');e.status=r.status;throw e}return d}
+function message(s,error=false){$('status').className=error?'error':'';$('status').textContent=s}
+function busy(b){working=b;for(const el of document.querySelectorAll('.controls input,.controls button,.controls select,.tabs button'))el.disabled=b; $('simulate').disabled=b||globalRunning; $('global-run').disabled=b||globalRunning; $('global-year').disabled=globalRunning}
+function table(headers,rows){return LeagueUI.plainTable(headers,rows)}
+const panel=(title,content)=>'<section class="panel"><h2>'+esc(title)+'</h2>'+content+'</section>';
+function ready(){if(!statusData)return '';return table(['Federación','Curso','Estado'],Object.values(statusData.regions).map(r=>[r.name,r.season||'—',r.ready?'Lista':r.reason]))}
+function coeff(){if(!statusData)return panel('Coeficientes','Sin datos');let s=statusData,keys=params().gender==='M'?['CL','IL','CO']:['CL','IL'];let rows=Object.entries(s.coefficients).sort((a,b)=>b[1]-a[1]);return panel('Coeficiente quinquenal y cupos',table(['Federación','Coeficiente',...keys.map(k=>labels[k])],rows.map(([c,v])=>[country[c],v,...keys.map(k=>s.slots[c][k])]))+'<p class="muted">Antes de la primera edición se usa el coeficiente histórico inicial. Las plazas pueden variar por campeones vigentes y vacantes reasignadas por coeficiente.</p>')}
+function renderSquads(ts){return '<div class="grid">'+ts.map(t=>panel(t.name+' · 23 convocados',table(['Jugador','Pos.','Club','Nivel'],t.squad.map(p=>[p.name,p.position,p.club,p.overall])))).join('')+'</div>'}
+function tournamentMarks(tr,t,g){
+  const marks=[];
+  if(t.id===tr.champion)marks.push({kind:'champion',label:'Campeón'});
+  if(tr.key==='NL'){
+    const from='ABC'.indexOf(g),to=edition?.next_leagues?.findIndex(league=>league.includes(t.id));
+    if(to!=null&&to>=0&&to<from)marks.push({kind:'up',label:'Ascenso a Liga '+ 'ABC'[to]});
+    if(to!=null&&to>from)marks.push({kind:'down',label:'Descenso a Liga '+ 'ABC'[to]});
+  }else{
+    const reached=['Final','Semifinales','Cuartos','Octavos'].find(stage=>tr.matches.some(m=>(m.stage===stage||(stage==='Semifinales'&&m.stage==='Semifinal'))&&(m.home===t.id||m.away===t.id)));
+    if(reached&&t.id!==tr.champion)marks.push({kind:'playoff',label:reached==='Final'?'Finalista':reached});
+  }
+  return marks;
+}
+function showParticipant(i){
+ const tr=edition.tournaments[selected], t=tr.entrants[i], national=typeof t.id==='string';
+ const d=document.createElement('dialog');d.className='fifp-dialog';document.body.append(d);
+ let matches=tr.matches.filter(m=>m.home===t.id||m.away===t.id);
+ let body='<header><h2>'+esc(t.name)+'</h2><button type="button">Cerrar ✕</button></header>'
+ +'<p class="muted">'+esc(country[t.region])+' · '+esc(labels[tr.key])+' · '+edition.year+'</p>'
+ +table(['Ciudad','Estadio','Fundación','Ataque','Defensa'],[[t.city||'—',t.stadium||'—',t.founded||'—',t.attack,t.defense]])
+ +(!national?'<p>'+esc(t.qualification||'Campeón vigente')+' · Curso '+esc(t.domestic_season||'—')+'</p>':'')
+ +'<h3>Partidos de la edición</h3>'+table(['Fase','Rival','Resultado'],matches.map(m=>[m.stage,tr.entrants.find(x=>x.id===(m.home===t.id?m.away:m.home))?.name,m.home===t.id?m.home_score+' – '+m.away_score:m.away_score+' – '+m.home_score]))
+ +'<h3>Plantilla archivada</h3>'+(t.squad?table(['Jugador','Posición','Nivel'],t.squad.map(p=>[p.name,p.position,p.overall])):'<p class="muted">Esta edición antigua no guardó la plantilla.</p>')
+ +(!national?'<p><a href="/gestion?team='+Number(t.id)+'">Consultar ficha y gestión actual del equipo</a></p>':'');
+ d.innerHTML=body;d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.showModal();
+}
+function matchDetail(i){
+ const tr=edition.tournaments[selected],m=tr.matches[i],byid=id=>tr.entrants.find(t=>t.id===id),a=byid(m.home),b=byid(m.away),tech=m.technical;
+ const other=tr.matches.findIndex((x,j)=>j!==i&&x.stage===m.stage&&x.leg&&m.leg&&x.leg!==m.leg&&x.home===m.away&&x.away===m.home);
+ let agg=m.aggregate||((other>=0)?tr.matches[other].aggregate:null), agHome=m.aggregate?m.home:other>=0?tr.matches[other].home:m.home;
+ MatchCenter.open({home:a.name,away:b.name,home_id:a.id,away_id:b.id,home_category:country[a.region],away_category:country[b.region],
+ home_score:m.home_score,away_score:m.away_score,competition:labels[tr.key],season:edition.year,status:'finished',stage:m.stage+(m.group?' · Grupo '+m.group:''),
+ date:m.date,venue:m.venue||(m.neutral?'Sede neutral':a.stadium),leg:m.leg?(m.leg===1?'Ida':'Vuelta'):null,other_leg_id:other>=0?other:null,
+ penalties:m.penalties?{home_score:m.penalties[0],away_score:m.penalties[1]}:null,
+ aggregate:agg?{home:agg[0],away:agg[1],home_id:agHome,away_id:agHome===m.home?m.away:m.home}:null,tie_winner:m.winner?byid(m.winner)?.name:null,
+ events:tech?.events||[],lineups:tech?['home','away'].map((side,j)=>{let t=j?b:a;return {name:t.name,starters:tech.lineups[side].starters.map(id=>t.squad.find(p=>p.id===id)),bench:tech.lineups[side].bench.map(id=>t.squad.find(p=>p.id===id))}}):null,archive_missing:!tech},matchDetail);
+}
+function renderTournament(tr){
+ let map=Object.fromEntries(tr.entrants.map(t=>[t.id,t])),index=id=>tr.entrants.findIndex(t=>t.id===id),name=id=>map[id]?.name??id,origin=id=>country[map[id]?.region]||'';
+ let club=id=>name(id)+(typeof id==='number'?' ('+origin(id)+')':'');
+ let teamButton=id=>'<button class="fifp-team" type="button" data-participant="'+index(id)+'">'+esc(name(id))+'</button>'+(typeof id==='number'?'<small class="opponent-context">'+esc(origin(id))+'</small>':'');
+ let content=LeagueUI.champion(club(tr.champion));
+ if(tr.tables)content+='<div class="international-groups">'+Object.entries(tr.tables).map(([g,ts])=>panel((tr.key==='NL'?'Liga ':'Grupo ')+g,LeagueUI.standings(ts.map((t,i)=>({...t,position:i+1,name:name(t.id),city:typeof t.id==='number'?origin(t.id):'',statuses:tournamentMarks(tr,t,g),participant:index(t.id)})),{no_movement:true},{form:false,legend:false,participantLink:true}))).join('')+'</div>';
+ let stages={};tr.matches.forEach((m,i)=>(stages[m.stage]??=[]).push([m,i]));
+ content+='<h3 class="league">Resultados</h3>'+Object.entries(stages).map(([k,ms])=>'<details class="'+(k==='Final'?'cup-final':'cup-round')+'" '+(k==='Final'?'open':'')+'><summary>'+esc(k)+' · '+ms.length+' partidos</summary>'+ms.map(([m,i])=>LeagueUI.matchRow(teamButton(m.home),teamButton(m.away),m.home_score+' – '+m.away_score,{id:i,winner:m.winner===m.home?'home':m.winner===m.away?'away':'',penalties:m.penalties?'Pen. '+m.penalties.join('–'):'',meta:[m.date,m.group?'Grupo '+m.group:'',m.leg?'Partido '+m.leg:'',m.aggregate?'Global '+m.aggregate.join('–'):'',m.venue].filter(Boolean).join(' · ')})).join('')+'</details>').join('');
+ content+='<details><summary>Participantes de la edición</summary>'+tr.entrants.map(t=>'<p>'+teamButton(t.id)+'</p>').join('')+'</details>';return content;
+}
+function renderEdition(){if(!edition)return panel('Edición aún no disputada',params().kind==='clubs'?'<p>Completa las competiciones domésticas requeridas antes de simular. No se inventan resultados de liga.</p>'+ready():'<p>Inicializa ambas o la correspondiente rama de las nueve federaciones para convocar a sus futbolistas.</p>');let keys=Object.keys(edition.tournaments);if(!keys.includes(selected))selected=keys[0];let nav='<div class="tabs">'+keys.map(k=>'<button data-comp="'+k+'" class="'+(selected===k?'active':'')+'">'+esc(labels[k])+'</button>').join('')+'</div>';return panel('Edición '+edition.year,nav+renderTournament(edition.tournaments[selected]))}
+function render(){if(view==='edition')$('output').innerHTML=renderEdition();else if(view==='coeff')$('output').innerHTML=coeff();else if(view==='squads')$('output').innerHTML=squadData?renderSquads(squadData):panel('Convocatorias','Sin datos aún');for(const b of document.querySelectorAll('[data-comp]'))b.onclick=()=>{selected=b.dataset.comp;render()};for(const b of document.querySelectorAll('[data-participant]'))b.onclick=()=>showParticipant(Number(b.dataset.participant))}
+async function reload(){let n=++serial,p=params();if(!Number.isInteger(p.year)||p.year<1900||p.year>9997){message('Año inválido',true);return}busy(true);message('Consultando…');try{statusData=await api('status?gender='+p.gender+'&year='+p.year);if(n!==serial)return;edition=null;squadData=null;if(view==='ranking'){let h=await api('ranking?gender='+p.gender);$('output').innerHTML=panel('Ranking mundial de selecciones',table(['Posición','Selección','Elo'],h.map(t=>[t.position,t.name,t.rating]))+'<p class="muted">Evoluciona con los Mundiales y las Ligas de Naciones disputados.</p>')}else if(view==='history'){let h=await api('honours?gender='+p.gender);$('output').innerHTML='<div class="grid">'+Object.entries(h).map(([k,v])=>panel(labels[k],table(['Institución / selección','Históricos','Simulados','Total'],v.map(t=>[t.name,t.historic,t.simulated,t.titles])))).join('')+'<p class="muted">Palmarés inicial parcial para clubes; títulos de selecciones acordados.</p>'}else if(view==='squads'){squadData=await api('squads?gender='+p.gender);render()}else{try{edition=await api('edition/'+p.kind+'/'+p.year+'?gender='+p.gender)}catch(e){if(e.status!==404)throw e}render()}message(edition?'Edición archivada.':'Consulta completada.')}catch(e){message(e.message,true);$('output').innerHTML=''}finally{busy(false)}}
+$('load').onclick=reload;$('simulate').onclick=async()=>{let p=params();busy(true);message('Simulando y guardando…');try{edition=await api('simulate',p);view='edition';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));render();message('Edición archivada correctamente.')}catch(e){message(e.message,true)}finally{busy(false)}};
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));reload()};
+for(const id of ['gender','kind','year'])$(id).onchange=reload;
+function globalDates(){let y=Number($('global-year').value);$('global-dates').textContent=Number.isInteger(y)&&y>=1900&&y<=9995 ? 'Curso '+y+' · FIFP '+(y+1)+' · siguiente curso '+(y+1)+'. Los mundiales y las ligas de naciones solo se disputan cuando corresponde.': 'Selecciona un curso válido.'}
+function showGlobal(j){
+    globalRunning=j.running;
+    $('global-run').disabled=working||j.running;$('global-year').disabled=j.running;
+    $('simulate').disabled=working||j.running;
+    if(j.status==='idle')return;
+    $('global-progress').hidden=false;
+    $('global-year').value=j.year;globalDates();
+    $('global-phase').textContent=j.phase;
+    $('global-count').textContent=j.done+' / '+j.total+' etapas';
+    $('global-bar').max=j.total||1;$('global-bar').value=j.done;
+    $('global-result').className=j.status==='error'?'error':j.status==='completed'?'ok':'muted';
+    $('global-result').textContent=j.status==='error'?'Se detuvo: '+j.error+' · Puedes reintentar el mismo curso.':j.status==='completed'?'Curso guardado. Puedes consultar cualquier federación o simular el siguiente.':'Simulando en el servidor…';
+    $('global-log').replaceChildren(...j.log.map(x=>{let li=document.createElement('li');li.textContent=x;return li}));
+    if(j.status==='completed'){$('global-year').value=j.year+1;globalDates()}
+}
+async function pollGlobal(){
+    try{
+        let was=globalRunning,j=await api('global/status');showGlobal(j);
+        if(j.running)globalTimer=setTimeout(pollGlobal,1800);
+        else if(was){$('year').value=j.year+1;reload()}
+    }catch(e){$('global-result').textContent='No se pudo consultar el progreso: '+e.message;globalTimer=setTimeout(pollGlobal,4000)}
+}
+$('global-year').oninput=globalDates;
+$('global-run').onclick=async()=>{
+    let y=Number($('global-year').value),seed=Number($('seed').value);
+    if(!Number.isInteger(y)||y<1900||y>9995||!Number.isInteger(seed)||seed<0||seed>2147483647){alert('Revisa el curso y la semilla.');return}
+    if(!confirm('¿Simular todo el curso '+y+' en las nueve federaciones, ambas ramas, resolver sus competiciones y preparar '+(y+1)+'? Los resultados existentes no se repetirán.'))return;
+    $('global-run').disabled=true;
+    try{let j=await api('global/simulate',{year:y,seed});showGlobal(j);clearTimeout(globalTimer);pollGlobal()}
+    catch(e){$('global-progress').hidden=false;$('global-result').className='error';$('global-result').textContent=e.message;$('global-run').disabled=false}
+};
+(async()=>{try{let j=await api('global/status');if(j.status==='idle')$('global-year').value=(await api('global/year')).year;showGlobal(j);if(j.running)pollGlobal()}catch(e){$('global-result').textContent=e.message}finally{globalDates();reload()}})();
+</script></body></html>

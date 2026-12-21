@@ -1,0 +1,693 @@
+﻿team_id,name,city,division,group,territory,size,gender,parent_team_name,institution_name,cup_eligible,origin,project,parent_team_id,team_type,section_type,institution_id,initial_attack,initial_defense,stadium,history,predecessor,federation_cup_eligible,local_recruitment
+PAL-M-0001,Real CD Meseta,Meseta,1,1,Meseta Sur,G,M,,Real CD Meseta,True,manual,,,first,men,PAL-C-0001,99,97,Estadio Real CD Meseta,La mayor institución futbolística del mundo Pokémon; récord de títulos y cantera de élite.,,False,False
+PAL-M-0002,FC Leudal,Leudal,1,1,Nororiental,G,M,,FC Leudal,True,manual,,,first,men,PAL-C-0002,96,94,Estadio FC Leudal,Histórico en auge. Corrupción deportiva e institucional durante décadas e influencia indebida en designaciones arbitrales. Narrativa antimesetaria de supuesta influencia del Meseta sin fundamento; gran parte de la masa social prioriza superar a su rival. Sin sanciones predeterminadas.,,False,False
+PAL-M-0003,Atlético de Meseta,Meseta,1,1,Meseta Sur,G,M,,Atlético de Meseta,True,manual,,,first,men,PAL-C-0003,93,91,Estadio Atlético de Meseta,Rival histórico capitalino que disputa títulos.,,False,False
+PAL-M-0004,UD Armarouge,Meseta,1,1,Meseta Sur,G,M,,UD Armarouge,True,manual,,,first,men,PAL-C-0004,89,87,Estadio UD Armarouge,Proyecto capitalino aspirante a títulos.,,False,False
+PAL-M-0005,Real Sporting de Cántara,Cántara,1,1,Cantarense,G,M,,Real Sporting de Cántara,True,manual,,,first,men,PAL-C-0005,87,85,Estadio Real Sporting de Cántara,Histórico campeón paldeano.,,False,False
+PAL-M-0006,Deportivo Mesturense,Mestura,1,1,Occidental,G,M,,Deportivo Mesturense,True,manual,,,first,men,PAL-C-0006,85,83,Estadio Deportivo Mesturense,Histórico campeón paldeano.,,False,False
+PAL-M-0007,Clube Desportivo Marinada,Marinada,1,1,Occidental,M,M,,Clube Desportivo Marinada,True,manual,,,first,men,PAL-C-0007,84,82,Estadio Clube Desportivo Marinada,Histórico campeón portuario.,,False,False
+PAL-M-0008,Athletic Club Hozkailu,Hozkailu,1,1,Septentrional,M,M,,Athletic Club Hozkailu,True,manual,,,first,men,PAL-C-0008,82,80,Estadio Athletic Club Hozkailu,"Tercer grande histórico, en decadencia; propiedad de socios y política de jugadores locales o formados en la comarca, incluso ante un descenso.",,False,True
+PAL-M-0009,Real Unión de Leudal,Leudal,1,1,Nororiental,M,M,,Real Unión de Leudal,True,manual,,,first,men,PAL-C-0009,81,79,Estadio Real Unión de Leudal,Club histórico independiente con afición fiel; no es una escisión del FC Leudal.,,False,False
+PAL-M-0010,CD Ceruledge,Alforno,1,1,Suroccidental,M,M,,CD Ceruledge,True,manual,,,first,men,PAL-C-0010,80,78,Estadio CD Ceruledge,,,False,False
+PAL-M-0011,SD Tinkaton,Meseta,1,1,Meseta Sur,M,M,,SD Tinkaton,True,manual,,,first,men,PAL-C-0011,79,77,Estadio SD Tinkaton,Cantera y gran tradición femenina.,,False,False
+PAL-M-0012,CD Kilowattrel,Leudal,1,1,Nororiental,M,M,,CD Kilowattrel,True,manual,,,first,men,PAL-C-0012,78,76,Estadio CD Kilowattrel,,,False,False
+PAL-M-0013,UD Palafin,Marinada,1,1,Occidental,M,M,,UD Palafin,True,manual,,,first,men,PAL-C-0013,77,75,Estadio UD Palafin,,,False,False
+PAL-M-0014,CD Scovillain,Pirotín,1,1,Suroccidental,M,M,,CD Scovillain,True,manual,,,first,men,PAL-C-0014,76,74,Estadio CD Scovillain,,,False,False
+PAL-M-0015,Atlético de Altamía,Altamía,1,1,Suroriental,M,M,,Atlético de Altamía,True,manual,,,first,men,PAL-C-0015,75,73,Estadio Atlético de Altamía,,,False,False
+PAL-M-0016,SD Garganacl,Veta,1,1,Nororiental,M,M,,SD Garganacl,True,manual,,,first,men,PAL-C-0016,74,72,Estadio SD Garganacl,,,False,False
+PAL-M-0017,CD Quaquaval,Cántara,1,1,Cantarense,M,M,,CD Quaquaval,True,manual,,,first,men,PAL-C-0017,73,71,Estadio CD Quaquaval,,,False,False
+PAL-M-0018,UD Mabosstiff,Mestura,1,1,Occidental,M,M,,UD Mabosstiff,True,manual,,,first,men,PAL-C-0018,72,70,Estadio UD Mabosstiff,,,False,False
+PAL-M-0019,CD Dachsbun,Ataifor,1,1,Meseta Sur,M,M,,CD Dachsbun,True,manual,,,first,men,PAL-C-0019,71,69,Estadio CD Dachsbun,,,False,False
+PAL-M-0020,Real Club Deportivo de Veta,Veta,1,1,Nororiental,M,M,,Real Club Deportivo de Veta,True,manual,,,first,men,PAL-C-0020,70,68,Estadio Real Club Deportivo de Veta,,,False,False
+PAL-M-0021,CD Baxcalibur,Hozkailu,2,1,Septentrional,M,M,,CD Baxcalibur,True,manual,regreso,,first,men,PAL-C-0021,80,78,Estadio CD Baxcalibur,"Histórico de Primera, llegó a competir internacionalmente.",,False,False
+PAL-M-0022,Unión Deportiva Alforno,Alforno,2,1,Suroccidental,M,M,,Unión Deportiva Alforno,True,manual,ascenso,,first,men,PAL-C-0022,78,76,Estadio Unión Deportiva Alforno,Busca el derbi de Primera con Ceruledge.,,False,False
+PAL-M-0023,Real CD Meseta B,Meseta,2,1,Meseta Sur,M,M,Real CD Meseta,Real CD Meseta,False,manual,,PAL-M-0001,reserve,men,PAL-C-0001,77,75,Estadio Real CD Meseta B,,,False,False
+PAL-M-0024,FC Leudal B,Leudal,2,1,Nororiental,M,M,FC Leudal,FC Leudal,False,manual,,PAL-M-0002,reserve,men,PAL-C-0002,76,74,Estadio FC Leudal B,,,False,False
+PAL-M-0025,Sporting de Cántara B,Cántara,2,1,Cantarense,M,M,Real Sporting de Cántara,Real Sporting de Cántara,False,manual,,PAL-M-0005,reserve,men,PAL-C-0005,75,73,Estadio Sporting de Cántara B,,,False,False
+PAL-M-0026,CD Kingambit,Meseta,2,1,Meseta Sur,M,M,,CD Kingambit,True,manual,ambicioso_ascenso,,first,men,PAL-C-0023,75,73,Estadio CD Kingambit,Aspira a convertirse en cuarto grande de Meseta.,,False,False
+PAL-M-0027,Atlético de Meseta B,Meseta,2,1,Meseta Sur,M,M,Atlético de Meseta,Atlético de Meseta,False,manual,,PAL-M-0003,reserve,men,PAL-C-0003,74,72,Estadio Atlético de Meseta B,,,False,False
+PAL-M-0028,CD Meowscarada,Altamía,2,1,Suroriental,M,M,,CD Meowscarada,True,manual,,,first,men,PAL-C-0024,74,72,Estadio CD Meowscarada,,,False,False
+PAL-M-0029,GD Marinadense,Marinada,2,1,Occidental,M,M,,GD Marinadense,True,manual,,,first,men,PAL-C-0025,73,71,Estadio GD Marinadense,Histórico rival portuario.,,False,False
+PAL-M-0030,Athletic Club Hozkailu B,Hozkailu,2,1,Septentrional,M,M,Athletic Club Hozkailu,Athletic Club Hozkailu,False,manual,,PAL-M-0008,reserve,men,PAL-C-0008,73,71,Estadio Athletic Club Hozkailu B,,,False,True
+PAL-M-0031,CD Glimmora,Veta,2,1,Nororiental,M,M,,CD Glimmora,True,manual,,,first,men,PAL-C-0026,72,70,Estadio CD Glimmora,,,False,False
+PAL-M-0032,UD Bellibolt,Leudal,2,1,Nororiental,M,M,,UD Bellibolt,True,manual,,,first,men,PAL-C-0027,72,70,Estadio UD Bellibolt,,,False,False
+PAL-M-0033,Cultural de Mestura,Mestura,2,1,Occidental,M,M,,Cultural de Mestura,True,manual,,,first,men,PAL-C-0028,71,69,Estadio Cultural de Mestura,,,False,False
+PAL-M-0034,CD Arboliva,Pirotín,2,1,Suroccidental,M,M,,CD Arboliva,True,manual,,,first,men,PAL-C-0029,70,68,Estadio CD Arboliva,,,False,False
+PAL-M-0035,CD Lokix,Pirotín,2,1,Suroccidental,M,M,,CD Lokix,True,manual,,,first,men,PAL-C-0030,69,67,Estadio CD Lokix,,,False,False
+PAL-M-0036,SD Farigiraf,Cántara,2,1,Cantarense,M,M,,SD Farigiraf,True,manual,,,first,men,PAL-C-0031,69,67,Estadio SD Farigiraf,,,False,False
+PAL-M-0037,UD Armarouge B,Meseta,2,1,Meseta Sur,M,M,UD Armarouge,UD Armarouge,False,manual,,PAL-M-0004,reserve,men,PAL-C-0004,68,66,Estadio UD Armarouge B,,,False,False
+PAL-M-0038,CD Clodsire,Cántara,2,1,Cantarense,M,M,,CD Clodsire,True,manual,,,first,men,PAL-C-0032,67,65,Estadio CD Clodsire,,,False,False
+PAL-M-0039,CD Ataifor,Ataifor,2,1,Meseta Sur,M,M,,CD Ataifor,True,manual,,,first,men,PAL-C-0033,67,65,Estadio CD Ataifor,,,False,False
+PAL-M-0040,CD Espathra,Alforno,2,1,Suroccidental,M,M,,CD Espathra,True,manual,,,first,men,PAL-C-0034,66,64,Estadio CD Espathra,,,False,False
+PAL-M-0041,Atlético Cahíz,Cahíz,2,1,Meseta Sur,M,M,,Atlético Cahíz,True,manual,permanencia,,first,men,PAL-C-0035,65,63,Estadio Atlético Cahíz,"Recién ascendido, de reducida masa social.",,False,False
+PAL-M-0042,UD Cyclizar,Meseta,2,1,Meseta Sur,P,M,,UD Cyclizar,True,manual,,,first,men,PAL-C-0036,64,62,Estadio UD Cyclizar,,,False,False
+PAL-M-0043,Real CD Meseta C,Meseta,3,1,Meseta Sur,M,M,Real CD Meseta B,Real CD Meseta,False,manual,,PAL-M-0023,reserve,men,PAL-C-0001,68,66,Estadio municipal de Meseta,,,False,False
+PAL-M-0044,CD Koraidon,Meseta,3,1,Meseta Sur,M,M,,CD Koraidon,True,manual,ambicioso_ascenso,,first,men,PAL-C-0037,77,75,Estadio municipal de Meseta,Proyecto joven aspirante al profesionalismo; rival del Miraidon.,,True,False
+PAL-M-0045,CD Miraidon,Leudal,3,2,Nororiental,M,M,,CD Miraidon,True,manual,ambicioso_ascenso,,first,men,PAL-C-0038,76,74,Estadio municipal de Leudal,"Proyecto de tecnología, análisis y captación; rival del Koraidon.",,True,False
+PAL-M-0046,Atlético de Veta,Veta,4,4,Nororiental,P,M,,Atlético de Veta,True,manual,,,first,men,PAL-C-0039,64,62,Estadio municipal de Veta,Club obrero y minero de socios; antiguo Segunda.,,True,False
+PAL-M-0047,CD Frigibax,Hozkailu,4,3,Septentrional,P,M,,CD Frigibax,True,manual,,,first,men,PAL-C-0040,59,57,Estadio municipal de Hozkailu,Formación local sin regla absoluta.,,True,False
+PAL-M-0048,CD Pawmot,Leudal,5,7,Nororiental,P,M,,CD Pawmot,True,manual,,,first,men,PAL-C-0041,54,52,Estadio municipal de Leudal,Club independiente fundado por trabajadores del sector eléctrico; no es una escisión.,,True,False
+PAL-M-0049,CD Cahíz 1924,Cahíz,6,3,Meseta Sur,P,M,,CD Cahíz 1924,True,manual,,,first,men,PAL-C-0042,46,44,Estadio municipal de Cahíz,Refundación de un club centenario desaparecido por deudas; llegó a Segunda.,CD Cahíz,False,False
+PAL-F-0001,FC Leudal Femenino,Leudal,1,1,Nororiental,G,F,,FC Leudal,True,manual,,,first,women,PAL-C-0002,99,97,Estadio FC Leudal Femenino,"Hegemonía deportiva genuina, títulos frecuentes e imponente superioridad incluso frente a Real Meseta; no se presume corrupción en su sección.",,False,False
+PAL-F-0002,Real CD Meseta Femenino,Meseta,1,1,Meseta Sur,M,F,,Real CD Meseta,True,manual,,,first,women,PAL-C-0001,83,81,Estadio Real CD Meseta Femenino,"Sección ambiciosa en crecimiento, todavía distante del Leudal.",,False,False
+PAL-F-0003,Atlético de Meseta Femenino,Meseta,1,1,Meseta Sur,M,F,,Atlético de Meseta,True,manual,,,first,women,PAL-C-0003,81,79,Estadio Atlético de Meseta Femenino,,,False,False
+PAL-F-0004,SD Tinkaton Femenino,Meseta,1,1,Meseta Sur,M,F,,SD Tinkaton,True,manual,,,first,women,PAL-C-0011,80,78,Estadio SD Tinkaton Femenino,,,False,False
+PAL-F-0005,Real Sporting de Cántara Femenino,Cántara,1,1,Cantarense,M,F,,Real Sporting de Cántara,True,manual,,,first,women,PAL-C-0005,78,76,Estadio Real Sporting de Cántara Femenino,,,False,False
+PAL-F-0006,Athletic Club Hozkailu Femenino,Hozkailu,1,1,Septentrional,M,F,,Athletic Club Hozkailu,True,manual,,,first,women,PAL-C-0008,76,74,Estadio Athletic Club Hozkailu Femenino,,,False,True
+PAL-F-0007,Deportivo Mesturense Femenino,Mestura,1,1,Occidental,M,F,,Deportivo Mesturense,True,manual,,,first,women,PAL-C-0006,75,73,Estadio Deportivo Mesturense Femenino,,,False,False
+PAL-F-0008,Clube Desportivo Marinada Femenino,Marinada,1,1,Occidental,M,F,,Clube Desportivo Marinada,True,manual,,,first,women,PAL-C-0007,73,71,Estadio Clube Desportivo Marinada Femenino,,,False,False
+PAL-F-0009,Meowscarada FC Femenino,Altamía,1,1,Suroriental,M,F,,CD Meowscarada,True,manual,,,first,women,PAL-C-0024,72,70,Estadio Meowscarada FC Femenino,,,False,False
+PAL-F-0010,Real Unión de Leudal Femenino,Leudal,1,1,Nororiental,M,F,,Real Unión de Leudal,True,manual,,,first,women,PAL-C-0009,71,69,Estadio Real Unión de Leudal Femenino,,,False,False
+PAL-F-0011,CD Espathra Femenino,Alforno,1,1,Suroccidental,M,F,,CD Espathra,True,manual,,,first,women,PAL-C-0034,70,68,Estadio CD Espathra Femenino,,,False,False
+PAL-F-0012,UD Armarouge Femenino,Meseta,1,1,Meseta Sur,M,F,,UD Armarouge,True,manual,,,first,women,PAL-C-0004,69,67,Estadio UD Armarouge Femenino,,,False,False
+PAL-F-0013,Club Femenino Floragato,Pirotín,1,1,Suroccidental,M,F,,Club Femenino Floragato,True,manual,,,first,women,PAL-C-0043,68,66,Estadio Club Femenino Floragato,,,False,False
+PAL-F-0014,CD Bellibolt Femenino,Leudal,1,1,Nororiental,M,F,,UD Bellibolt,True,manual,,,first,women,PAL-C-0027,67,65,Estadio CD Bellibolt Femenino,,,False,False
+PAL-F-0015,Palafin CF Femenino,Marinada,1,1,Occidental,M,F,,UD Palafin,True,manual,,,first,women,PAL-C-0013,66,64,Estadio Palafin CF Femenino,,,False,False
+PAL-F-0016,CD Femenino Sprigatito,Ataifor,1,1,Meseta Sur,M,F,,CD Femenino Sprigatito,True,manual,,,first,women,PAL-C-0044,65,63,Estadio CD Femenino Sprigatito,,,False,False
+PAL-F-0017,FC Leudal B Femenino,Leudal,2,1,Nororiental,M,F,FC Leudal Femenino,FC Leudal,False,manual,,PAL-F-0001,reserve,women,PAL-C-0002,84,82,Estadio FC Leudal B Femenino,,,False,False
+PAL-F-0018,Real CD Meseta B Femenino,Meseta,2,1,Meseta Sur,M,F,Real CD Meseta Femenino,Real CD Meseta,False,manual,,PAL-F-0002,reserve,women,PAL-C-0001,76,74,Estadio Real CD Meseta B Femenino,,,False,False
+PAL-F-0019,CD Ceruledge Femenino,Alforno,2,1,Suroccidental,M,F,,CD Ceruledge,True,manual,,,first,women,PAL-C-0010,74,72,Estadio CD Ceruledge Femenino,,,False,False
+PAL-F-0020,Atlético de Meseta B Femenino,Meseta,2,1,Meseta Sur,M,F,Atlético de Meseta Femenino,Atlético de Meseta,False,manual,,PAL-F-0003,reserve,women,PAL-C-0003,72,70,Estadio Atlético de Meseta B Femenino,,,False,False
+PAL-F-0021,CF Hatterene,Meseta,2,1,Meseta Sur,M,F,,CF Hatterene,True,manual,,,first,women,PAL-C-0045,71,69,Estadio CF Hatterene,,,False,False
+PAL-F-0022,CD Quaquaval Femenino,Cántara,2,1,Cantarense,M,F,,CD Quaquaval,True,manual,,,first,women,PAL-C-0017,70,68,Estadio CD Quaquaval Femenino,,,False,False
+PAL-F-0023,SD Tinkaton B Femenino,Meseta,2,1,Meseta Sur,M,F,SD Tinkaton Femenino,SD Tinkaton,False,manual,,PAL-F-0004,reserve,women,PAL-C-0011,69,67,Estadio SD Tinkaton B Femenino,,,False,False
+PAL-F-0024,CD Glimmora Femenino,Veta,2,1,Nororiental,M,F,,CD Glimmora,True,manual,,,first,women,PAL-C-0026,68,66,Estadio CD Glimmora Femenino,,,False,False
+PAL-F-0025,Athletic Club Hozkailu B Femenino,Hozkailu,2,1,Septentrional,M,F,Athletic Club Hozkailu Femenino,Athletic Club Hozkailu,False,manual,,PAL-F-0006,reserve,women,PAL-C-0008,67,65,Estadio Athletic Club Hozkailu B Femenino,,,False,True
+PAL-F-0026,CD Arboliva Femenino,Pirotín,2,1,Suroccidental,M,F,,CD Arboliva,True,manual,,,first,women,PAL-C-0029,66,64,Estadio CD Arboliva Femenino,,,False,False
+PAL-F-0027,CF Lilligant,Altamía,2,1,Suroriental,M,F,,CF Lilligant,True,manual,,,first,women,PAL-C-0046,65,63,Estadio CF Lilligant,,,False,False
+PAL-F-0028,Cultural de Mestura Femenino,Mestura,2,1,Occidental,P,F,,Cultural de Mestura,True,manual,,,first,women,PAL-C-0028,64,62,Estadio Cultural de Mestura Femenino,,,False,False
+PAL-F-0029,GD Marinadense Femenino,Marinada,2,1,Occidental,P,F,,GD Marinadense,True,manual,,,first,women,PAL-C-0025,63,61,Estadio GD Marinadense Femenino,,,False,False
+PAL-F-0030,CF Fidough,Cahíz,2,1,Meseta Sur,P,F,,CF Fidough,True,manual,,,first,women,PAL-C-0047,61,59,Estadio CF Fidough,,,False,False
+PAL-F-0031,CF Sylveon,Cántara,3,1,Cantarense,M,F,,CF Sylveon,True,manual,regreso,,first,women,PAL-C-0048,65,63,Estadio municipal de Cántara,Histórico femenino que busca recuperar su categoría.,,True,False
+PAL-F-0032,CF Gardevoir,Meseta,3,1,Meseta Sur,P,F,,CF Gardevoir,True,manual,,,first,women,PAL-C-0049,63,61,Estadio municipal de Meseta,Proyecto femenino independiente.,,True,False
+PAL-F-0033,Atlético de Altamía Femenino,Altamía,4,4,Suroriental,P,F,,Atlético de Altamía,True,manual,ascenso,,first,women,PAL-C-0015,52,50,Estadio municipal de Altamía,,,True,False
+PAL-F-0034,CF Froslass,Hozkailu,4,3,Septentrional,P,F,,CF Froslass,True,manual,,,first,women,PAL-C-0050,55,53,Estadio municipal de Hozkailu,Formación local.,,True,False
+PAL-F-0035,CF Smoliv,Pirotín,5,3,Suroccidental,P,F,,CF Smoliv,True,manual,,,first,women,PAL-C-0051,43,41,Estadio municipal de Pirotín,,,True,False
+PAL-M-0050,FC Leudal C,Leudal,4,4,Nororiental,P,M,FC Leudal B,FC Leudal,False,manual,,PAL-M-0024,reserve,men,PAL-C-0002,50,48,Estadio municipal de Leudal,,,False,False
+PAL-M-0051,Atlético de Meseta C,Meseta,4,1,Meseta Sur,P,M,Atlético de Meseta B,Atlético de Meseta,False,manual,,PAL-M-0027,reserve,men,PAL-C-0003,46,44,Estadio municipal de Meseta,,,False,False
+PAL-M-0052,Athletic Club Hozkailu C,Hozkailu,4,3,Septentrional,P,M,Athletic Club Hozkailu B,Athletic Club Hozkailu,False,manual,,PAL-M-0030,reserve,men,PAL-C-0008,49,47,Estadio municipal de Hozkailu,,,False,True
+PAL-M-0053,UD Armarouge C,Meseta,4,1,Meseta Sur,P,M,UD Armarouge B,UD Armarouge,False,manual,,PAL-M-0037,reserve,men,PAL-C-0004,57,55,Estadio municipal de Meseta,,,False,False
+PAL-M-0054,Deportivo Mesturense B,Mestura,3,2,Occidental,M,M,Deportivo Mesturense,Deportivo Mesturense,False,manual,,PAL-M-0006,reserve,men,PAL-C-0006,67,65,Estadio municipal de Mestura,,,False,False
+PAL-M-0055,Clube Desportivo Marinada B,Marinada,3,2,Occidental,P,M,Clube Desportivo Marinada,Clube Desportivo Marinada,False,manual,,PAL-M-0007,reserve,men,PAL-C-0007,61,59,Estadio municipal de Marinada,,,False,False
+PAL-M-0056,SD Tinkaton B,Meseta,4,1,Meseta Sur,P,M,SD Tinkaton,SD Tinkaton,False,manual,,PAL-M-0011,reserve,men,PAL-C-0011,51,49,Estadio municipal de Meseta,,,False,False
+PAL-M-0057,CD Ceruledge B,Alforno,3,1,Suroccidental,P,M,CD Ceruledge,CD Ceruledge,False,manual,,PAL-M-0010,reserve,men,PAL-C-0010,61,59,Estadio municipal de Alforno,,,False,False
+PAL-M-0058,CD Kilowattrel B,Leudal,4,4,Nororiental,P,M,CD Kilowattrel,CD Kilowattrel,False,manual,,PAL-M-0012,reserve,men,PAL-C-0012,58,56,Estadio municipal de Leudal,,,False,False
+PAL-F-0036,Real Sporting de Cántara B Femenino,Cántara,3,1,Cantarense,P,F,Real Sporting de Cántara Femenino,Real Sporting de Cántara,False,manual,,PAL-F-0005,reserve,women,PAL-C-0005,56,54,Estadio municipal de Cántara,,,False,False
+PAL-F-0037,UD Armarouge B Femenino,Meseta,3,1,Meseta Sur,P,F,UD Armarouge Femenino,UD Armarouge,False,manual,,PAL-F-0012,reserve,women,PAL-C-0004,54,52,Estadio municipal de Meseta,,,False,False
+PAL-F-0038,Deportivo Mesturense B Femenino,Mestura,4,3,Occidental,P,F,Deportivo Mesturense Femenino,Deportivo Mesturense,False,manual,,PAL-F-0007,reserve,women,PAL-C-0006,43,41,Estadio municipal de Mestura,,,False,False
+PAL-F-0039,Clube Desportivo Marinada B Femenino,Marinada,4,3,Occidental,P,F,Clube Desportivo Marinada Femenino,Clube Desportivo Marinada,False,manual,,PAL-F-0008,reserve,women,PAL-C-0007,38,36,Estadio municipal de Marinada,,,False,False
+PAL-M-0059,SD Pawmo de Cántara,Cántara,3,1,Cantarense,P,M,,SD Pawmo de Cántara,True,generated,,,first,men,PAL-C-0052,60,58,Estadio municipal de Cántara,,,True,False
+PAL-M-0060,Recreativo Sanctuario de Alforno,Alforno,3,1,Suroccidental,P,M,,Recreativo Sanctuario de Alforno,True,generated,,,first,men,PAL-C-0053,57,55,Estadio municipal de Alforno,,,True,False
+PAL-M-0061,Cultural Valle de Alforno,Alforno,3,1,Suroccidental,M,M,,Cultural Valle de Alforno,True,generated,,,first,men,PAL-C-0054,68,66,Estadio municipal de Alforno,,,True,False
+PAL-M-0062,CD Turia de Meseta,Meseta,3,1,Meseta Norte,M,M,,CD Turia de Meseta,True,generated,,,first,men,PAL-C-0055,68,66,Estadio municipal de Meseta,,,True,False
+PAL-M-0063,Sporting Capsakid de Cántara,Cántara,3,1,Cantarense,P,M,,Sporting Capsakid de Cántara,True,generated,,,first,men,PAL-C-0056,56,54,Estadio municipal de Cántara,,,True,False
+PAL-M-0064,Clube Desportivo Wugtrio de Pirotín,Pirotín,3,1,Suroccidental,P,M,,Clube Desportivo Wugtrio de Pirotín,True,generated,,,first,men,PAL-C-0057,64,62,Estadio municipal de Pirotín,,,True,False
+PAL-M-0065,Atlético Iron Hands de Meseta,Meseta,3,1,Meseta Norte,M,M,,Atlético Iron Hands de Meseta,True,generated,,,first,men,PAL-C-0058,66,64,Estadio municipal de Meseta,,,True,False
+PAL-M-0066,Cultural Barrio Este de Meseta,Meseta,3,1,Meseta Sur,M,M,,Cultural Barrio Este de Meseta,True,generated,,,first,men,PAL-C-0059,68,66,Estadio municipal de Meseta,,,True,False
+PAL-M-0067,Sporting Scream Tail de Meseta,Meseta,3,1,Meseta Norte,P,M,,Sporting Scream Tail de Meseta,True,generated,,,first,men,PAL-C-0060,62,60,Estadio municipal de Meseta,,,True,False
+PAL-M-0068,Racing Maushold de Pirotín,Pirotín,3,1,Suroccidental,P,M,,Racing Maushold de Pirotín,True,generated,,,first,men,PAL-C-0061,60,58,Estadio municipal de Pirotín,,,True,False
+PAL-M-0069,Cultural Wiglett de Meseta,Meseta,3,1,Meseta Sur,P,M,,Cultural Wiglett de Meseta,True,generated,,,first,men,PAL-C-0062,58,56,Estadio municipal de Meseta,,,True,False
+PAL-M-0070,Club Deportivo Greavard de Cántara,Cántara,3,1,Cantarense,P,M,,Club Deportivo Greavard de Cántara,True,generated,,,first,men,PAL-C-0063,63,61,Estadio municipal de Cántara,,,True,False
+PAL-M-0071,Club Deportivo Victoria de Pirotín,Pirotín,3,1,Suroccidental,P,M,,Club Deportivo Victoria de Pirotín,True,generated,,,first,men,PAL-C-0064,57,55,Estadio municipal de Pirotín,,,True,False
+PAL-M-0072,SD Turia de Cántara,Cántara,3,1,Cantarense,M,M,,SD Turia de Cántara,True,generated,,,first,men,PAL-C-0065,68,66,Estadio municipal de Cántara,,,True,False
+PAL-M-0073,Atlético Estrella de Meseta,Meseta,3,1,Meseta Norte,P,M,,Atlético Estrella de Meseta,True,generated,,,first,men,PAL-C-0066,58,56,Estadio municipal de Meseta,,,True,False
+PAL-M-0074,Cultural Houndstone de Mestura,Mestura,3,2,Occidental,P,M,,Cultural Houndstone de Mestura,True,generated,,,first,men,PAL-C-0067,63,61,Estadio municipal de Mestura,,,True,False
+PAL-M-0075,SD Cetoddle de Hozkailu,Hozkailu,3,2,Septentrional,P,M,,SD Cetoddle de Hozkailu,True,generated,,,first,men,PAL-C-0068,62,60,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0076,CD Mercantil de Altamía,Altamía,3,2,Suroriental,P,M,,CD Mercantil de Altamía,True,generated,,,first,men,PAL-C-0069,60,58,Estadio municipal de Altamía,,,True,False
+PAL-M-0077,Sporting Amanecer de Marinada,Marinada,3,2,Occidental,P,M,,Sporting Amanecer de Marinada,True,generated,,,first,men,PAL-C-0070,63,61,Estadio municipal de Marinada,,,True,False
+PAL-M-0078,Recreativo Olivar de Hozkailu,Hozkailu,3,2,Septentrional,P,M,,Recreativo Olivar de Hozkailu,True,generated,,,first,men,PAL-C-0071,63,61,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0079,Unión Deportiva Varoom de Veta,Veta,3,2,Nororiental,P,M,,Unión Deportiva Varoom de Veta,True,generated,,,first,men,PAL-C-0072,57,55,Estadio municipal de Veta,,,True,False
+PAL-M-0080,CD Cyclizar de Mestura,Mestura,3,2,Occidental,P,M,,CD Cyclizar de Mestura,True,generated,,,first,men,PAL-C-0073,62,60,Estadio municipal de Mestura,,,True,False
+PAL-M-0081,Sporting Centenario de Mestura,Mestura,3,2,Occidental,P,M,,Sporting Centenario de Mestura,True,generated,,,first,men,PAL-C-0074,62,60,Estadio municipal de Mestura,,,True,False
+PAL-M-0082,Unión Deportiva Mediterráneo de Veta,Veta,3,2,Nororiental,M,M,,Unión Deportiva Mediterráneo de Veta,True,generated,,,first,men,PAL-C-0075,67,65,Estadio municipal de Veta,,,True,False
+PAL-M-0083,UD Toedscruel de Hozkailu,Hozkailu,3,2,Septentrional,M,M,,UD Toedscruel de Hozkailu,True,generated,,,first,men,PAL-C-0076,65,63,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0084,CD Ribera de Hozkailu,Hozkailu,3,2,Septentrional,M,M,,CD Ribera de Hozkailu,True,generated,,,first,men,PAL-C-0077,65,63,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0085,Cultural Pincel de Marinada,Marinada,3,2,Occidental,M,M,,Cultural Pincel de Marinada,True,generated,,,first,men,PAL-C-0078,65,63,Estadio municipal de Marinada,,,True,False
+PAL-M-0086,Recreativo Cantera de Altamía,Altamía,3,2,Suroriental,P,M,,Recreativo Cantera de Altamía,True,generated,,,first,men,PAL-C-0079,57,55,Estadio municipal de Altamía,,,True,False
+PAL-M-0087,Atlético Flamigo de Marinada,Marinada,3,2,Occidental,M,M,,Atlético Flamigo de Marinada,True,generated,,,first,men,PAL-C-0080,67,65,Estadio municipal de Marinada,,,True,False
+PAL-M-0088,Atlético Sanctuario de Leudal,Leudal,3,2,Nororiental,P,M,,Atlético Sanctuario de Leudal,True,generated,,,first,men,PAL-C-0081,64,62,Estadio municipal de Leudal,,,True,False
+PAL-M-0089,Club Deportivo Rellor de Meseta,Meseta,4,1,Meseta Norte,P,M,,Club Deportivo Rellor de Meseta,True,generated,,,first,men,PAL-C-0082,50,48,Estadio municipal de Meseta,,,True,False
+PAL-M-0090,Cultural Maushold de Meseta,Meseta,4,1,Meseta Sur,P,M,,Cultural Maushold de Meseta,True,generated,,,first,men,PAL-C-0083,57,55,Estadio municipal de Meseta,,,True,False
+PAL-M-0091,Unión Deportiva Fidough de Meseta,Meseta,4,1,Meseta Sur,P,M,,Unión Deportiva Fidough de Meseta,True,generated,,,first,men,PAL-C-0084,57,55,Estadio municipal de Meseta,,,True,False
+PAL-M-0092,Atlético Houndstone de Meseta,Meseta,4,1,Meseta Norte,P,M,,Atlético Houndstone de Meseta,True,generated,,,first,men,PAL-C-0085,54,52,Estadio municipal de Meseta,,,True,False
+PAL-M-0093,Clube Desportivo Squawkabilly de Meseta,Meseta,4,1,Meseta Norte,P,M,,Clube Desportivo Squawkabilly de Meseta,True,generated,,,first,men,PAL-C-0086,50,48,Estadio municipal de Meseta,,,True,False
+PAL-M-0094,Unión Deportiva Naclstack de Cahíz,Cahíz,4,1,Meseta Sur,P,M,,Unión Deportiva Naclstack de Cahíz,True,generated,,,first,men,PAL-C-0087,47,45,Estadio municipal de Cahíz,,,True,False
+PAL-M-0095,Sporting Tatsugiri de Meseta,Meseta,4,1,Meseta Sur,P,M,,Sporting Tatsugiri de Meseta,True,generated,,,first,men,PAL-C-0088,53,51,Estadio municipal de Meseta,,,True,False
+PAL-M-0096,CD Deportivo de Meseta,Meseta,4,1,Meseta Norte,P,M,,CD Deportivo de Meseta,True,generated,,,first,men,PAL-C-0089,52,50,Estadio municipal de Meseta,,,True,False
+PAL-M-0097,Unión Deportiva Turia de Meseta,Meseta,4,1,Meseta Norte,P,M,,Unión Deportiva Turia de Meseta,True,generated,,,first,men,PAL-C-0090,49,47,Estadio municipal de Meseta,,,True,False
+PAL-M-0098,Racing Barrio Sur de Meseta,Meseta,4,1,Meseta Norte,P,M,,Racing Barrio Sur de Meseta,True,generated,,,first,men,PAL-C-0091,50,48,Estadio municipal de Meseta,,,True,False
+PAL-M-0099,Recreativo Tandemaus de Meseta,Meseta,4,1,Meseta Norte,P,M,,Recreativo Tandemaus de Meseta,True,generated,,,first,men,PAL-C-0092,55,53,Estadio municipal de Meseta,,,True,False
+PAL-M-0100,Recreativo Ferroviario de Meseta,Meseta,4,1,Meseta Norte,P,M,,Recreativo Ferroviario de Meseta,True,generated,,,first,men,PAL-C-0093,55,53,Estadio municipal de Meseta,,,True,False
+PAL-M-0101,Recreativo Barrio Norte de Meseta,Meseta,4,1,Meseta Sur,P,M,,Recreativo Barrio Norte de Meseta,True,generated,,,first,men,PAL-C-0094,56,54,Estadio municipal de Meseta,,,True,False
+PAL-M-0102,Club Deportivo Wugtrio de Cántara,Cántara,4,2,Cantarense,P,M,,Club Deportivo Wugtrio de Cántara,True,generated,,,first,men,PAL-C-0095,46,44,Estadio municipal de Cántara,,,True,False
+PAL-M-0103,CD Wiglett de Alforno,Alforno,4,2,Suroccidental,P,M,,CD Wiglett de Alforno,True,generated,,,first,men,PAL-C-0096,49,47,Estadio municipal de Alforno,,,True,False
+PAL-M-0104,Club Deportivo Pradera de Cántara,Cántara,4,2,Cantarense,P,M,,Club Deportivo Pradera de Cántara,True,generated,,,first,men,PAL-C-0097,52,50,Estadio municipal de Cántara,,,True,False
+PAL-M-0105,Sporting Baluarte de Alforno,Alforno,4,2,Suroccidental,P,M,,Sporting Baluarte de Alforno,True,generated,,,first,men,PAL-C-0098,53,51,Estadio municipal de Alforno,,,True,False
+PAL-M-0106,Club Deportivo Real de Pirotín,Pirotín,4,2,Suroccidental,P,M,,Club Deportivo Real de Pirotín,True,generated,,,first,men,PAL-C-0099,50,48,Estadio municipal de Pirotín,,,True,False
+PAL-M-0107,Clube Desportivo Flamigo de Pirotín,Pirotín,4,2,Suroccidental,P,M,,Clube Desportivo Flamigo de Pirotín,True,generated,,,first,men,PAL-C-0100,55,53,Estadio municipal de Pirotín,,,True,False
+PAL-M-0108,Cultural Juventud de Pirotín,Pirotín,4,2,Suroccidental,P,M,,Cultural Juventud de Pirotín,True,generated,,,first,men,PAL-C-0101,57,55,Estadio municipal de Pirotín,,,True,False
+PAL-M-0109,SD Valle de Pirotín,Pirotín,4,2,Suroccidental,P,M,,SD Valle de Pirotín,True,generated,,,first,men,PAL-C-0102,47,45,Estadio municipal de Pirotín,,,True,False
+PAL-M-0110,Club Deportivo Alameda de Pirotín,Pirotín,4,2,Suroccidental,P,M,,Club Deportivo Alameda de Pirotín,True,generated,,,first,men,PAL-C-0103,48,46,Estadio municipal de Pirotín,,,True,False
+PAL-M-0111,Cultural Shroodle de Alforno,Alforno,4,2,Suroccidental,P,M,,Cultural Shroodle de Alforno,True,generated,,,first,men,PAL-C-0104,57,55,Estadio municipal de Alforno,,,True,False
+PAL-M-0112,Atlético Mediterráneo de Alforno,Alforno,4,2,Suroccidental,P,M,,Atlético Mediterráneo de Alforno,True,generated,,,first,men,PAL-C-0105,46,44,Estadio municipal de Alforno,,,True,False
+PAL-M-0113,Racing Atlántico de Alforno,Alforno,4,2,Suroccidental,P,M,,Racing Atlántico de Alforno,True,generated,,,first,men,PAL-C-0106,54,52,Estadio municipal de Alforno,,,True,False
+PAL-M-0114,Sporting Ribera de Cántara,Cántara,4,2,Cantarense,P,M,,Sporting Ribera de Cántara,True,generated,,,first,men,PAL-C-0107,52,50,Estadio municipal de Cántara,,,True,False
+PAL-M-0115,Recreativo Flamigo de Pirotín,Pirotín,4,2,Suroccidental,P,M,,Recreativo Flamigo de Pirotín,True,generated,,,first,men,PAL-C-0108,51,49,Estadio municipal de Pirotín,,,True,False
+PAL-M-0116,SD Atlántico de Pirotín,Pirotín,4,2,Suroccidental,P,M,,SD Atlántico de Pirotín,True,generated,,,first,men,PAL-C-0109,47,45,Estadio municipal de Pirotín,,,True,False
+PAL-M-0117,Recreativo Finizen de Cántara,Cántara,4,2,Cantarense,P,M,,Recreativo Finizen de Cántara,True,generated,,,first,men,PAL-C-0110,54,52,Estadio municipal de Cántara,,,True,False
+PAL-M-0118,Cultural Estadio de Hozkailu,Hozkailu,4,3,Septentrional,P,M,,Cultural Estadio de Hozkailu,True,generated,,,first,men,PAL-C-0111,58,56,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0119,SD Valle de Marinada,Marinada,4,3,Occidental,P,M,,SD Valle de Marinada,True,generated,,,first,men,PAL-C-0112,56,54,Estadio municipal de Marinada,,,True,False
+PAL-M-0120,Cultural Deportivo de Marinada,Marinada,4,3,Occidental,P,M,,Cultural Deportivo de Marinada,True,generated,,,first,men,PAL-C-0113,50,48,Estadio municipal de Marinada,,,True,False
+PAL-M-0121,Sporting Pawmi de Marinada,Marinada,4,3,Occidental,P,M,,Sporting Pawmi de Marinada,True,generated,,,first,men,PAL-C-0114,47,45,Estadio municipal de Marinada,,,True,False
+PAL-M-0122,UD Cantera de Mestura,Mestura,4,3,Occidental,P,M,,UD Cantera de Mestura,True,generated,,,first,men,PAL-C-0115,49,47,Estadio municipal de Mestura,,,True,False
+PAL-M-0123,Atlético Pawmo de Hozkailu,Hozkailu,4,3,Septentrional,P,M,,Atlético Pawmo de Hozkailu,True,generated,,,first,men,PAL-C-0116,57,55,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0124,Sporting Pincel de Marinada,Marinada,4,3,Occidental,P,M,,Sporting Pincel de Marinada,True,generated,,,first,men,PAL-C-0117,50,48,Estadio municipal de Marinada,,,True,False
+PAL-M-0125,SD Tadbulb de Marinada,Marinada,4,3,Occidental,P,M,,SD Tadbulb de Marinada,True,generated,,,first,men,PAL-C-0118,54,52,Estadio municipal de Marinada,,,True,False
+PAL-M-0126,Clube Desportivo Pradera de Hozkailu,Hozkailu,4,3,Septentrional,P,M,,Clube Desportivo Pradera de Hozkailu,True,generated,,,first,men,PAL-C-0119,49,47,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0127,Atlético Estrella de Marinada,Marinada,4,3,Occidental,P,M,,Atlético Estrella de Marinada,True,generated,,,first,men,PAL-C-0120,49,47,Estadio municipal de Marinada,,,True,False
+PAL-M-0128,Racing Estadio de Hozkailu,Hozkailu,4,3,Septentrional,P,M,,Racing Estadio de Hozkailu,True,generated,,,first,men,PAL-C-0121,56,54,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0129,Club Deportivo Barrio Norte de Hozkailu,Hozkailu,4,3,Septentrional,P,M,,Club Deportivo Barrio Norte de Hozkailu,True,generated,,,first,men,PAL-C-0122,51,49,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0130,CD Turia de Hozkailu,Hozkailu,4,3,Septentrional,P,M,,CD Turia de Hozkailu,True,generated,,,first,men,PAL-C-0123,46,44,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0131,Unión Deportiva Grafaiai de Marinada,Marinada,4,3,Occidental,P,M,,Unión Deportiva Grafaiai de Marinada,True,generated,,,first,men,PAL-C-0124,56,54,Estadio municipal de Marinada,,,True,False
+PAL-M-0132,UD Puerta de Leudal,Leudal,4,4,Nororiental,P,M,,UD Puerta de Leudal,True,generated,,,first,men,PAL-C-0125,49,47,Estadio municipal de Leudal,,,True,False
+PAL-M-0133,Club Deportivo Barrio Este de Leudal,Leudal,4,4,Nororiental,P,M,,Club Deportivo Barrio Este de Leudal,True,generated,,,first,men,PAL-C-0126,49,47,Estadio municipal de Leudal,,,True,False
+PAL-M-0134,Sporting Pradera de Altamía,Altamía,4,4,Suroriental,P,M,,Sporting Pradera de Altamía,True,generated,,,first,men,PAL-C-0127,58,56,Estadio municipal de Altamía,,,True,False
+PAL-M-0135,Racing Grafaiai de Altamía,Altamía,4,4,Suroriental,P,M,,Racing Grafaiai de Altamía,True,generated,,,first,men,PAL-C-0128,55,53,Estadio municipal de Altamía,,,True,False
+PAL-M-0136,UD Universitario de Altamía,Altamía,4,4,Suroriental,P,M,,UD Universitario de Altamía,True,generated,,,first,men,PAL-C-0129,56,54,Estadio municipal de Altamía,,,True,False
+PAL-M-0137,SD Unión de Altamía,Altamía,4,4,Suroriental,P,M,,SD Unión de Altamía,True,generated,,,first,men,PAL-C-0130,55,53,Estadio municipal de Altamía,,,True,False
+PAL-M-0138,Club Deportivo Dondozo de Leudal,Leudal,4,4,Nororiental,P,M,,Club Deportivo Dondozo de Leudal,True,generated,,,first,men,PAL-C-0131,54,52,Estadio municipal de Leudal,,,True,False
+PAL-M-0139,Club Deportivo Rellor de Veta,Veta,4,4,Nororiental,P,M,,Club Deportivo Rellor de Veta,True,generated,,,first,men,PAL-C-0132,52,50,Estadio municipal de Veta,,,True,False
+PAL-M-0140,SD Imperial de Veta,Veta,4,4,Nororiental,P,M,,SD Imperial de Veta,True,generated,,,first,men,PAL-C-0133,46,44,Estadio municipal de Veta,,,True,False
+PAL-M-0141,Unión Deportiva Grafaiai de Veta,Veta,4,4,Nororiental,P,M,,Unión Deportiva Grafaiai de Veta,True,generated,,,first,men,PAL-C-0134,46,44,Estadio municipal de Veta,,,True,False
+PAL-M-0142,Sporting Imperial de Leudal,Leudal,4,4,Nororiental,P,M,,Sporting Imperial de Leudal,True,generated,,,first,men,PAL-C-0135,57,55,Estadio municipal de Leudal,,,True,False
+PAL-M-0143,Club Deportivo Olímpico de Leudal,Leudal,4,4,Nororiental,P,M,,Club Deportivo Olímpico de Leudal,True,generated,,,first,men,PAL-C-0136,56,54,Estadio municipal de Leudal,,,True,False
+PAL-M-0144,Club Deportivo Albor de Veta,Veta,4,4,Nororiental,P,M,,Club Deportivo Albor de Veta,True,generated,,,first,men,PAL-C-0137,54,52,Estadio municipal de Veta,,,True,False
+PAL-M-0145,SD Amanecer de Meseta,Meseta,5,1,Meseta Norte,P,M,,SD Amanecer de Meseta,True,generated,,,first,men,PAL-C-0138,39,37,Estadio municipal de Meseta,,,True,False
+PAL-M-0146,Atlético Universitario de Meseta,Meseta,5,1,Meseta Norte,P,M,,Atlético Universitario de Meseta,True,generated,,,first,men,PAL-C-0139,38,36,Estadio municipal de Meseta,,,True,False
+PAL-M-0147,Club Deportivo Houndstone de Meseta,Meseta,5,1,Meseta Norte,P,M,,Club Deportivo Houndstone de Meseta,True,generated,,,first,men,PAL-C-0140,40,38,Estadio municipal de Meseta,,,True,False
+PAL-M-0148,Sporting Barrio Norte de Meseta,Meseta,5,1,Meseta Norte,P,M,,Sporting Barrio Norte de Meseta,True,generated,,,first,men,PAL-C-0141,48,46,Estadio municipal de Meseta,,,True,False
+PAL-M-0149,Cultural Iron Treads de Meseta,Meseta,5,1,Meseta Norte,P,M,,Cultural Iron Treads de Meseta,True,generated,,,first,men,PAL-C-0142,45,43,Estadio municipal de Meseta,,,True,False
+PAL-M-0150,Recreativo Finizen de Meseta,Meseta,5,1,Meseta Norte,P,M,,Recreativo Finizen de Meseta,True,generated,,,first,men,PAL-C-0143,37,35,Estadio municipal de Meseta,,,True,False
+PAL-M-0151,Cultural Deportivo de Meseta,Meseta,5,1,Meseta Norte,P,M,,Cultural Deportivo de Meseta,True,generated,,,first,men,PAL-C-0144,38,36,Estadio municipal de Meseta,,,True,False
+PAL-M-0152,Recreativo Baluarte de Meseta,Meseta,5,1,Meseta Norte,P,M,,Recreativo Baluarte de Meseta,True,generated,,,first,men,PAL-C-0145,41,39,Estadio municipal de Meseta,,,True,False
+PAL-M-0153,Unión Deportiva Flamigo de Meseta,Meseta,5,1,Meseta Norte,P,M,,Unión Deportiva Flamigo de Meseta,True,generated,,,first,men,PAL-C-0146,47,45,Estadio municipal de Meseta,,,True,False
+PAL-M-0154,Unión Deportiva Cyclizar de Meseta,Meseta,5,1,Meseta Norte,P,M,,Unión Deportiva Cyclizar de Meseta,True,generated,,,first,men,PAL-C-0147,48,46,Estadio municipal de Meseta,,,True,False
+PAL-M-0155,Atlético Klawf de Meseta,Meseta,5,1,Meseta Norte,P,M,,Atlético Klawf de Meseta,True,generated,,,first,men,PAL-C-0148,40,38,Estadio municipal de Meseta,,,True,False
+PAL-M-0156,Clube Desportivo Cyclizar de Meseta,Meseta,5,1,Meseta Norte,P,M,,Clube Desportivo Cyclizar de Meseta,True,generated,,,first,men,PAL-C-0149,45,43,Estadio municipal de Meseta,,,True,False
+PAL-M-0157,Racing Alameda de Meseta,Meseta,5,1,Meseta Norte,P,M,,Racing Alameda de Meseta,True,generated,,,first,men,PAL-C-0150,39,37,Estadio municipal de Meseta,,,True,False
+PAL-M-0158,SD Capsakid de Meseta,Meseta,5,1,Meseta Norte,P,M,,SD Capsakid de Meseta,True,generated,,,first,men,PAL-C-0151,48,46,Estadio municipal de Meseta,,,True,False
+PAL-M-0159,Racing Capsakid de Meseta,Meseta,5,1,Meseta Norte,P,M,,Racing Capsakid de Meseta,True,generated,,,first,men,PAL-C-0152,48,46,Estadio municipal de Meseta,,,True,False
+PAL-M-0160,CD Orthworm de Meseta,Meseta,5,1,Meseta Norte,P,M,,CD Orthworm de Meseta,True,generated,,,first,men,PAL-C-0153,42,40,Estadio municipal de Meseta,,,True,False
+PAL-M-0161,Recreativo Industrial de Cahíz,Cahíz,5,2,Meseta Sur,P,M,,Recreativo Industrial de Cahíz,True,generated,,,first,men,PAL-C-0154,37,35,Estadio municipal de Cahíz,,,True,False
+PAL-M-0162,Recreativo Naclstack de Cahíz,Cahíz,5,2,Meseta Sur,P,M,,Recreativo Naclstack de Cahíz,True,generated,,,first,men,PAL-C-0155,43,41,Estadio municipal de Cahíz,,,True,False
+PAL-M-0163,CD Varoom de Meseta,Meseta,5,2,Meseta Sur,P,M,,CD Varoom de Meseta,True,generated,,,first,men,PAL-C-0156,36,34,Estadio municipal de Meseta,,,True,False
+PAL-M-0164,Sporting Alameda de Meseta,Meseta,5,2,Meseta Sur,P,M,,Sporting Alameda de Meseta,True,generated,,,first,men,PAL-C-0157,36,34,Estadio municipal de Meseta,,,True,False
+PAL-M-0165,Racing Mercantil de Meseta,Meseta,5,2,Meseta Sur,P,M,,Racing Mercantil de Meseta,True,generated,,,first,men,PAL-C-0158,44,42,Estadio municipal de Meseta,,,True,False
+PAL-M-0166,SD Central de Meseta,Meseta,5,2,Meseta Sur,P,M,,SD Central de Meseta,True,generated,,,first,men,PAL-C-0159,37,35,Estadio municipal de Meseta,,,True,False
+PAL-M-0167,UD Sierra de Meseta,Meseta,5,2,Meseta Sur,P,M,,UD Sierra de Meseta,True,generated,,,first,men,PAL-C-0160,41,39,Estadio municipal de Meseta,,,True,False
+PAL-M-0168,UD Deportivo de Cahíz,Cahíz,5,2,Meseta Sur,P,M,,UD Deportivo de Cahíz,True,generated,,,first,men,PAL-C-0161,46,44,Estadio municipal de Cahíz,,,True,False
+PAL-M-0169,Sporting Puerta de Meseta,Meseta,5,2,Meseta Sur,P,M,,Sporting Puerta de Meseta,True,generated,,,first,men,PAL-C-0162,48,46,Estadio municipal de Meseta,,,True,False
+PAL-M-0170,Atlético Brambleghast de Cahíz,Cahíz,5,2,Meseta Sur,P,M,,Atlético Brambleghast de Cahíz,True,generated,,,first,men,PAL-C-0163,38,36,Estadio municipal de Cahíz,,,True,False
+PAL-M-0171,Recreativo Real de Meseta,Meseta,5,2,Meseta Sur,P,M,,Recreativo Real de Meseta,True,generated,,,first,men,PAL-C-0164,43,41,Estadio municipal de Meseta,,,True,False
+PAL-M-0172,Racing Estrella de Ataifor,Ataifor,5,2,Meseta Sur,P,M,,Racing Estrella de Ataifor,True,generated,,,first,men,PAL-C-0165,47,45,Estadio municipal de Ataifor,,,True,False
+PAL-M-0173,Sporting Sanctuario de Cahíz,Cahíz,5,2,Meseta Sur,P,M,,Sporting Sanctuario de Cahíz,True,generated,,,first,men,PAL-C-0166,46,44,Estadio municipal de Cahíz,,,True,False
+PAL-M-0174,Unión Deportiva Cantera de Meseta,Meseta,5,2,Meseta Sur,P,M,,Unión Deportiva Cantera de Meseta,True,generated,,,first,men,PAL-C-0167,37,35,Estadio municipal de Meseta,,,True,False
+PAL-M-0175,CD Albor de Cahíz,Cahíz,5,2,Meseta Sur,P,M,,CD Albor de Cahíz,True,generated,,,first,men,PAL-C-0168,38,36,Estadio municipal de Cahíz,,,True,False
+PAL-M-0176,Cultural Industrial de Ataifor,Ataifor,5,2,Meseta Sur,P,M,,Cultural Industrial de Ataifor,True,generated,,,first,men,PAL-C-0169,39,37,Estadio municipal de Ataifor,,,True,False
+PAL-M-0177,CD Industrial de Pirotín,Pirotín,5,3,Suroccidental,P,M,,CD Industrial de Pirotín,True,generated,,,first,men,PAL-C-0170,36,34,Estadio municipal de Pirotín,,,True,False
+PAL-M-0178,Unión Deportiva Iron Treads de Pirotín,Pirotín,5,3,Suroccidental,P,M,,Unión Deportiva Iron Treads de Pirotín,True,generated,,,first,men,PAL-C-0171,44,42,Estadio municipal de Pirotín,,,True,False
+PAL-M-0179,Racing Central de Alforno,Alforno,5,3,Suroccidental,P,M,,Racing Central de Alforno,True,generated,,,first,men,PAL-C-0172,42,40,Estadio municipal de Alforno,,,True,False
+PAL-M-0180,Atlético Iron Treads de Alforno,Alforno,5,3,Suroccidental,P,M,,Atlético Iron Treads de Alforno,True,generated,,,first,men,PAL-C-0173,39,37,Estadio municipal de Alforno,,,True,False
+PAL-M-0181,Cultural Industrial de Pirotín,Pirotín,5,3,Suroccidental,P,M,,Cultural Industrial de Pirotín,True,generated,,,first,men,PAL-C-0174,42,40,Estadio municipal de Pirotín,,,True,False
+PAL-M-0182,CD Scream Tail de Pirotín,Pirotín,5,3,Suroccidental,P,M,,CD Scream Tail de Pirotín,True,generated,,,first,men,PAL-C-0175,41,39,Estadio municipal de Pirotín,,,True,False
+PAL-M-0183,Sporting Horizonte de Pirotín,Pirotín,5,3,Suroccidental,P,M,,Sporting Horizonte de Pirotín,True,generated,,,first,men,PAL-C-0176,41,39,Estadio municipal de Pirotín,,,True,False
+PAL-M-0184,CD Aurora de Alforno,Alforno,5,3,Suroccidental,P,M,,CD Aurora de Alforno,True,generated,,,first,men,PAL-C-0177,46,44,Estadio municipal de Alforno,,,True,False
+PAL-M-0185,SD Pawmi de Pirotín,Pirotín,5,3,Suroccidental,P,M,,SD Pawmi de Pirotín,True,generated,,,first,men,PAL-C-0178,45,43,Estadio municipal de Pirotín,,,True,False
+PAL-M-0186,Atlético Deportivo de Alforno,Alforno,5,3,Suroccidental,P,M,,Atlético Deportivo de Alforno,True,generated,,,first,men,PAL-C-0179,39,37,Estadio municipal de Alforno,,,True,False
+PAL-M-0187,Clube Desportivo Toedscool de Alforno,Alforno,5,3,Suroccidental,P,M,,Clube Desportivo Toedscool de Alforno,True,generated,,,first,men,PAL-C-0180,45,43,Estadio municipal de Alforno,,,True,False
+PAL-M-0188,UD Dondozo de Pirotín,Pirotín,5,3,Suroccidental,P,M,,UD Dondozo de Pirotín,True,generated,,,first,men,PAL-C-0181,46,44,Estadio municipal de Pirotín,,,True,False
+PAL-M-0189,Clube Desportivo Marítimo de Pirotín,Pirotín,5,3,Suroccidental,P,M,,Clube Desportivo Marítimo de Pirotín,True,generated,,,first,men,PAL-C-0182,37,35,Estadio municipal de Pirotín,,,True,False
+PAL-M-0190,Recreativo Baluarte de Pirotín,Pirotín,5,3,Suroccidental,P,M,,Recreativo Baluarte de Pirotín,True,generated,,,first,men,PAL-C-0183,46,44,Estadio municipal de Pirotín,,,True,False
+PAL-M-0191,SD Centenario de Pirotín,Pirotín,5,3,Suroccidental,P,M,,SD Centenario de Pirotín,True,generated,,,first,men,PAL-C-0184,43,41,Estadio municipal de Pirotín,,,True,False
+PAL-M-0192,Cultural Imperial de Pirotín,Pirotín,5,3,Suroccidental,P,M,,Cultural Imperial de Pirotín,True,generated,,,first,men,PAL-C-0185,41,39,Estadio municipal de Pirotín,,,True,False
+PAL-M-0193,Clube Desportivo Shroodle de Cántara,Cántara,5,4,Cantarense,P,M,,Clube Desportivo Shroodle de Cántara,True,generated,,,first,men,PAL-C-0186,45,43,Estadio municipal de Cántara,,,True,False
+PAL-M-0194,Club Deportivo Barrio Sur de Cántara,Cántara,5,4,Cantarense,P,M,,Club Deportivo Barrio Sur de Cántara,True,generated,,,first,men,PAL-C-0187,48,46,Estadio municipal de Cántara,,,True,False
+PAL-M-0195,Club Deportivo Puerta de Cántara,Cántara,5,4,Cantarense,P,M,,Club Deportivo Puerta de Cántara,True,generated,,,first,men,PAL-C-0188,40,38,Estadio municipal de Cántara,,,True,False
+PAL-M-0196,Club Deportivo Mercantil de Cántara,Cántara,5,4,Cantarense,P,M,,Club Deportivo Mercantil de Cántara,True,generated,,,first,men,PAL-C-0189,37,35,Estadio municipal de Cántara,,,True,False
+PAL-M-0197,Racing Mediterráneo de Cántara,Cántara,5,4,Cantarense,P,M,,Racing Mediterráneo de Cántara,True,generated,,,first,men,PAL-C-0190,36,34,Estadio municipal de Cántara,,,True,False
+PAL-M-0198,CD Pawmi de Cántara,Cántara,5,4,Cantarense,P,M,,CD Pawmi de Cántara,True,generated,,,first,men,PAL-C-0191,45,43,Estadio municipal de Cántara,,,True,False
+PAL-M-0199,CD Houndstone de Cántara,Cántara,5,4,Cantarense,P,M,,CD Houndstone de Cántara,True,generated,,,first,men,PAL-C-0192,44,42,Estadio municipal de Cántara,,,True,False
+PAL-M-0200,Cultural Olimpia de Cántara,Cántara,5,4,Cantarense,P,M,,Cultural Olimpia de Cántara,True,generated,,,first,men,PAL-C-0193,37,35,Estadio municipal de Cántara,,,True,False
+PAL-M-0201,Sporting Estadio de Cántara,Cántara,5,4,Cantarense,P,M,,Sporting Estadio de Cántara,True,generated,,,first,men,PAL-C-0194,43,41,Estadio municipal de Cántara,,,True,False
+PAL-M-0202,Racing Rabsca de Cántara,Cántara,5,4,Cantarense,P,M,,Racing Rabsca de Cántara,True,generated,,,first,men,PAL-C-0195,36,34,Estadio municipal de Cántara,,,True,False
+PAL-M-0203,Club Deportivo Sierra de Cántara,Cántara,5,4,Cantarense,P,M,,Club Deportivo Sierra de Cántara,True,generated,,,first,men,PAL-C-0196,38,36,Estadio municipal de Cántara,,,True,False
+PAL-M-0204,UD Ferroviario de Cántara,Cántara,5,4,Cantarense,P,M,,UD Ferroviario de Cántara,True,generated,,,first,men,PAL-C-0197,43,41,Estadio municipal de Cántara,,,True,False
+PAL-M-0205,SD Houndstone de Cántara,Cántara,5,4,Cantarense,P,M,,SD Houndstone de Cántara,True,generated,,,first,men,PAL-C-0198,46,44,Estadio municipal de Cántara,,,True,False
+PAL-M-0206,Clube Desportivo Obrero de Cántara,Cántara,5,4,Cantarense,P,M,,Clube Desportivo Obrero de Cántara,True,generated,,,first,men,PAL-C-0199,42,40,Estadio municipal de Cántara,,,True,False
+PAL-M-0207,Racing Cumbre de Cántara,Cántara,5,4,Cantarense,P,M,,Racing Cumbre de Cántara,True,generated,,,first,men,PAL-C-0200,44,42,Estadio municipal de Cántara,,,True,False
+PAL-M-0208,CD Toedscool de Cántara,Cántara,5,4,Cantarense,P,M,,CD Toedscool de Cántara,True,generated,,,first,men,PAL-C-0201,41,39,Estadio municipal de Cántara,,,True,False
+PAL-M-0209,Recreativo Iron Treads de Marinada,Marinada,5,5,Occidental,P,M,,Recreativo Iron Treads de Marinada,True,generated,,,first,men,PAL-C-0202,37,35,Estadio municipal de Marinada,,,True,False
+PAL-M-0210,Atlético Mediterráneo de Marinada,Marinada,5,5,Occidental,P,M,,Atlético Mediterráneo de Marinada,True,generated,,,first,men,PAL-C-0203,48,46,Estadio municipal de Marinada,,,True,False
+PAL-M-0211,Cultural Estadio de Mestura,Mestura,5,5,Occidental,P,M,,Cultural Estadio de Mestura,True,generated,,,first,men,PAL-C-0204,47,45,Estadio municipal de Mestura,,,True,False
+PAL-M-0212,UD Puerta de Marinada,Marinada,5,5,Occidental,P,M,,UD Puerta de Marinada,True,generated,,,first,men,PAL-C-0205,38,36,Estadio municipal de Marinada,,,True,False
+PAL-M-0213,Atlético Tadbulb de Mestura,Mestura,5,5,Occidental,P,M,,Atlético Tadbulb de Mestura,True,generated,,,first,men,PAL-C-0206,39,37,Estadio municipal de Mestura,,,True,False
+PAL-M-0214,Atlético Turia de Marinada,Marinada,5,5,Occidental,P,M,,Atlético Turia de Marinada,True,generated,,,first,men,PAL-C-0207,43,41,Estadio municipal de Marinada,,,True,False
+PAL-M-0215,Sporting Olivar de Mestura,Mestura,5,5,Occidental,P,M,,Sporting Olivar de Mestura,True,generated,,,first,men,PAL-C-0208,38,36,Estadio municipal de Mestura,,,True,False
+PAL-M-0216,UD Flamigo de Mestura,Mestura,5,5,Occidental,P,M,,UD Flamigo de Mestura,True,generated,,,first,men,PAL-C-0209,42,40,Estadio municipal de Mestura,,,True,False
+PAL-M-0217,Cultural Revavroom de Marinada,Marinada,5,5,Occidental,P,M,,Cultural Revavroom de Marinada,True,generated,,,first,men,PAL-C-0210,45,43,Estadio municipal de Marinada,,,True,False
+PAL-M-0218,Recreativo Pincel de Mestura,Mestura,5,5,Occidental,P,M,,Recreativo Pincel de Mestura,True,generated,,,first,men,PAL-C-0211,40,38,Estadio municipal de Mestura,,,True,False
+PAL-M-0219,Club Deportivo Olivar de Mestura,Mestura,5,5,Occidental,P,M,,Club Deportivo Olivar de Mestura,True,generated,,,first,men,PAL-C-0212,47,45,Estadio municipal de Mestura,,,True,False
+PAL-M-0220,Club Deportivo Dondozo de Mestura,Mestura,5,5,Occidental,P,M,,Club Deportivo Dondozo de Mestura,True,generated,,,first,men,PAL-C-0213,42,40,Estadio municipal de Mestura,,,True,False
+PAL-M-0221,UD Varoom de Marinada,Marinada,5,5,Occidental,P,M,,UD Varoom de Marinada,True,generated,,,first,men,PAL-C-0214,44,42,Estadio municipal de Marinada,,,True,False
+PAL-M-0222,UD Barrio Sur de Mestura,Mestura,5,5,Occidental,P,M,,UD Barrio Sur de Mestura,True,generated,,,first,men,PAL-C-0215,43,41,Estadio municipal de Mestura,,,True,False
+PAL-M-0223,UD Cyclizar de Mestura,Mestura,5,5,Occidental,P,M,,UD Cyclizar de Mestura,True,generated,,,first,men,PAL-C-0216,43,41,Estadio municipal de Mestura,,,True,False
+PAL-M-0224,Unión Deportiva Cetitan de Mestura,Mestura,5,5,Occidental,P,M,,Unión Deportiva Cetitan de Mestura,True,generated,,,first,men,PAL-C-0217,44,42,Estadio municipal de Mestura,,,True,False
+PAL-M-0225,Recreativo Toedscruel de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Recreativo Toedscruel de Hozkailu,True,generated,,,first,men,PAL-C-0218,38,36,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0226,SD Maushold de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,SD Maushold de Hozkailu,True,generated,,,first,men,PAL-C-0219,44,42,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0227,Unión Deportiva Imperial de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Unión Deportiva Imperial de Hozkailu,True,generated,,,first,men,PAL-C-0220,40,38,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0228,Club Deportivo Brambleghast de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Club Deportivo Brambleghast de Hozkailu,True,generated,,,first,men,PAL-C-0221,39,37,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0229,Club Deportivo Universitario de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Club Deportivo Universitario de Hozkailu,True,generated,,,first,men,PAL-C-0222,38,36,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0230,Atlético Centenario de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Atlético Centenario de Hozkailu,True,generated,,,first,men,PAL-C-0223,39,37,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0231,Sporting Revavroom de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Sporting Revavroom de Hozkailu,True,generated,,,first,men,PAL-C-0224,39,37,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0232,UD Dondozo de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,UD Dondozo de Hozkailu,True,generated,,,first,men,PAL-C-0225,48,46,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0233,Sporting Tandemaus de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Sporting Tandemaus de Hozkailu,True,generated,,,first,men,PAL-C-0226,39,37,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0234,Club Deportivo Alameda de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Club Deportivo Alameda de Hozkailu,True,generated,,,first,men,PAL-C-0227,47,45,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0235,UD Aurora de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,UD Aurora de Hozkailu,True,generated,,,first,men,PAL-C-0228,41,39,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0236,Racing Iron Hands de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Racing Iron Hands de Hozkailu,True,generated,,,first,men,PAL-C-0229,41,39,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0237,Club Deportivo Wiglett de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Club Deportivo Wiglett de Hozkailu,True,generated,,,first,men,PAL-C-0230,47,45,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0238,UD Estadio de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,UD Estadio de Hozkailu,True,generated,,,first,men,PAL-C-0231,38,36,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0239,Sporting Toedscool de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,Sporting Toedscool de Hozkailu,True,generated,,,first,men,PAL-C-0232,40,38,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0240,SD Barrio Sur de Hozkailu,Hozkailu,5,6,Septentrional,P,M,,SD Barrio Sur de Hozkailu,True,generated,,,first,men,PAL-C-0233,47,45,Estadio municipal de Hozkailu,,,True,False
+PAL-M-0241,Sporting Rellor de Leudal,Leudal,5,7,Nororiental,P,M,,Sporting Rellor de Leudal,True,generated,,,first,men,PAL-C-0234,48,46,Estadio municipal de Leudal,,,True,False
+PAL-M-0242,Cultural Gimmighoul de Leudal,Leudal,5,7,Nororiental,P,M,,Cultural Gimmighoul de Leudal,True,generated,,,first,men,PAL-C-0235,39,37,Estadio municipal de Leudal,,,True,False
+PAL-M-0243,Atlético Estadio de Leudal,Leudal,5,7,Nororiental,P,M,,Atlético Estadio de Leudal,True,generated,,,first,men,PAL-C-0236,39,37,Estadio municipal de Leudal,,,True,False
+PAL-M-0244,Club Deportivo Fidough de Veta,Veta,5,7,Nororiental,P,M,,Club Deportivo Fidough de Veta,True,generated,,,first,men,PAL-C-0237,39,37,Estadio municipal de Veta,,,True,False
+PAL-M-0245,Recreativo Pradera de Veta,Veta,5,7,Nororiental,P,M,,Recreativo Pradera de Veta,True,generated,,,first,men,PAL-C-0238,47,45,Estadio municipal de Veta,,,True,False
+PAL-M-0246,Unión Deportiva Unión de Veta,Veta,5,7,Nororiental,P,M,,Unión Deportiva Unión de Veta,True,generated,,,first,men,PAL-C-0239,48,46,Estadio municipal de Veta,,,True,False
+PAL-M-0247,Atlético Revavroom de Leudal,Leudal,5,7,Nororiental,P,M,,Atlético Revavroom de Leudal,True,generated,,,first,men,PAL-C-0240,45,43,Estadio municipal de Leudal,,,True,False
+PAL-M-0248,SD Pradera de Leudal,Leudal,5,7,Nororiental,P,M,,SD Pradera de Leudal,True,generated,,,first,men,PAL-C-0241,48,46,Estadio municipal de Leudal,,,True,False
+PAL-M-0249,Racing Olivar de Veta,Veta,5,7,Nororiental,P,M,,Racing Olivar de Veta,True,generated,,,first,men,PAL-C-0242,42,40,Estadio municipal de Veta,,,True,False
+PAL-M-0250,Club Deportivo Deportivo de Leudal,Leudal,5,7,Nororiental,P,M,,Club Deportivo Deportivo de Leudal,True,generated,,,first,men,PAL-C-0243,41,39,Estadio municipal de Leudal,,,True,False
+PAL-M-0251,Racing Orthworm de Leudal,Leudal,5,7,Nororiental,P,M,,Racing Orthworm de Leudal,True,generated,,,first,men,PAL-C-0244,38,36,Estadio municipal de Leudal,,,True,False
+PAL-M-0252,SD Gimmighoul de Veta,Veta,5,7,Nororiental,P,M,,SD Gimmighoul de Veta,True,generated,,,first,men,PAL-C-0245,45,43,Estadio municipal de Veta,,,True,False
+PAL-M-0253,Clube Desportivo Wugtrio de Veta,Veta,5,7,Nororiental,P,M,,Clube Desportivo Wugtrio de Veta,True,generated,,,first,men,PAL-C-0246,38,36,Estadio municipal de Veta,,,True,False
+PAL-M-0254,Cultural Barrio Sur de Leudal,Leudal,5,7,Nororiental,P,M,,Cultural Barrio Sur de Leudal,True,generated,,,first,men,PAL-C-0247,46,44,Estadio municipal de Leudal,,,True,False
+PAL-M-0255,Atlético Campus de Veta,Veta,5,7,Nororiental,P,M,,Atlético Campus de Veta,True,generated,,,first,men,PAL-C-0248,40,38,Estadio municipal de Veta,,,True,False
+PAL-M-0256,CD Finizen de Altamía,Altamía,5,8,Suroriental,P,M,,CD Finizen de Altamía,True,generated,,,first,men,PAL-C-0249,41,39,Estadio municipal de Altamía,,,True,False
+PAL-M-0257,Clube Desportivo Tatsugiri de Altamía,Altamía,5,8,Suroriental,P,M,,Clube Desportivo Tatsugiri de Altamía,True,generated,,,first,men,PAL-C-0250,38,36,Estadio municipal de Altamía,,,True,False
+PAL-M-0258,Racing Nacli de Altamía,Altamía,5,8,Suroriental,P,M,,Racing Nacli de Altamía,True,generated,,,first,men,PAL-C-0251,42,40,Estadio municipal de Altamía,,,True,False
+PAL-M-0259,Recreativo Imperial de Altamía,Altamía,5,8,Suroriental,P,M,,Recreativo Imperial de Altamía,True,generated,,,first,men,PAL-C-0252,43,41,Estadio municipal de Altamía,,,True,False
+PAL-M-0260,Recreativo Wiglett de Altamía,Altamía,5,8,Suroriental,P,M,,Recreativo Wiglett de Altamía,True,generated,,,first,men,PAL-C-0253,40,38,Estadio municipal de Altamía,,,True,False
+PAL-M-0261,Cultural Barrio Sur de Altamía,Altamía,5,8,Suroriental,P,M,,Cultural Barrio Sur de Altamía,True,generated,,,first,men,PAL-C-0254,39,37,Estadio municipal de Altamía,,,True,False
+PAL-M-0262,Atlético Dondozo de Altamía,Altamía,5,8,Suroriental,P,M,,Atlético Dondozo de Altamía,True,generated,,,first,men,PAL-C-0255,45,43,Estadio municipal de Altamía,,,True,False
+PAL-M-0263,Unión Deportiva Veluza de Altamía,Altamía,5,8,Suroriental,P,M,,Unión Deportiva Veluza de Altamía,True,generated,,,first,men,PAL-C-0256,36,34,Estadio municipal de Altamía,,,True,False
+PAL-M-0264,UD Houndstone de Altamía,Altamía,5,8,Suroriental,P,M,,UD Houndstone de Altamía,True,generated,,,first,men,PAL-C-0257,46,44,Estadio municipal de Altamía,,,True,False
+PAL-M-0265,Recreativo Iron Hands de Altamía,Altamía,5,8,Suroriental,P,M,,Recreativo Iron Hands de Altamía,True,generated,,,first,men,PAL-C-0258,47,45,Estadio municipal de Altamía,,,True,False
+PAL-M-0266,Recreativo Olivar de Altamía,Altamía,5,8,Suroriental,P,M,,Recreativo Olivar de Altamía,True,generated,,,first,men,PAL-C-0259,39,37,Estadio municipal de Altamía,,,True,False
+PAL-M-0267,Racing Veluza de Altamía,Altamía,5,8,Suroriental,P,M,,Racing Veluza de Altamía,True,generated,,,first,men,PAL-C-0260,44,42,Estadio municipal de Altamía,,,True,False
+PAL-M-0268,Atlético Cetoddle de Altamía,Altamía,5,8,Suroriental,P,M,,Atlético Cetoddle de Altamía,True,generated,,,first,men,PAL-C-0261,39,37,Estadio municipal de Altamía,,,True,False
+PAL-M-0269,Racing Sanctuario de Altamía,Altamía,5,8,Suroriental,P,M,,Racing Sanctuario de Altamía,True,generated,,,first,men,PAL-C-0262,44,42,Estadio municipal de Altamía,,,True,False
+PAL-M-0270,Sporting Iron Hands de Altamía,Altamía,5,8,Suroriental,P,M,,Sporting Iron Hands de Altamía,True,generated,,,first,men,PAL-C-0263,47,45,Estadio municipal de Altamía,,,True,False
+PAL-M-0271,Racing Gimmighoul de Altamía,Altamía,5,8,Suroriental,P,M,,Racing Gimmighoul de Altamía,True,generated,,,first,men,PAL-C-0264,46,44,Estadio municipal de Altamía,,,True,False
+PAL-M-0272,CD Klawf de Meseta,Meseta,6,1,Meseta Norte,P,M,,CD Klawf de Meseta,True,generated,,,first,men,PAL-C-0265,38,36,Estadio municipal de Meseta,,,False,False
+PAL-M-0273,Sporting Cetitan de Meseta,Meseta,6,1,Meseta Norte,P,M,,Sporting Cetitan de Meseta,True,generated,,,first,men,PAL-C-0266,37,35,Estadio municipal de Meseta,,,False,False
+PAL-M-0274,SD Bombirdier de Meseta,Meseta,6,1,Meseta Norte,P,M,,SD Bombirdier de Meseta,True,generated,,,first,men,PAL-C-0267,26,24,Estadio municipal de Meseta,,,False,False
+PAL-M-0275,CD Imperial de Meseta,Meseta,6,1,Meseta Norte,P,M,,CD Imperial de Meseta,True,generated,,,first,men,PAL-C-0268,28,26,Estadio municipal de Meseta,,,False,False
+PAL-M-0276,Recreativo Flamigo de Meseta,Meseta,6,1,Meseta Norte,P,M,,Recreativo Flamigo de Meseta,True,generated,,,first,men,PAL-C-0269,28,26,Estadio municipal de Meseta,,,False,False
+PAL-M-0277,Sporting Pawmi de Meseta,Meseta,6,1,Meseta Norte,P,M,,Sporting Pawmi de Meseta,True,generated,,,first,men,PAL-C-0270,33,31,Estadio municipal de Meseta,,,False,False
+PAL-M-0278,Club Deportivo Gimmighoul de Meseta,Meseta,6,1,Meseta Norte,P,M,,Club Deportivo Gimmighoul de Meseta,True,generated,,,first,men,PAL-C-0271,26,24,Estadio municipal de Meseta,,,False,False
+PAL-M-0279,Clube Desportivo Sierra de Meseta,Meseta,6,1,Meseta Norte,P,M,,Clube Desportivo Sierra de Meseta,True,generated,,,first,men,PAL-C-0272,28,26,Estadio municipal de Meseta,,,False,False
+PAL-M-0280,SD Maushold de Meseta,Meseta,6,1,Meseta Norte,P,M,,SD Maushold de Meseta,True,generated,,,first,men,PAL-C-0273,28,26,Estadio municipal de Meseta,,,False,False
+PAL-M-0281,SD Estadio de Meseta,Meseta,6,1,Meseta Norte,P,M,,SD Estadio de Meseta,True,generated,,,first,men,PAL-C-0274,33,31,Estadio municipal de Meseta,,,False,False
+PAL-M-0282,Cultural Olivar de Meseta,Meseta,6,1,Meseta Norte,P,M,,Cultural Olivar de Meseta,True,generated,,,first,men,PAL-C-0275,35,33,Estadio municipal de Meseta,,,False,False
+PAL-M-0283,CD Tatsugiri de Meseta,Meseta,6,1,Meseta Norte,P,M,,CD Tatsugiri de Meseta,True,generated,,,first,men,PAL-C-0276,35,33,Estadio municipal de Meseta,,,False,False
+PAL-M-0284,Atlético Veluza de Meseta,Meseta,6,1,Meseta Norte,P,M,,Atlético Veluza de Meseta,True,generated,,,first,men,PAL-C-0277,31,29,Estadio municipal de Meseta,,,False,False
+PAL-M-0285,Racing Cetoddle de Meseta,Meseta,6,1,Meseta Norte,P,M,,Racing Cetoddle de Meseta,True,generated,,,first,men,PAL-C-0278,27,25,Estadio municipal de Meseta,,,False,False
+PAL-M-0286,Atlético Juventud de Meseta,Meseta,6,2,Meseta Norte,P,M,,Atlético Juventud de Meseta,True,generated,,,first,men,PAL-C-0279,36,34,Estadio municipal de Meseta,,,False,False
+PAL-M-0287,Recreativo Central de Meseta,Meseta,6,2,Meseta Norte,P,M,,Recreativo Central de Meseta,True,generated,,,first,men,PAL-C-0280,31,29,Estadio municipal de Meseta,,,False,False
+PAL-M-0288,CD Veluza de Meseta,Meseta,6,2,Meseta Norte,P,M,,CD Veluza de Meseta,True,generated,,,first,men,PAL-C-0281,27,25,Estadio municipal de Meseta,,,False,False
+PAL-M-0289,Cultural Tandemaus de Meseta,Meseta,6,2,Meseta Norte,P,M,,Cultural Tandemaus de Meseta,True,generated,,,first,men,PAL-C-0282,31,29,Estadio municipal de Meseta,,,False,False
+PAL-M-0290,Club Deportivo Universitario de Meseta,Meseta,6,2,Meseta Norte,P,M,,Club Deportivo Universitario de Meseta,True,generated,,,first,men,PAL-C-0283,29,27,Estadio municipal de Meseta,,,False,False
+PAL-M-0291,Recreativo Revavroom de Meseta,Meseta,6,2,Meseta Norte,P,M,,Recreativo Revavroom de Meseta,True,generated,,,first,men,PAL-C-0284,31,29,Estadio municipal de Meseta,,,False,False
+PAL-M-0292,Cultural Wugtrio de Meseta,Meseta,6,2,Meseta Norte,P,M,,Cultural Wugtrio de Meseta,True,generated,,,first,men,PAL-C-0285,37,35,Estadio municipal de Meseta,,,False,False
+PAL-M-0293,SD Shroodle de Meseta,Meseta,6,2,Meseta Norte,P,M,,SD Shroodle de Meseta,True,generated,,,first,men,PAL-C-0286,36,34,Estadio municipal de Meseta,,,False,False
+PAL-M-0294,UD Industrial de Meseta,Meseta,6,2,Meseta Norte,P,M,,UD Industrial de Meseta,True,generated,,,first,men,PAL-C-0287,35,33,Estadio municipal de Meseta,,,False,False
+PAL-M-0295,Racing Campus de Meseta,Meseta,6,2,Meseta Norte,P,M,,Racing Campus de Meseta,True,generated,,,first,men,PAL-C-0288,29,27,Estadio municipal de Meseta,,,False,False
+PAL-M-0296,Atlético Imperial de Meseta,Meseta,6,2,Meseta Norte,P,M,,Atlético Imperial de Meseta,True,generated,,,first,men,PAL-C-0289,28,26,Estadio municipal de Meseta,,,False,False
+PAL-M-0297,Clube Desportivo Barrio Sur de Meseta,Meseta,6,2,Meseta Norte,P,M,,Clube Desportivo Barrio Sur de Meseta,True,generated,,,first,men,PAL-C-0290,29,27,Estadio municipal de Meseta,,,False,False
+PAL-M-0298,UD Victoria de Meseta,Meseta,6,2,Meseta Norte,P,M,,UD Victoria de Meseta,True,generated,,,first,men,PAL-C-0291,31,29,Estadio municipal de Meseta,,,False,False
+PAL-M-0299,Unión Deportiva Olimpia de Meseta,Meseta,6,2,Meseta Norte,P,M,,Unión Deportiva Olimpia de Meseta,True,generated,,,first,men,PAL-C-0292,28,26,Estadio municipal de Meseta,,,False,False
+PAL-M-0300,Atlético Maushold de Cahíz,Cahíz,6,3,Meseta Sur,P,M,,Atlético Maushold de Cahíz,True,generated,,,first,men,PAL-C-0293,31,29,Estadio municipal de Cahíz,,,False,False
+PAL-M-0301,UD Revavroom de Cahíz,Cahíz,6,3,Meseta Sur,P,M,,UD Revavroom de Cahíz,True,generated,,,first,men,PAL-C-0294,38,36,Estadio municipal de Cahíz,,,False,False
+PAL-M-0302,Club Deportivo Dondozo de Cahíz,Cahíz,6,3,Meseta Sur,P,M,,Club Deportivo Dondozo de Cahíz,True,generated,,,first,men,PAL-C-0295,28,26,Estadio municipal de Cahíz,,,False,False
+PAL-M-0303,Sporting Turia de Cahíz,Cahíz,6,3,Meseta Sur,P,M,,Sporting Turia de Cahíz,True,generated,,,first,men,PAL-C-0296,36,34,Estadio municipal de Cahíz,,,False,False
+PAL-M-0304,Sporting Cantera de Meseta,Meseta,6,3,Meseta Sur,P,M,,Sporting Cantera de Meseta,True,generated,,,first,men,PAL-C-0297,27,25,Estadio municipal de Meseta,,,False,False
+PAL-M-0305,Sporting Pincel de Meseta,Meseta,6,3,Meseta Sur,P,M,,Sporting Pincel de Meseta,True,generated,,,first,men,PAL-C-0298,38,36,Estadio municipal de Meseta,,,False,False
+PAL-M-0306,Racing Pawmi de Meseta,Meseta,6,3,Meseta Sur,P,M,,Racing Pawmi de Meseta,True,generated,,,first,men,PAL-C-0299,28,26,Estadio municipal de Meseta,,,False,False
+PAL-M-0307,Recreativo Cetoddle de Cahíz,Cahíz,6,3,Meseta Sur,P,M,,Recreativo Cetoddle de Cahíz,True,generated,,,first,men,PAL-C-0300,35,33,Estadio municipal de Cahíz,,,False,False
+PAL-M-0308,UD Ribera de Meseta,Meseta,6,3,Meseta Sur,P,M,,UD Ribera de Meseta,True,generated,,,first,men,PAL-C-0301,32,30,Estadio municipal de Meseta,,,False,False
+PAL-M-0309,Unión Deportiva Brambleghast de Meseta,Meseta,6,3,Meseta Sur,P,M,,Unión Deportiva Brambleghast de Meseta,True,generated,,,first,men,PAL-C-0302,36,34,Estadio municipal de Meseta,,,False,False
+PAL-M-0310,Cultural Cantera de Cahíz,Cahíz,6,3,Meseta Sur,P,M,,Cultural Cantera de Cahíz,True,generated,,,first,men,PAL-C-0303,33,31,Estadio municipal de Cahíz,,,False,False
+PAL-M-0311,Unión Deportiva Deportivo de Cahíz,Cahíz,6,3,Meseta Sur,P,M,,Unión Deportiva Deportivo de Cahíz,True,generated,,,first,men,PAL-C-0304,38,36,Estadio municipal de Cahíz,,,False,False
+PAL-M-0312,Recreativo Klawf de Ataifor,Ataifor,6,3,Meseta Sur,P,M,,Recreativo Klawf de Ataifor,True,generated,,,first,men,PAL-C-0305,38,36,Estadio municipal de Ataifor,,,False,False
+PAL-M-0313,Sporting Imperial de Cahíz,Cahíz,6,4,Meseta Sur,P,M,,Sporting Imperial de Cahíz,True,generated,,,first,men,PAL-C-0306,35,33,Estadio municipal de Cahíz,,,False,False
+PAL-M-0314,Club Deportivo Popular de Cahíz,Cahíz,6,4,Meseta Sur,P,M,,Club Deportivo Popular de Cahíz,True,generated,,,first,men,PAL-C-0307,37,35,Estadio municipal de Cahíz,,,False,False
+PAL-M-0315,Sporting Toedscool de Meseta,Meseta,6,4,Meseta Sur,P,M,,Sporting Toedscool de Meseta,True,generated,,,first,men,PAL-C-0308,35,33,Estadio municipal de Meseta,,,False,False
+PAL-M-0316,Racing Fénix de Ataifor,Ataifor,6,4,Meseta Sur,P,M,,Racing Fénix de Ataifor,True,generated,,,first,men,PAL-C-0309,34,32,Estadio municipal de Ataifor,,,False,False
+PAL-M-0317,Clube Desportivo Squawkabilly de Cahíz,Cahíz,6,4,Meseta Sur,P,M,,Clube Desportivo Squawkabilly de Cahíz,True,generated,,,first,men,PAL-C-0310,37,35,Estadio municipal de Cahíz,,,False,False
+PAL-M-0318,UD Cyclizar de Cahíz,Cahíz,6,4,Meseta Sur,P,M,,UD Cyclizar de Cahíz,True,generated,,,first,men,PAL-C-0311,34,32,Estadio municipal de Cahíz,,,False,False
+PAL-M-0319,Club Deportivo Ribera de Cahíz,Cahíz,6,4,Meseta Sur,P,M,,Club Deportivo Ribera de Cahíz,True,generated,,,first,men,PAL-C-0312,36,34,Estadio municipal de Cahíz,,,False,False
+PAL-M-0320,Clube Desportivo Mercantil de Ataifor,Ataifor,6,4,Meseta Sur,P,M,,Clube Desportivo Mercantil de Ataifor,True,generated,,,first,men,PAL-C-0313,31,29,Estadio municipal de Ataifor,,,False,False
+PAL-M-0321,Recreativo Squawkabilly de Ataifor,Ataifor,6,4,Meseta Sur,P,M,,Recreativo Squawkabilly de Ataifor,True,generated,,,first,men,PAL-C-0314,36,34,Estadio municipal de Ataifor,,,False,False
+PAL-M-0322,Racing Marítimo de Cahíz,Cahíz,6,4,Meseta Sur,P,M,,Racing Marítimo de Cahíz,True,generated,,,first,men,PAL-C-0315,32,30,Estadio municipal de Cahíz,,,False,False
+PAL-M-0323,Atlético Charcadet de Meseta,Meseta,6,4,Meseta Sur,P,M,,Atlético Charcadet de Meseta,True,generated,,,first,men,PAL-C-0316,29,27,Estadio municipal de Meseta,,,False,False
+PAL-M-0324,Clube Desportivo Naclstack de Ataifor,Ataifor,6,4,Meseta Sur,P,M,,Clube Desportivo Naclstack de Ataifor,True,generated,,,first,men,PAL-C-0317,26,24,Estadio municipal de Ataifor,,,False,False
+PAL-M-0325,Atlético Bombirdier de Ataifor,Ataifor,6,4,Meseta Sur,P,M,,Atlético Bombirdier de Ataifor,True,generated,,,first,men,PAL-C-0318,35,33,Estadio municipal de Ataifor,,,False,False
+PAL-M-0326,SD Cetitan de Meseta,Meseta,6,4,Meseta Sur,P,M,,SD Cetitan de Meseta,True,generated,,,first,men,PAL-C-0319,29,27,Estadio municipal de Meseta,,,False,False
+PAL-M-0327,CD Tatsugiri de Pirotín,Pirotín,6,5,Suroccidental,P,M,,CD Tatsugiri de Pirotín,True,generated,,,first,men,PAL-C-0320,34,32,Estadio municipal de Pirotín,,,False,False
+PAL-M-0328,Recreativo Universitario de Pirotín,Pirotín,6,5,Suroccidental,P,M,,Recreativo Universitario de Pirotín,True,generated,,,first,men,PAL-C-0321,26,24,Estadio municipal de Pirotín,,,False,False
+PAL-M-0329,Racing Bombirdier de Pirotín,Pirotín,6,5,Suroccidental,P,M,,Racing Bombirdier de Pirotín,True,generated,,,first,men,PAL-C-0322,32,30,Estadio municipal de Pirotín,,,False,False
+PAL-M-0330,Sporting Cetitan de Alforno,Alforno,6,5,Suroccidental,P,M,,Sporting Cetitan de Alforno,True,generated,,,first,men,PAL-C-0323,37,35,Estadio municipal de Alforno,,,False,False
+PAL-M-0331,Clube Desportivo Unión de Alforno,Alforno,6,5,Suroccidental,P,M,,Clube Desportivo Unión de Alforno,True,generated,,,first,men,PAL-C-0324,34,32,Estadio municipal de Alforno,,,False,False
+PAL-M-0332,Atlético Naclstack de Pirotín,Pirotín,6,5,Suroccidental,P,M,,Atlético Naclstack de Pirotín,True,generated,,,first,men,PAL-C-0325,28,26,Estadio municipal de Pirotín,,,False,False
+PAL-M-0333,SD Amanecer de Alforno,Alforno,6,5,Suroccidental,P,M,,SD Amanecer de Alforno,True,generated,,,first,men,PAL-C-0326,35,33,Estadio municipal de Alforno,,,False,False
+PAL-M-0334,Recreativo Imperial de Pirotín,Pirotín,6,5,Suroccidental,P,M,,Recreativo Imperial de Pirotín,True,generated,,,first,men,PAL-C-0327,33,31,Estadio municipal de Pirotín,,,False,False
+PAL-M-0335,SD Industrial de Alforno,Alforno,6,5,Suroccidental,P,M,,SD Industrial de Alforno,True,generated,,,first,men,PAL-C-0328,32,30,Estadio municipal de Alforno,,,False,False
+PAL-M-0336,Unión Deportiva Wiglett de Alforno,Alforno,6,5,Suroccidental,P,M,,Unión Deportiva Wiglett de Alforno,True,generated,,,first,men,PAL-C-0329,35,33,Estadio municipal de Alforno,,,False,False
+PAL-M-0337,Recreativo Mediterráneo de Pirotín,Pirotín,6,5,Suroccidental,P,M,,Recreativo Mediterráneo de Pirotín,True,generated,,,first,men,PAL-C-0330,32,30,Estadio municipal de Pirotín,,,False,False
+PAL-M-0338,Sporting Mercantil de Alforno,Alforno,6,5,Suroccidental,P,M,,Sporting Mercantil de Alforno,True,generated,,,first,men,PAL-C-0331,30,28,Estadio municipal de Alforno,,,False,False
+PAL-M-0339,Atlético Revavroom de Alforno,Alforno,6,5,Suroccidental,P,M,,Atlético Revavroom de Alforno,True,generated,,,first,men,PAL-C-0332,36,34,Estadio municipal de Alforno,,,False,False
+PAL-M-0340,SD Sanctuario de Pirotín,Pirotín,6,5,Suroccidental,P,M,,SD Sanctuario de Pirotín,True,generated,,,first,men,PAL-C-0333,26,24,Estadio municipal de Pirotín,,,False,False
+PAL-M-0341,SD Horizonte de Pirotín,Pirotín,6,6,Suroccidental,P,M,,SD Horizonte de Pirotín,True,generated,,,first,men,PAL-C-0334,28,26,Estadio municipal de Pirotín,,,False,False
+PAL-M-0342,Atlético Campus de Pirotín,Pirotín,6,6,Suroccidental,P,M,,Atlético Campus de Pirotín,True,generated,,,first,men,PAL-C-0335,28,26,Estadio municipal de Pirotín,,,False,False
+PAL-M-0343,Atlético Wugtrio de Pirotín,Pirotín,6,6,Suroccidental,P,M,,Atlético Wugtrio de Pirotín,True,generated,,,first,men,PAL-C-0336,32,30,Estadio municipal de Pirotín,,,False,False
+PAL-M-0344,Cultural Finizen de Alforno,Alforno,6,6,Suroccidental,P,M,,Cultural Finizen de Alforno,True,generated,,,first,men,PAL-C-0337,28,26,Estadio municipal de Alforno,,,False,False
+PAL-M-0345,Recreativo Capsakid de Pirotín,Pirotín,6,6,Suroccidental,P,M,,Recreativo Capsakid de Pirotín,True,generated,,,first,men,PAL-C-0338,37,35,Estadio municipal de Pirotín,,,False,False
+PAL-M-0346,Recreativo Fénix de Alforno,Alforno,6,6,Suroccidental,P,M,,Recreativo Fénix de Alforno,True,generated,,,first,men,PAL-C-0339,29,27,Estadio municipal de Alforno,,,False,False
+PAL-M-0347,Recreativo Rellor de Alforno,Alforno,6,6,Suroccidental,P,M,,Recreativo Rellor de Alforno,True,generated,,,first,men,PAL-C-0340,37,35,Estadio municipal de Alforno,,,False,False
+PAL-M-0348,Club Deportivo Maushold de Pirotín,Pirotín,6,6,Suroccidental,P,M,,Club Deportivo Maushold de Pirotín,True,generated,,,first,men,PAL-C-0341,34,32,Estadio municipal de Pirotín,,,False,False
+PAL-M-0349,Sporting Cumbre de Pirotín,Pirotín,6,6,Suroccidental,P,M,,Sporting Cumbre de Pirotín,True,generated,,,first,men,PAL-C-0342,30,28,Estadio municipal de Pirotín,,,False,False
+PAL-M-0350,Recreativo Cantera de Alforno,Alforno,6,6,Suroccidental,P,M,,Recreativo Cantera de Alforno,True,generated,,,first,men,PAL-C-0343,36,34,Estadio municipal de Alforno,,,False,False
+PAL-M-0351,Cultural Horizonte de Pirotín,Pirotín,6,6,Suroccidental,P,M,,Cultural Horizonte de Pirotín,True,generated,,,first,men,PAL-C-0344,26,24,Estadio municipal de Pirotín,,,False,False
+PAL-M-0352,Clube Desportivo Finizen de Alforno,Alforno,6,6,Suroccidental,P,M,,Clube Desportivo Finizen de Alforno,True,generated,,,first,men,PAL-C-0345,31,29,Estadio municipal de Alforno,,,False,False
+PAL-M-0353,CD Capsakid de Pirotín,Pirotín,6,6,Suroccidental,P,M,,CD Capsakid de Pirotín,True,generated,,,first,men,PAL-C-0346,26,24,Estadio municipal de Pirotín,,,False,False
+PAL-M-0354,Sporting Popular de Alforno,Alforno,6,6,Suroccidental,P,M,,Sporting Popular de Alforno,True,generated,,,first,men,PAL-C-0347,34,32,Estadio municipal de Alforno,,,False,False
+PAL-M-0355,UD Rabsca de Cántara,Cántara,6,7,Cantarense,P,M,,UD Rabsca de Cántara,True,generated,,,first,men,PAL-C-0348,27,25,Estadio municipal de Cántara,,,False,False
+PAL-M-0356,CD Flamigo de Cántara,Cántara,6,7,Cantarense,P,M,,CD Flamigo de Cántara,True,generated,,,first,men,PAL-C-0349,33,31,Estadio municipal de Cántara,,,False,False
+PAL-M-0357,UD Estrella de Cántara,Cántara,6,7,Cantarense,P,M,,UD Estrella de Cántara,True,generated,,,first,men,PAL-C-0350,26,24,Estadio municipal de Cántara,,,False,False
+PAL-M-0358,Sporting Naclstack de Cántara,Cántara,6,7,Cantarense,P,M,,Sporting Naclstack de Cántara,True,generated,,,first,men,PAL-C-0351,36,34,Estadio municipal de Cántara,,,False,False
+PAL-M-0359,Unión Deportiva Bombirdier de Cántara,Cántara,6,7,Cantarense,P,M,,Unión Deportiva Bombirdier de Cántara,True,generated,,,first,men,PAL-C-0352,28,26,Estadio municipal de Cántara,,,False,False
+PAL-M-0360,Cultural Fénix de Cántara,Cántara,6,7,Cantarense,P,M,,Cultural Fénix de Cántara,True,generated,,,first,men,PAL-C-0353,37,35,Estadio municipal de Cántara,,,False,False
+PAL-M-0361,UD Capsakid de Cántara,Cántara,6,7,Cantarense,P,M,,UD Capsakid de Cántara,True,generated,,,first,men,PAL-C-0354,38,36,Estadio municipal de Cántara,,,False,False
+PAL-M-0362,UD Industrial de Cántara,Cántara,6,7,Cantarense,P,M,,UD Industrial de Cántara,True,generated,,,first,men,PAL-C-0355,31,29,Estadio municipal de Cántara,,,False,False
+PAL-M-0363,Sporting Deportivo de Cántara,Cántara,6,7,Cantarense,P,M,,Sporting Deportivo de Cántara,True,generated,,,first,men,PAL-C-0356,27,25,Estadio municipal de Cántara,,,False,False
+PAL-M-0364,Clube Desportivo Finizen de Cántara,Cántara,6,7,Cantarense,P,M,,Clube Desportivo Finizen de Cántara,True,generated,,,first,men,PAL-C-0357,26,24,Estadio municipal de Cántara,,,False,False
+PAL-M-0365,Unión Deportiva Grafaiai de Cántara,Cántara,6,7,Cantarense,P,M,,Unión Deportiva Grafaiai de Cántara,True,generated,,,first,men,PAL-C-0358,32,30,Estadio municipal de Cántara,,,False,False
+PAL-M-0366,Racing Fénix de Cántara,Cántara,6,7,Cantarense,P,M,,Racing Fénix de Cántara,True,generated,,,first,men,PAL-C-0359,37,35,Estadio municipal de Cántara,,,False,False
+PAL-M-0367,Club Deportivo Ribera de Cántara,Cántara,6,7,Cantarense,P,M,,Club Deportivo Ribera de Cántara,True,generated,,,first,men,PAL-C-0360,37,35,Estadio municipal de Cántara,,,False,False
+PAL-M-0368,Atlético Klawf de Cántara,Cántara,6,7,Cantarense,P,M,,Atlético Klawf de Cántara,True,generated,,,first,men,PAL-C-0361,34,32,Estadio municipal de Cántara,,,False,False
+PAL-M-0369,Recreativo Cantera de Cántara,Cántara,6,8,Cantarense,P,M,,Recreativo Cantera de Cántara,True,generated,,,first,men,PAL-C-0362,27,25,Estadio municipal de Cántara,,,False,False
+PAL-M-0370,Club Deportivo Albor de Cántara,Cántara,6,8,Cantarense,P,M,,Club Deportivo Albor de Cántara,True,generated,,,first,men,PAL-C-0363,37,35,Estadio municipal de Cántara,,,False,False
+PAL-M-0371,Racing Charcadet de Cántara,Cántara,6,8,Cantarense,P,M,,Racing Charcadet de Cántara,True,generated,,,first,men,PAL-C-0364,28,26,Estadio municipal de Cántara,,,False,False
+PAL-M-0372,Atlético Atlántico de Cántara,Cántara,6,8,Cantarense,P,M,,Atlético Atlántico de Cántara,True,generated,,,first,men,PAL-C-0365,28,26,Estadio municipal de Cántara,,,False,False
+PAL-M-0373,Unión Deportiva Barrio Norte de Cántara,Cántara,6,8,Cantarense,P,M,,Unión Deportiva Barrio Norte de Cántara,True,generated,,,first,men,PAL-C-0366,27,25,Estadio municipal de Cántara,,,False,False
+PAL-M-0374,Clube Desportivo Pawmo de Cántara,Cántara,6,8,Cantarense,P,M,,Clube Desportivo Pawmo de Cántara,True,generated,,,first,men,PAL-C-0367,28,26,Estadio municipal de Cántara,,,False,False
+PAL-M-0375,Cultural Barrio Sur de Cántara,Cántara,6,8,Cantarense,P,M,,Cultural Barrio Sur de Cántara,True,generated,,,first,men,PAL-C-0368,37,35,Estadio municipal de Cántara,,,False,False
+PAL-M-0376,Atlético Puerta de Cántara,Cántara,6,8,Cantarense,P,M,,Atlético Puerta de Cántara,True,generated,,,first,men,PAL-C-0369,36,34,Estadio municipal de Cántara,,,False,False
+PAL-M-0377,Recreativo Tatsugiri de Cántara,Cántara,6,8,Cantarense,P,M,,Recreativo Tatsugiri de Cántara,True,generated,,,first,men,PAL-C-0370,31,29,Estadio municipal de Cántara,,,False,False
+PAL-M-0378,Sporting Barrio Oeste de Cántara,Cántara,6,8,Cantarense,P,M,,Sporting Barrio Oeste de Cántara,True,generated,,,first,men,PAL-C-0371,38,36,Estadio municipal de Cántara,,,False,False
+PAL-M-0379,SD Olivar de Cántara,Cántara,6,8,Cantarense,P,M,,SD Olivar de Cántara,True,generated,,,first,men,PAL-C-0372,36,34,Estadio municipal de Cántara,,,False,False
+PAL-M-0380,Atlético Victoria de Cántara,Cántara,6,8,Cantarense,P,M,,Atlético Victoria de Cántara,True,generated,,,first,men,PAL-C-0373,33,31,Estadio municipal de Cántara,,,False,False
+PAL-M-0381,SD Cetoddle de Cántara,Cántara,6,8,Cantarense,P,M,,SD Cetoddle de Cántara,True,generated,,,first,men,PAL-C-0374,26,24,Estadio municipal de Cántara,,,False,False
+PAL-M-0382,Unión Deportiva Horizonte de Cántara,Cántara,6,8,Cantarense,P,M,,Unión Deportiva Horizonte de Cántara,True,generated,,,first,men,PAL-C-0375,27,25,Estadio municipal de Cántara,,,False,False
+PAL-M-0383,Clube Desportivo Gholdengo de Mestura,Mestura,6,9,Occidental,P,M,,Clube Desportivo Gholdengo de Mestura,True,generated,,,first,men,PAL-C-0376,29,27,Estadio municipal de Mestura,,,False,False
+PAL-M-0384,Recreativo Fénix de Marinada,Marinada,6,9,Occidental,P,M,,Recreativo Fénix de Marinada,True,generated,,,first,men,PAL-C-0377,30,28,Estadio municipal de Marinada,,,False,False
+PAL-M-0385,Unión Deportiva Juventud de Mestura,Mestura,6,9,Occidental,P,M,,Unión Deportiva Juventud de Mestura,True,generated,,,first,men,PAL-C-0378,30,28,Estadio municipal de Mestura,,,False,False
+PAL-M-0386,UD Victoria de Mestura,Mestura,6,9,Occidental,P,M,,UD Victoria de Mestura,True,generated,,,first,men,PAL-C-0379,32,30,Estadio municipal de Mestura,,,False,False
+PAL-M-0387,CD Barrio Norte de Mestura,Mestura,6,9,Occidental,P,M,,CD Barrio Norte de Mestura,True,generated,,,first,men,PAL-C-0380,30,28,Estadio municipal de Mestura,,,False,False
+PAL-M-0388,Club Deportivo Atlántico de Mestura,Mestura,6,9,Occidental,P,M,,Club Deportivo Atlántico de Mestura,True,generated,,,first,men,PAL-C-0381,27,25,Estadio municipal de Mestura,,,False,False
+PAL-M-0389,Recreativo Albor de Marinada,Marinada,6,9,Occidental,P,M,,Recreativo Albor de Marinada,True,generated,,,first,men,PAL-C-0382,38,36,Estadio municipal de Marinada,,,False,False
+PAL-M-0390,Unión Deportiva Aurora de Marinada,Marinada,6,9,Occidental,P,M,,Unión Deportiva Aurora de Marinada,True,generated,,,first,men,PAL-C-0383,27,25,Estadio municipal de Marinada,,,False,False
+PAL-M-0391,Atlético Barrio Oeste de Mestura,Mestura,6,9,Occidental,P,M,,Atlético Barrio Oeste de Mestura,True,generated,,,first,men,PAL-C-0384,31,29,Estadio municipal de Mestura,,,False,False
+PAL-M-0392,Cultural Olivar de Marinada,Marinada,6,9,Occidental,P,M,,Cultural Olivar de Marinada,True,generated,,,first,men,PAL-C-0385,32,30,Estadio municipal de Marinada,,,False,False
+PAL-M-0393,Racing Valle de Mestura,Mestura,6,9,Occidental,P,M,,Racing Valle de Mestura,True,generated,,,first,men,PAL-C-0386,29,27,Estadio municipal de Mestura,,,False,False
+PAL-M-0394,Recreativo Maushold de Marinada,Marinada,6,9,Occidental,P,M,,Recreativo Maushold de Marinada,True,generated,,,first,men,PAL-C-0387,32,30,Estadio municipal de Marinada,,,False,False
+PAL-M-0395,Club Deportivo Horizonte de Marinada,Marinada,6,9,Occidental,P,M,,Club Deportivo Horizonte de Marinada,True,generated,,,first,men,PAL-C-0388,27,25,Estadio municipal de Marinada,,,False,False
+PAL-M-0396,CD Imperial de Mestura,Mestura,6,9,Occidental,P,M,,CD Imperial de Mestura,True,generated,,,first,men,PAL-C-0389,37,35,Estadio municipal de Mestura,,,False,False
+PAL-M-0397,Cultural Aurora de Mestura,Mestura,6,10,Occidental,P,M,,Cultural Aurora de Mestura,True,generated,,,first,men,PAL-C-0390,33,31,Estadio municipal de Mestura,,,False,False
+PAL-M-0398,Sporting Fidough de Marinada,Marinada,6,10,Occidental,P,M,,Sporting Fidough de Marinada,True,generated,,,first,men,PAL-C-0391,34,32,Estadio municipal de Marinada,,,False,False
+PAL-M-0399,SD Ferroviario de Mestura,Mestura,6,10,Occidental,P,M,,SD Ferroviario de Mestura,True,generated,,,first,men,PAL-C-0392,34,32,Estadio municipal de Mestura,,,False,False
+PAL-M-0400,Unión Deportiva Campus de Marinada,Marinada,6,10,Occidental,P,M,,Unión Deportiva Campus de Marinada,True,generated,,,first,men,PAL-C-0393,29,27,Estadio municipal de Marinada,,,False,False
+PAL-M-0401,Recreativo Flamigo de Marinada,Marinada,6,10,Occidental,P,M,,Recreativo Flamigo de Marinada,True,generated,,,first,men,PAL-C-0394,26,24,Estadio municipal de Marinada,,,False,False
+PAL-M-0402,CD Albor de Mestura,Mestura,6,10,Occidental,P,M,,CD Albor de Mestura,True,generated,,,first,men,PAL-C-0395,30,28,Estadio municipal de Mestura,,,False,False
+PAL-M-0403,UD Naclstack de Marinada,Marinada,6,10,Occidental,P,M,,UD Naclstack de Marinada,True,generated,,,first,men,PAL-C-0396,29,27,Estadio municipal de Marinada,,,False,False
+PAL-M-0404,Racing Aurora de Marinada,Marinada,6,10,Occidental,P,M,,Racing Aurora de Marinada,True,generated,,,first,men,PAL-C-0397,31,29,Estadio municipal de Marinada,,,False,False
+PAL-M-0405,CD Charcadet de Mestura,Mestura,6,10,Occidental,P,M,,CD Charcadet de Mestura,True,generated,,,first,men,PAL-C-0398,33,31,Estadio municipal de Mestura,,,False,False
+PAL-M-0406,UD Alameda de Marinada,Marinada,6,10,Occidental,P,M,,UD Alameda de Marinada,True,generated,,,first,men,PAL-C-0399,27,25,Estadio municipal de Marinada,,,False,False
+PAL-M-0407,Atlético Varoom de Marinada,Marinada,6,10,Occidental,P,M,,Atlético Varoom de Marinada,True,generated,,,first,men,PAL-C-0400,31,29,Estadio municipal de Marinada,,,False,False
+PAL-M-0408,Clube Desportivo Puerta de Mestura,Mestura,6,10,Occidental,P,M,,Clube Desportivo Puerta de Mestura,True,generated,,,first,men,PAL-C-0401,28,26,Estadio municipal de Mestura,,,False,False
+PAL-M-0409,Clube Desportivo Barrio Oeste de Mestura,Mestura,6,10,Occidental,P,M,,Clube Desportivo Barrio Oeste de Mestura,True,generated,,,first,men,PAL-C-0402,31,29,Estadio municipal de Mestura,,,False,False
+PAL-M-0410,UD Pincel de Marinada,Marinada,6,10,Occidental,P,M,,UD Pincel de Marinada,True,generated,,,first,men,PAL-C-0403,31,29,Estadio municipal de Marinada,,,False,False
+PAL-M-0411,CD Baluarte de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,CD Baluarte de Hozkailu,True,generated,,,first,men,PAL-C-0404,28,26,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0412,Recreativo Cantera de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Recreativo Cantera de Hozkailu,True,generated,,,first,men,PAL-C-0405,31,29,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0413,Clube Desportivo Senda de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Clube Desportivo Senda de Hozkailu,True,generated,,,first,men,PAL-C-0406,34,32,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0414,Clube Desportivo Cumbre de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Clube Desportivo Cumbre de Hozkailu,True,generated,,,first,men,PAL-C-0407,38,36,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0415,SD Pawmo de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,SD Pawmo de Hozkailu,True,generated,,,first,men,PAL-C-0408,35,33,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0416,UD Capsakid de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,UD Capsakid de Hozkailu,True,generated,,,first,men,PAL-C-0409,29,27,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0417,CD Obrero de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,CD Obrero de Hozkailu,True,generated,,,first,men,PAL-C-0410,38,36,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0418,Recreativo Wugtrio de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Recreativo Wugtrio de Hozkailu,True,generated,,,first,men,PAL-C-0411,28,26,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0419,Atlético Orthworm de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Atlético Orthworm de Hozkailu,True,generated,,,first,men,PAL-C-0412,26,24,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0420,Sporting Gimmighoul de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Sporting Gimmighoul de Hozkailu,True,generated,,,first,men,PAL-C-0413,26,24,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0421,CD Gimmighoul de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,CD Gimmighoul de Hozkailu,True,generated,,,first,men,PAL-C-0414,31,29,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0422,Racing Estrella de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Racing Estrella de Hozkailu,True,generated,,,first,men,PAL-C-0415,35,33,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0423,Racing Baluarte de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Racing Baluarte de Hozkailu,True,generated,,,first,men,PAL-C-0416,32,30,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0424,Clube Desportivo Pawmi de Hozkailu,Hozkailu,6,11,Septentrional,P,M,,Clube Desportivo Pawmi de Hozkailu,True,generated,,,first,men,PAL-C-0417,26,24,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0425,Cultural Naclstack de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Cultural Naclstack de Hozkailu,True,generated,,,first,men,PAL-C-0418,26,24,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0426,Cultural Olimpia de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Cultural Olimpia de Hozkailu,True,generated,,,first,men,PAL-C-0419,36,34,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0427,Atlético Horizonte de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Atlético Horizonte de Hozkailu,True,generated,,,first,men,PAL-C-0420,27,25,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0428,Unión Deportiva Finizen de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Unión Deportiva Finizen de Hozkailu,True,generated,,,first,men,PAL-C-0421,31,29,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0429,CD Pawmi de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,CD Pawmi de Hozkailu,True,generated,,,first,men,PAL-C-0422,30,28,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0430,Club Deportivo Sanctuario de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Club Deportivo Sanctuario de Hozkailu,True,generated,,,first,men,PAL-C-0423,31,29,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0431,Clube Desportivo Iron Treads de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Clube Desportivo Iron Treads de Hozkailu,True,generated,,,first,men,PAL-C-0424,28,26,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0432,SD Tatsugiri de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,SD Tatsugiri de Hozkailu,True,generated,,,first,men,PAL-C-0425,34,32,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0433,Sporting Puerta de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Sporting Puerta de Hozkailu,True,generated,,,first,men,PAL-C-0426,36,34,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0434,Club Deportivo Squawkabilly de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Club Deportivo Squawkabilly de Hozkailu,True,generated,,,first,men,PAL-C-0427,36,34,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0435,Clube Desportivo Turia de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Clube Desportivo Turia de Hozkailu,True,generated,,,first,men,PAL-C-0428,26,24,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0436,Atlético Mediterráneo de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Atlético Mediterráneo de Hozkailu,True,generated,,,first,men,PAL-C-0429,37,35,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0437,Club Deportivo Pincel de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Club Deportivo Pincel de Hozkailu,True,generated,,,first,men,PAL-C-0430,27,25,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0438,Recreativo Barrio Oeste de Hozkailu,Hozkailu,6,12,Septentrional,P,M,,Recreativo Barrio Oeste de Hozkailu,True,generated,,,first,men,PAL-C-0431,38,36,Estadio municipal de Hozkailu,,,False,False
+PAL-M-0439,Sporting Marítimo de Veta,Veta,6,13,Nororiental,P,M,,Sporting Marítimo de Veta,True,generated,,,first,men,PAL-C-0432,35,33,Estadio municipal de Veta,,,False,False
+PAL-M-0440,Recreativo Orthworm de Veta,Veta,6,13,Nororiental,P,M,,Recreativo Orthworm de Veta,True,generated,,,first,men,PAL-C-0433,32,30,Estadio municipal de Veta,,,False,False
+PAL-M-0441,Club Deportivo Popular de Veta,Veta,6,13,Nororiental,P,M,,Club Deportivo Popular de Veta,True,generated,,,first,men,PAL-C-0434,30,28,Estadio municipal de Veta,,,False,False
+PAL-M-0442,SD Barrio Este de Veta,Veta,6,13,Nororiental,P,M,,SD Barrio Este de Veta,True,generated,,,first,men,PAL-C-0435,34,32,Estadio municipal de Veta,,,False,False
+PAL-M-0443,SD Valle de Leudal,Leudal,6,13,Nororiental,P,M,,SD Valle de Leudal,True,generated,,,first,men,PAL-C-0436,26,24,Estadio municipal de Leudal,,,False,False
+PAL-M-0444,SD Houndstone de Leudal,Leudal,6,13,Nororiental,P,M,,SD Houndstone de Leudal,True,generated,,,first,men,PAL-C-0437,34,32,Estadio municipal de Leudal,,,False,False
+PAL-M-0445,Sporting Rellor de Veta,Veta,6,13,Nororiental,P,M,,Sporting Rellor de Veta,True,generated,,,first,men,PAL-C-0438,26,24,Estadio municipal de Veta,,,False,False
+PAL-M-0446,Clube Desportivo Fidough de Veta,Veta,6,13,Nororiental,P,M,,Clube Desportivo Fidough de Veta,True,generated,,,first,men,PAL-C-0439,26,24,Estadio municipal de Veta,,,False,False
+PAL-M-0447,Racing Baluarte de Veta,Veta,6,13,Nororiental,P,M,,Racing Baluarte de Veta,True,generated,,,first,men,PAL-C-0440,31,29,Estadio municipal de Veta,,,False,False
+PAL-M-0448,Clube Desportivo Olimpia de Veta,Veta,6,13,Nororiental,P,M,,Clube Desportivo Olimpia de Veta,True,generated,,,first,men,PAL-C-0441,29,27,Estadio municipal de Veta,,,False,False
+PAL-M-0449,Sporting Aurora de Leudal,Leudal,6,13,Nororiental,P,M,,Sporting Aurora de Leudal,True,generated,,,first,men,PAL-C-0442,26,24,Estadio municipal de Leudal,,,False,False
+PAL-M-0450,Cultural Obrero de Veta,Veta,6,13,Nororiental,P,M,,Cultural Obrero de Veta,True,generated,,,first,men,PAL-C-0443,32,30,Estadio municipal de Veta,,,False,False
+PAL-M-0451,Club Deportivo Aurora de Leudal,Leudal,6,13,Nororiental,P,M,,Club Deportivo Aurora de Leudal,True,generated,,,first,men,PAL-C-0444,32,30,Estadio municipal de Leudal,,,False,False
+PAL-M-0452,SD Turia de Veta,Veta,6,13,Nororiental,P,M,,SD Turia de Veta,True,generated,,,first,men,PAL-C-0445,31,29,Estadio municipal de Veta,,,False,False
+PAL-M-0453,Cultural Atlántico de Leudal,Leudal,6,14,Nororiental,P,M,,Cultural Atlántico de Leudal,True,generated,,,first,men,PAL-C-0446,34,32,Estadio municipal de Leudal,,,False,False
+PAL-M-0454,UD Barrio Oeste de Veta,Veta,6,14,Nororiental,P,M,,UD Barrio Oeste de Veta,True,generated,,,first,men,PAL-C-0447,28,26,Estadio municipal de Veta,,,False,False
+PAL-M-0455,Club Deportivo Houndstone de Leudal,Leudal,6,14,Nororiental,P,M,,Club Deportivo Houndstone de Leudal,True,generated,,,first,men,PAL-C-0448,34,32,Estadio municipal de Leudal,,,False,False
+PAL-M-0456,Unión Deportiva Orthworm de Leudal,Leudal,6,14,Nororiental,P,M,,Unión Deportiva Orthworm de Leudal,True,generated,,,first,men,PAL-C-0449,32,30,Estadio municipal de Leudal,,,False,False
+PAL-M-0457,UD Klawf de Veta,Veta,6,14,Nororiental,P,M,,UD Klawf de Veta,True,generated,,,first,men,PAL-C-0450,33,31,Estadio municipal de Veta,,,False,False
+PAL-M-0458,Recreativo Orthworm de Leudal,Leudal,6,14,Nororiental,P,M,,Recreativo Orthworm de Leudal,True,generated,,,first,men,PAL-C-0451,27,25,Estadio municipal de Leudal,,,False,False
+PAL-M-0459,Club Deportivo Universitario de Veta,Veta,6,14,Nororiental,P,M,,Club Deportivo Universitario de Veta,True,generated,,,first,men,PAL-C-0452,38,36,Estadio municipal de Veta,,,False,False
+PAL-M-0460,Racing Sierra de Leudal,Leudal,6,14,Nororiental,P,M,,Racing Sierra de Leudal,True,generated,,,first,men,PAL-C-0453,29,27,Estadio municipal de Leudal,,,False,False
+PAL-M-0461,Racing Bramblin de Leudal,Leudal,6,14,Nororiental,P,M,,Racing Bramblin de Leudal,True,generated,,,first,men,PAL-C-0454,27,25,Estadio municipal de Leudal,,,False,False
+PAL-M-0462,Unión Deportiva Atlántico de Leudal,Leudal,6,14,Nororiental,P,M,,Unión Deportiva Atlántico de Leudal,True,generated,,,first,men,PAL-C-0455,38,36,Estadio municipal de Leudal,,,False,False
+PAL-M-0463,UD Puerta de Veta,Veta,6,14,Nororiental,P,M,,UD Puerta de Veta,True,generated,,,first,men,PAL-C-0456,37,35,Estadio municipal de Veta,,,False,False
+PAL-M-0464,CD Rellor de Veta,Veta,6,14,Nororiental,P,M,,CD Rellor de Veta,True,generated,,,first,men,PAL-C-0457,34,32,Estadio municipal de Veta,,,False,False
+PAL-M-0465,Sporting Rabsca de Leudal,Leudal,6,14,Nororiental,P,M,,Sporting Rabsca de Leudal,True,generated,,,first,men,PAL-C-0458,35,33,Estadio municipal de Leudal,,,False,False
+PAL-M-0466,Cultural Central de Leudal,Leudal,6,14,Nororiental,P,M,,Cultural Central de Leudal,True,generated,,,first,men,PAL-C-0459,38,36,Estadio municipal de Leudal,,,False,False
+PAL-M-0467,Clube Desportivo Estadio de Altamía,Altamía,6,15,Suroriental,P,M,,Clube Desportivo Estadio de Altamía,True,generated,,,first,men,PAL-C-0460,38,36,Estadio municipal de Altamía,,,False,False
+PAL-M-0468,Recreativo Iron Treads de Altamía,Altamía,6,15,Suroriental,P,M,,Recreativo Iron Treads de Altamía,True,generated,,,first,men,PAL-C-0461,38,36,Estadio municipal de Altamía,,,False,False
+PAL-M-0469,Unión Deportiva Marítimo de Altamía,Altamía,6,15,Suroriental,P,M,,Unión Deportiva Marítimo de Altamía,True,generated,,,first,men,PAL-C-0462,30,28,Estadio municipal de Altamía,,,False,False
+PAL-M-0470,Cultural Finizen de Altamía,Altamía,6,15,Suroriental,P,M,,Cultural Finizen de Altamía,True,generated,,,first,men,PAL-C-0463,29,27,Estadio municipal de Altamía,,,False,False
+PAL-M-0471,Sporting Horizonte de Altamía,Altamía,6,15,Suroriental,P,M,,Sporting Horizonte de Altamía,True,generated,,,first,men,PAL-C-0464,35,33,Estadio municipal de Altamía,,,False,False
+PAL-M-0472,Recreativo Revavroom de Altamía,Altamía,6,15,Suroriental,P,M,,Recreativo Revavroom de Altamía,True,generated,,,first,men,PAL-C-0465,27,25,Estadio municipal de Altamía,,,False,False
+PAL-M-0473,SD Puerta de Altamía,Altamía,6,15,Suroriental,P,M,,SD Puerta de Altamía,True,generated,,,first,men,PAL-C-0466,35,33,Estadio municipal de Altamía,,,False,False
+PAL-M-0474,Club Deportivo Houndstone de Altamía,Altamía,6,15,Suroriental,P,M,,Club Deportivo Houndstone de Altamía,True,generated,,,first,men,PAL-C-0467,26,24,Estadio municipal de Altamía,,,False,False
+PAL-M-0475,Unión Deportiva Gimmighoul de Altamía,Altamía,6,15,Suroriental,P,M,,Unión Deportiva Gimmighoul de Altamía,True,generated,,,first,men,PAL-C-0468,28,26,Estadio municipal de Altamía,,,False,False
+PAL-M-0476,SD Cantera de Altamía,Altamía,6,15,Suroriental,P,M,,SD Cantera de Altamía,True,generated,,,first,men,PAL-C-0469,34,32,Estadio municipal de Altamía,,,False,False
+PAL-M-0477,Recreativo Fidough de Altamía,Altamía,6,15,Suroriental,P,M,,Recreativo Fidough de Altamía,True,generated,,,first,men,PAL-C-0470,30,28,Estadio municipal de Altamía,,,False,False
+PAL-M-0478,Clube Desportivo Grafaiai de Altamía,Altamía,6,15,Suroriental,P,M,,Clube Desportivo Grafaiai de Altamía,True,generated,,,first,men,PAL-C-0471,26,24,Estadio municipal de Altamía,,,False,False
+PAL-M-0479,SD Cumbre de Altamía,Altamía,6,15,Suroriental,P,M,,SD Cumbre de Altamía,True,generated,,,first,men,PAL-C-0472,29,27,Estadio municipal de Altamía,,,False,False
+PAL-M-0480,Unión Deportiva Capsakid de Altamía,Altamía,6,15,Suroriental,P,M,,Unión Deportiva Capsakid de Altamía,True,generated,,,first,men,PAL-C-0473,36,34,Estadio municipal de Altamía,,,False,False
+PAL-M-0481,Atlético Puerta de Altamía,Altamía,6,16,Suroriental,P,M,,Atlético Puerta de Altamía,True,generated,,,first,men,PAL-C-0474,37,35,Estadio municipal de Altamía,,,False,False
+PAL-M-0482,Cultural Rellor de Altamía,Altamía,6,16,Suroriental,P,M,,Cultural Rellor de Altamía,True,generated,,,first,men,PAL-C-0475,30,28,Estadio municipal de Altamía,,,False,False
+PAL-M-0483,Recreativo Orthworm de Altamía,Altamía,6,16,Suroriental,P,M,,Recreativo Orthworm de Altamía,True,generated,,,first,men,PAL-C-0476,34,32,Estadio municipal de Altamía,,,False,False
+PAL-M-0484,CD Campus de Altamía,Altamía,6,16,Suroriental,P,M,,CD Campus de Altamía,True,generated,,,first,men,PAL-C-0477,37,35,Estadio municipal de Altamía,,,False,False
+PAL-M-0485,Clube Desportivo Puerta de Altamía,Altamía,6,16,Suroriental,P,M,,Clube Desportivo Puerta de Altamía,True,generated,,,first,men,PAL-C-0478,32,30,Estadio municipal de Altamía,,,False,False
+PAL-M-0486,Racing Cetoddle de Altamía,Altamía,6,16,Suroriental,P,M,,Racing Cetoddle de Altamía,True,generated,,,first,men,PAL-C-0479,26,24,Estadio municipal de Altamía,,,False,False
+PAL-M-0487,Clube Desportivo Veluza de Altamía,Altamía,6,16,Suroriental,P,M,,Clube Desportivo Veluza de Altamía,True,generated,,,first,men,PAL-C-0480,31,29,Estadio municipal de Altamía,,,False,False
+PAL-M-0488,Cultural Capsakid de Altamía,Altamía,6,16,Suroriental,P,M,,Cultural Capsakid de Altamía,True,generated,,,first,men,PAL-C-0481,32,30,Estadio municipal de Altamía,,,False,False
+PAL-M-0489,Racing Finizen de Altamía,Altamía,6,16,Suroriental,P,M,,Racing Finizen de Altamía,True,generated,,,first,men,PAL-C-0482,33,31,Estadio municipal de Altamía,,,False,False
+PAL-M-0490,Cultural Marítimo de Altamía,Altamía,6,16,Suroriental,P,M,,Cultural Marítimo de Altamía,True,generated,,,first,men,PAL-C-0483,27,25,Estadio municipal de Altamía,,,False,False
+PAL-M-0491,SD Greavard de Altamía,Altamía,6,16,Suroriental,P,M,,SD Greavard de Altamía,True,generated,,,first,men,PAL-C-0484,28,26,Estadio municipal de Altamía,,,False,False
+PAL-M-0492,Unión Deportiva Popular de Altamía,Altamía,6,16,Suroriental,P,M,,Unión Deportiva Popular de Altamía,True,generated,,,first,men,PAL-C-0485,35,33,Estadio municipal de Altamía,,,False,False
+PAL-M-0493,CD Olimpia de Altamía,Altamía,6,16,Suroriental,P,M,,CD Olimpia de Altamía,True,generated,,,first,men,PAL-C-0486,26,24,Estadio municipal de Altamía,,,False,False
+PAL-M-0494,Clube Desportivo Obrero de Altamía,Altamía,6,16,Suroriental,P,M,,Clube Desportivo Obrero de Altamía,True,generated,,,first,men,PAL-C-0487,37,35,Estadio municipal de Altamía,,,False,False
+PAL-F-0040,Unión Deportiva Toedscool de Cántara Femenino,Cántara,3,1,Cantarense,P,F,,Unión Deportiva Toedscool de Cántara Femenino,True,generated,,,first,women,PAL-C-0488,48,46,Estadio municipal de Cántara,,,True,False
+PAL-F-0041,Club Deportivo Obrero de Meseta Femenino,Meseta,3,1,Meseta Norte,P,F,,Club Deportivo Obrero de Meseta Femenino,True,generated,,,first,women,PAL-C-0489,57,55,Estadio municipal de Meseta,,,True,False
+PAL-F-0042,Clube Desportivo Houndstone de Alforno Femenino,Alforno,3,1,Suroccidental,P,F,,Clube Desportivo Houndstone de Alforno Femenino,True,generated,,,first,women,PAL-C-0490,52,50,Estadio municipal de Alforno,,,True,False
+PAL-F-0043,CD Cetoddle de Cántara Femenino,Cántara,3,1,Cantarense,P,F,,CD Cetoddle de Cántara Femenino,True,generated,,,first,women,PAL-C-0491,46,44,Estadio municipal de Cántara,,,True,False
+PAL-F-0044,Cultural Pawmo de Pirotín Femenino,Pirotín,3,1,Suroccidental,P,F,,Cultural Pawmo de Pirotín Femenino,True,generated,,,first,women,PAL-C-0492,45,43,Estadio municipal de Pirotín,,,True,False
+PAL-F-0045,Racing Gholdengo de Pirotín Femenino,Pirotín,3,1,Suroccidental,P,F,,Racing Gholdengo de Pirotín Femenino,True,generated,,,first,women,PAL-C-0493,46,44,Estadio municipal de Pirotín,,,True,False
+PAL-F-0046,Racing Bombirdier de Meseta Femenino,Meseta,3,1,Meseta Sur,P,F,,Racing Bombirdier de Meseta Femenino,True,generated,,,first,women,PAL-C-0494,55,53,Estadio municipal de Meseta,,,True,False
+PAL-F-0047,UD Imperial de Cántara Femenino,Cántara,3,1,Cantarense,P,F,,UD Imperial de Cántara Femenino,True,generated,,,first,women,PAL-C-0495,46,44,Estadio municipal de Cántara,,,True,False
+PAL-F-0048,SD Estadio de Veta Femenino,Veta,3,2,Nororiental,P,F,,SD Estadio de Veta Femenino,True,generated,,,first,women,PAL-C-0496,57,55,Estadio municipal de Veta,,,True,False
+PAL-F-0049,UD Charcadet de Marinada Femenino,Marinada,3,2,Occidental,P,F,,UD Charcadet de Marinada Femenino,True,generated,,,first,women,PAL-C-0497,49,47,Estadio municipal de Marinada,,,True,False
+PAL-F-0050,Clube Desportivo Pincel de Hozkailu Femenino,Hozkailu,3,2,Septentrional,P,F,,Clube Desportivo Pincel de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0498,49,47,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0051,Racing Centenario de Marinada Femenino,Marinada,3,2,Occidental,P,F,,Racing Centenario de Marinada Femenino,True,generated,,,first,women,PAL-C-0499,49,47,Estadio municipal de Marinada,,,True,False
+PAL-F-0052,Sporting Olivar de Hozkailu Femenino,Hozkailu,3,2,Septentrional,P,F,,Sporting Olivar de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0500,48,46,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0053,UD Pradera de Veta Femenino,Veta,3,2,Nororiental,P,F,,UD Pradera de Veta Femenino,True,generated,,,first,women,PAL-C-0501,46,44,Estadio municipal de Veta,,,True,False
+PAL-F-0054,Unión Deportiva Horizonte de Hozkailu Femenino,Hozkailu,3,2,Septentrional,P,F,,Unión Deportiva Horizonte de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0502,55,53,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0055,Recreativo Universitario de Mestura Femenino,Mestura,3,2,Occidental,P,F,,Recreativo Universitario de Mestura Femenino,True,generated,,,first,women,PAL-C-0503,54,52,Estadio municipal de Mestura,,,True,False
+PAL-F-0056,CD Estrella de Leudal Femenino,Leudal,3,2,Nororiental,P,F,,CD Estrella de Leudal Femenino,True,generated,,,first,women,PAL-C-0504,49,47,Estadio municipal de Leudal,,,True,False
+PAL-F-0057,Unión Deportiva Orthworm de Hozkailu Femenino,Hozkailu,3,2,Septentrional,P,F,,Unión Deportiva Orthworm de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0505,56,54,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0058,Atlético Gholdengo de Hozkailu Femenino,Hozkailu,3,2,Septentrional,P,F,,Atlético Gholdengo de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0506,57,55,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0059,Cultural Barrio Oeste de Marinada Femenino,Marinada,3,2,Occidental,P,F,,Cultural Barrio Oeste de Marinada Femenino,True,generated,,,first,women,PAL-C-0507,56,54,Estadio municipal de Marinada,,,True,False
+PAL-F-0060,Unión Deportiva Turia de Meseta Femenino,Meseta,4,1,Meseta Sur,P,F,,Unión Deportiva Turia de Meseta Femenino,True,generated,,,first,women,PAL-C-0508,43,41,Estadio municipal de Meseta,,,True,False
+PAL-F-0061,Club Deportivo Puerta de Meseta Femenino,Meseta,4,1,Meseta Sur,P,F,,Club Deportivo Puerta de Meseta Femenino,True,generated,,,first,women,PAL-C-0509,47,45,Estadio municipal de Meseta,,,True,False
+PAL-F-0062,SD Ribera de Cahíz Femenino,Cahíz,4,1,Meseta Sur,P,F,,SD Ribera de Cahíz Femenino,True,generated,,,first,women,PAL-C-0510,45,43,Estadio municipal de Cahíz,,,True,False
+PAL-F-0063,Racing Industrial de Meseta Femenino,Meseta,4,1,Meseta Sur,P,F,,Racing Industrial de Meseta Femenino,True,generated,,,first,women,PAL-C-0511,39,37,Estadio municipal de Meseta,,,True,False
+PAL-F-0064,UD Puerta de Cahíz Femenino,Cahíz,4,1,Meseta Sur,P,F,,UD Puerta de Cahíz Femenino,True,generated,,,first,women,PAL-C-0512,40,38,Estadio municipal de Cahíz,,,True,False
+PAL-F-0065,Atlético Turia de Meseta Femenino,Meseta,4,1,Meseta Sur,P,F,,Atlético Turia de Meseta Femenino,True,generated,,,first,women,PAL-C-0513,45,43,Estadio municipal de Meseta,,,True,False
+PAL-F-0066,Racing Greavard de Cahíz Femenino,Cahíz,4,1,Meseta Sur,P,F,,Racing Greavard de Cahíz Femenino,True,generated,,,first,women,PAL-C-0514,41,39,Estadio municipal de Cahíz,,,True,False
+PAL-F-0067,Racing Popular de Ataifor Femenino,Ataifor,4,1,Meseta Sur,P,F,,Racing Popular de Ataifor Femenino,True,generated,,,first,women,PAL-C-0515,42,40,Estadio municipal de Ataifor,,,True,False
+PAL-F-0068,Sporting Greavard de Ataifor Femenino,Ataifor,4,1,Meseta Sur,P,F,,Sporting Greavard de Ataifor Femenino,True,generated,,,first,women,PAL-C-0516,42,40,Estadio municipal de Ataifor,,,True,False
+PAL-F-0069,Sporting Iron Hands de Cahíz Femenino,Cahíz,4,1,Meseta Sur,P,F,,Sporting Iron Hands de Cahíz Femenino,True,generated,,,first,women,PAL-C-0517,40,38,Estadio municipal de Cahíz,,,True,False
+PAL-F-0070,CD Rellor de Meseta Femenino,Meseta,4,1,Meseta Norte,P,F,,CD Rellor de Meseta Femenino,True,generated,,,first,women,PAL-C-0518,45,43,Estadio municipal de Meseta,,,True,False
+PAL-F-0071,Club Deportivo Pawmi de Meseta Femenino,Meseta,4,1,Meseta Sur,P,F,,Club Deportivo Pawmi de Meseta Femenino,True,generated,,,first,women,PAL-C-0519,44,42,Estadio municipal de Meseta,,,True,False
+PAL-F-0072,Recreativo Rellor de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,Recreativo Rellor de Cántara Femenino,True,generated,,,first,women,PAL-C-0520,38,36,Estadio municipal de Cántara,,,True,False
+PAL-F-0073,Cultural Cyclizar de Alforno Femenino,Alforno,4,2,Suroccidental,P,F,,Cultural Cyclizar de Alforno Femenino,True,generated,,,first,women,PAL-C-0521,44,42,Estadio municipal de Alforno,,,True,False
+PAL-F-0074,Unión Deportiva Marítimo de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,Unión Deportiva Marítimo de Cántara Femenino,True,generated,,,first,women,PAL-C-0522,44,42,Estadio municipal de Cántara,,,True,False
+PAL-F-0075,Atlético Cumbre de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,Atlético Cumbre de Cántara Femenino,True,generated,,,first,women,PAL-C-0523,38,36,Estadio municipal de Cántara,,,True,False
+PAL-F-0076,Club Deportivo Industrial de Pirotín Femenino,Pirotín,4,2,Suroccidental,P,F,,Club Deportivo Industrial de Pirotín Femenino,True,generated,,,first,women,PAL-C-0524,47,45,Estadio municipal de Pirotín,,,True,False
+PAL-F-0077,Unión Deportiva Universitario de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,Unión Deportiva Universitario de Cántara Femenino,True,generated,,,first,women,PAL-C-0525,40,38,Estadio municipal de Cántara,,,True,False
+PAL-F-0078,Club Deportivo Naclstack de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,Club Deportivo Naclstack de Cántara Femenino,True,generated,,,first,women,PAL-C-0526,46,44,Estadio municipal de Cántara,,,True,False
+PAL-F-0079,Club Deportivo Houndstone de Pirotín Femenino,Pirotín,4,2,Suroccidental,P,F,,Club Deportivo Houndstone de Pirotín Femenino,True,generated,,,first,women,PAL-C-0527,46,44,Estadio municipal de Pirotín,,,True,False
+PAL-F-0080,Club Deportivo Valle de Pirotín Femenino,Pirotín,4,2,Suroccidental,P,F,,Club Deportivo Valle de Pirotín Femenino,True,generated,,,first,women,PAL-C-0528,42,40,Estadio municipal de Pirotín,,,True,False
+PAL-F-0081,UD Juventud de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,UD Juventud de Cántara Femenino,True,generated,,,first,women,PAL-C-0529,45,43,Estadio municipal de Cántara,,,True,False
+PAL-F-0082,Atlético Olímpico de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,Atlético Olímpico de Cántara Femenino,True,generated,,,first,women,PAL-C-0530,39,37,Estadio municipal de Cántara,,,True,False
+PAL-F-0083,Racing Mediterráneo de Cántara Femenino,Cántara,4,2,Cantarense,P,F,,Racing Mediterráneo de Cántara Femenino,True,generated,,,first,women,PAL-C-0531,38,36,Estadio municipal de Cántara,,,True,False
+PAL-F-0084,Recreativo Real de Hozkailu Femenino,Hozkailu,4,3,Septentrional,P,F,,Recreativo Real de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0532,47,45,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0085,UD Pradera de Marinada Femenino,Marinada,4,3,Occidental,P,F,,UD Pradera de Marinada Femenino,True,generated,,,first,women,PAL-C-0533,36,34,Estadio municipal de Marinada,,,True,False
+PAL-F-0086,Sporting Tadbulb de Mestura Femenino,Mestura,4,3,Occidental,P,F,,Sporting Tadbulb de Mestura Femenino,True,generated,,,first,women,PAL-C-0534,43,41,Estadio municipal de Mestura,,,True,False
+PAL-F-0087,CD Alameda de Marinada Femenino,Marinada,4,3,Occidental,P,F,,CD Alameda de Marinada Femenino,True,generated,,,first,women,PAL-C-0535,42,40,Estadio municipal de Marinada,,,True,False
+PAL-F-0088,Sporting Unión de Marinada Femenino,Marinada,4,3,Occidental,P,F,,Sporting Unión de Marinada Femenino,True,generated,,,first,women,PAL-C-0536,42,40,Estadio municipal de Marinada,,,True,False
+PAL-F-0089,Racing Fénix de Marinada Femenino,Marinada,4,3,Occidental,P,F,,Racing Fénix de Marinada Femenino,True,generated,,,first,women,PAL-C-0537,36,34,Estadio municipal de Marinada,,,True,False
+PAL-F-0090,Atlético Barrio Norte de Hozkailu Femenino,Hozkailu,4,3,Septentrional,P,F,,Atlético Barrio Norte de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0538,41,39,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0091,SD Cyclizar de Mestura Femenino,Mestura,4,3,Occidental,P,F,,SD Cyclizar de Mestura Femenino,True,generated,,,first,women,PAL-C-0539,35,33,Estadio municipal de Mestura,,,True,False
+PAL-F-0092,Recreativo Sanctuario de Mestura Femenino,Mestura,4,3,Occidental,P,F,,Recreativo Sanctuario de Mestura Femenino,True,generated,,,first,women,PAL-C-0540,46,44,Estadio municipal de Mestura,,,True,False
+PAL-F-0093,Racing Sanctuario de Veta Femenino,Veta,4,4,Nororiental,P,F,,Racing Sanctuario de Veta Femenino,True,generated,,,first,women,PAL-C-0541,37,35,Estadio municipal de Veta,,,True,False
+PAL-F-0094,Clube Desportivo Toedscruel de Altamía Femenino,Altamía,4,4,Suroriental,P,F,,Clube Desportivo Toedscruel de Altamía Femenino,True,generated,,,first,women,PAL-C-0542,44,42,Estadio municipal de Altamía,,,True,False
+PAL-F-0095,Unión Deportiva Grafaiai de Leudal Femenino,Leudal,4,4,Nororiental,P,F,,Unión Deportiva Grafaiai de Leudal Femenino,True,generated,,,first,women,PAL-C-0543,40,38,Estadio municipal de Leudal,,,True,False
+PAL-F-0096,Cultural Sanctuario de Veta Femenino,Veta,4,4,Nororiental,P,F,,Cultural Sanctuario de Veta Femenino,True,generated,,,first,women,PAL-C-0544,44,42,Estadio municipal de Veta,,,True,False
+PAL-F-0097,Racing Barrio Norte de Altamía Femenino,Altamía,4,4,Suroriental,P,F,,Racing Barrio Norte de Altamía Femenino,True,generated,,,first,women,PAL-C-0545,45,43,Estadio municipal de Altamía,,,True,False
+PAL-F-0098,CD Cantera de Veta Femenino,Veta,4,4,Nororiental,P,F,,CD Cantera de Veta Femenino,True,generated,,,first,women,PAL-C-0546,36,34,Estadio municipal de Veta,,,True,False
+PAL-F-0099,Club Deportivo Imperial de Veta Femenino,Veta,4,4,Nororiental,P,F,,Club Deportivo Imperial de Veta Femenino,True,generated,,,first,women,PAL-C-0547,47,45,Estadio municipal de Veta,,,True,False
+PAL-F-0100,Unión Deportiva Juventud de Leudal Femenino,Leudal,4,4,Nororiental,P,F,,Unión Deportiva Juventud de Leudal Femenino,True,generated,,,first,women,PAL-C-0548,39,37,Estadio municipal de Leudal,,,True,False
+PAL-F-0101,Recreativo Gimmighoul de Altamía Femenino,Altamía,4,4,Suroriental,P,F,,Recreativo Gimmighoul de Altamía Femenino,True,generated,,,first,women,PAL-C-0549,35,33,Estadio municipal de Altamía,,,True,False
+PAL-F-0102,Cultural Gimmighoul de Leudal Femenino,Leudal,4,4,Nororiental,P,F,,Cultural Gimmighoul de Leudal Femenino,True,generated,,,first,women,PAL-C-0550,46,44,Estadio municipal de Leudal,,,True,False
+PAL-F-0103,Atlético Pradera de Altamía Femenino,Altamía,4,4,Suroriental,P,F,,Atlético Pradera de Altamía Femenino,True,generated,,,first,women,PAL-C-0551,45,43,Estadio municipal de Altamía,,,True,False
+PAL-F-0104,Recreativo Scream Tail de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Recreativo Scream Tail de Meseta Femenino,True,generated,,,first,women,PAL-C-0552,37,35,Estadio municipal de Meseta,,,True,False
+PAL-F-0105,UD Fidough de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,UD Fidough de Meseta Femenino,True,generated,,,first,women,PAL-C-0553,34,32,Estadio municipal de Meseta,,,True,False
+PAL-F-0106,Racing Marítimo de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Racing Marítimo de Meseta Femenino,True,generated,,,first,women,PAL-C-0554,28,26,Estadio municipal de Meseta,,,True,False
+PAL-F-0107,Club Deportivo Unión de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Club Deportivo Unión de Meseta Femenino,True,generated,,,first,women,PAL-C-0555,35,33,Estadio municipal de Meseta,,,True,False
+PAL-F-0108,Recreativo Real de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Recreativo Real de Meseta Femenino,True,generated,,,first,women,PAL-C-0556,36,34,Estadio municipal de Meseta,,,True,False
+PAL-F-0109,UD Ferroviario de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,UD Ferroviario de Meseta Femenino,True,generated,,,first,women,PAL-C-0557,37,35,Estadio municipal de Meseta,,,True,False
+PAL-F-0110,UD Olimpia de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,UD Olimpia de Meseta Femenino,True,generated,,,first,women,PAL-C-0558,33,31,Estadio municipal de Meseta,,,True,False
+PAL-F-0111,Recreativo Centenario de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Recreativo Centenario de Meseta Femenino,True,generated,,,first,women,PAL-C-0559,25,23,Estadio municipal de Meseta,,,True,False
+PAL-F-0112,Unión Deportiva Shroodle de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Unión Deportiva Shroodle de Meseta Femenino,True,generated,,,first,women,PAL-C-0560,31,29,Estadio municipal de Meseta,,,True,False
+PAL-F-0113,Racing Olímpico de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Racing Olímpico de Meseta Femenino,True,generated,,,first,women,PAL-C-0561,32,30,Estadio municipal de Meseta,,,True,False
+PAL-F-0114,UD Greavard de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,UD Greavard de Meseta Femenino,True,generated,,,first,women,PAL-C-0562,36,34,Estadio municipal de Meseta,,,True,False
+PAL-F-0115,Sporting Turia de Meseta Femenino,Meseta,5,1,Meseta Norte,P,F,,Sporting Turia de Meseta Femenino,True,generated,,,first,women,PAL-C-0563,29,27,Estadio municipal de Meseta,,,True,False
+PAL-F-0116,Unión Deportiva Barrio Sur de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,Unión Deportiva Barrio Sur de Cahíz Femenino,True,generated,,,first,women,PAL-C-0564,26,24,Estadio municipal de Cahíz,,,True,False
+PAL-F-0117,Racing Barrio Norte de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,Racing Barrio Norte de Cahíz Femenino,True,generated,,,first,women,PAL-C-0565,33,31,Estadio municipal de Cahíz,,,True,False
+PAL-F-0118,Club Deportivo Victoria de Meseta Femenino,Meseta,5,2,Meseta Sur,P,F,,Club Deportivo Victoria de Meseta Femenino,True,generated,,,first,women,PAL-C-0566,35,33,Estadio municipal de Meseta,,,True,False
+PAL-F-0119,Racing Puerta de Meseta Femenino,Meseta,5,2,Meseta Sur,P,F,,Racing Puerta de Meseta Femenino,True,generated,,,first,women,PAL-C-0567,35,33,Estadio municipal de Meseta,,,True,False
+PAL-F-0120,UD Maushold de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,UD Maushold de Cahíz Femenino,True,generated,,,first,women,PAL-C-0568,28,26,Estadio municipal de Cahíz,,,True,False
+PAL-F-0121,Clube Desportivo Cumbre de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,Clube Desportivo Cumbre de Cahíz Femenino,True,generated,,,first,women,PAL-C-0569,35,33,Estadio municipal de Cahíz,,,True,False
+PAL-F-0122,Racing Varoom de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,Racing Varoom de Cahíz Femenino,True,generated,,,first,women,PAL-C-0570,31,29,Estadio municipal de Cahíz,,,True,False
+PAL-F-0123,Unión Deportiva Mediterráneo de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,Unión Deportiva Mediterráneo de Cahíz Femenino,True,generated,,,first,women,PAL-C-0571,35,33,Estadio municipal de Cahíz,,,True,False
+PAL-F-0124,UD Charcadet de Meseta Femenino,Meseta,5,2,Meseta Sur,P,F,,UD Charcadet de Meseta Femenino,True,generated,,,first,women,PAL-C-0572,27,25,Estadio municipal de Meseta,,,True,False
+PAL-F-0125,Racing Gholdengo de Ataifor Femenino,Ataifor,5,2,Meseta Sur,P,F,,Racing Gholdengo de Ataifor Femenino,True,generated,,,first,women,PAL-C-0573,26,24,Estadio municipal de Ataifor,,,True,False
+PAL-F-0126,CD Pawmo de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,CD Pawmo de Cahíz Femenino,True,generated,,,first,women,PAL-C-0574,27,25,Estadio municipal de Cahíz,,,True,False
+PAL-F-0127,SD Grafaiai de Cahíz Femenino,Cahíz,5,2,Meseta Sur,P,F,,SD Grafaiai de Cahíz Femenino,True,generated,,,first,women,PAL-C-0575,27,25,Estadio municipal de Cahíz,,,True,False
+PAL-F-0128,Racing Toedscruel de Alforno Femenino,Alforno,5,3,Suroccidental,P,F,,Racing Toedscruel de Alforno Femenino,True,generated,,,first,women,PAL-C-0576,31,29,Estadio municipal de Alforno,,,True,False
+PAL-F-0129,UD Albor de Alforno Femenino,Alforno,5,3,Suroccidental,P,F,,UD Albor de Alforno Femenino,True,generated,,,first,women,PAL-C-0577,28,26,Estadio municipal de Alforno,,,True,False
+PAL-F-0130,SD Estrella de Pirotín Femenino,Pirotín,5,3,Suroccidental,P,F,,SD Estrella de Pirotín Femenino,True,generated,,,first,women,PAL-C-0578,28,26,Estadio municipal de Pirotín,,,True,False
+PAL-F-0131,Sporting Charcadet de Alforno Femenino,Alforno,5,3,Suroccidental,P,F,,Sporting Charcadet de Alforno Femenino,True,generated,,,first,women,PAL-C-0579,26,24,Estadio municipal de Alforno,,,True,False
+PAL-F-0132,CD Ribera de Alforno Femenino,Alforno,5,3,Suroccidental,P,F,,CD Ribera de Alforno Femenino,True,generated,,,first,women,PAL-C-0580,32,30,Estadio municipal de Alforno,,,True,False
+PAL-F-0133,Cultural Shroodle de Alforno Femenino,Alforno,5,3,Suroccidental,P,F,,Cultural Shroodle de Alforno Femenino,True,generated,,,first,women,PAL-C-0581,37,35,Estadio municipal de Alforno,,,True,False
+PAL-F-0134,Recreativo Albor de Pirotín Femenino,Pirotín,5,3,Suroccidental,P,F,,Recreativo Albor de Pirotín Femenino,True,generated,,,first,women,PAL-C-0582,34,32,Estadio municipal de Pirotín,,,True,False
+PAL-F-0135,Club Deportivo Rellor de Alforno Femenino,Alforno,5,3,Suroccidental,P,F,,Club Deportivo Rellor de Alforno Femenino,True,generated,,,first,women,PAL-C-0583,25,23,Estadio municipal de Alforno,,,True,False
+PAL-F-0136,Atlético Greavard de Alforno Femenino,Alforno,5,3,Suroccidental,P,F,,Atlético Greavard de Alforno Femenino,True,generated,,,first,women,PAL-C-0584,37,35,Estadio municipal de Alforno,,,True,False
+PAL-F-0137,CD Barrio Este de Pirotín Femenino,Pirotín,5,3,Suroccidental,P,F,,CD Barrio Este de Pirotín Femenino,True,generated,,,first,women,PAL-C-0585,33,31,Estadio municipal de Pirotín,,,True,False
+PAL-F-0138,SD Tandemaus de Pirotín Femenino,Pirotín,5,3,Suroccidental,P,F,,SD Tandemaus de Pirotín Femenino,True,generated,,,first,women,PAL-C-0586,33,31,Estadio municipal de Pirotín,,,True,False
+PAL-F-0139,Clube Desportivo Olivar de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,Clube Desportivo Olivar de Cántara Femenino,True,generated,,,first,women,PAL-C-0587,37,35,Estadio municipal de Cántara,,,True,False
+PAL-F-0140,Cultural Amanecer de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,Cultural Amanecer de Cántara Femenino,True,generated,,,first,women,PAL-C-0588,33,31,Estadio municipal de Cántara,,,True,False
+PAL-F-0141,SD Cantera de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,SD Cantera de Cántara Femenino,True,generated,,,first,women,PAL-C-0589,36,34,Estadio municipal de Cántara,,,True,False
+PAL-F-0142,UD Sierra de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,UD Sierra de Cántara Femenino,True,generated,,,first,women,PAL-C-0590,31,29,Estadio municipal de Cántara,,,True,False
+PAL-F-0143,Unión Deportiva Ferroviario de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,Unión Deportiva Ferroviario de Cántara Femenino,True,generated,,,first,women,PAL-C-0591,29,27,Estadio municipal de Cántara,,,True,False
+PAL-F-0144,SD Gholdengo de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,SD Gholdengo de Cántara Femenino,True,generated,,,first,women,PAL-C-0592,34,32,Estadio municipal de Cántara,,,True,False
+PAL-F-0145,Unión Deportiva Finizen de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,Unión Deportiva Finizen de Cántara Femenino,True,generated,,,first,women,PAL-C-0593,36,34,Estadio municipal de Cántara,,,True,False
+PAL-F-0146,Club Deportivo Toedscruel de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,Club Deportivo Toedscruel de Cántara Femenino,True,generated,,,first,women,PAL-C-0594,33,31,Estadio municipal de Cántara,,,True,False
+PAL-F-0147,Clube Desportivo Victoria de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,Clube Desportivo Victoria de Cántara Femenino,True,generated,,,first,women,PAL-C-0595,36,34,Estadio municipal de Cántara,,,True,False
+PAL-F-0148,SD Popular de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,SD Popular de Cántara Femenino,True,generated,,,first,women,PAL-C-0596,28,26,Estadio municipal de Cántara,,,True,False
+PAL-F-0149,CD Fidough de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,CD Fidough de Cántara Femenino,True,generated,,,first,women,PAL-C-0597,31,29,Estadio municipal de Cántara,,,True,False
+PAL-F-0150,UD Pawmo de Cántara Femenino,Cántara,5,4,Cantarense,P,F,,UD Pawmo de Cántara Femenino,True,generated,,,first,women,PAL-C-0598,29,27,Estadio municipal de Cántara,,,True,False
+PAL-F-0151,Recreativo Estrella de Mestura Femenino,Mestura,5,5,Occidental,P,F,,Recreativo Estrella de Mestura Femenino,True,generated,,,first,women,PAL-C-0599,29,27,Estadio municipal de Mestura,,,True,False
+PAL-F-0152,Sporting Unión de Mestura Femenino,Mestura,5,5,Occidental,P,F,,Sporting Unión de Mestura Femenino,True,generated,,,first,women,PAL-C-0600,36,34,Estadio municipal de Mestura,,,True,False
+PAL-F-0153,Clube Desportivo Cetitan de Marinada Femenino,Marinada,5,5,Occidental,P,F,,Clube Desportivo Cetitan de Marinada Femenino,True,generated,,,first,women,PAL-C-0601,36,34,Estadio municipal de Marinada,,,True,False
+PAL-F-0154,Atlético Baluarte de Mestura Femenino,Mestura,5,5,Occidental,P,F,,Atlético Baluarte de Mestura Femenino,True,generated,,,first,women,PAL-C-0602,30,28,Estadio municipal de Mestura,,,True,False
+PAL-F-0155,Atlético Gimmighoul de Marinada Femenino,Marinada,5,5,Occidental,P,F,,Atlético Gimmighoul de Marinada Femenino,True,generated,,,first,women,PAL-C-0603,35,33,Estadio municipal de Marinada,,,True,False
+PAL-F-0156,SD Horizonte de Marinada Femenino,Marinada,5,5,Occidental,P,F,,SD Horizonte de Marinada Femenino,True,generated,,,first,women,PAL-C-0604,37,35,Estadio municipal de Marinada,,,True,False
+PAL-F-0157,Atlético Centenario de Mestura Femenino,Mestura,5,5,Occidental,P,F,,Atlético Centenario de Mestura Femenino,True,generated,,,first,women,PAL-C-0605,25,23,Estadio municipal de Mestura,,,True,False
+PAL-F-0158,CD Klawf de Marinada Femenino,Marinada,5,5,Occidental,P,F,,CD Klawf de Marinada Femenino,True,generated,,,first,women,PAL-C-0606,27,25,Estadio municipal de Marinada,,,True,False
+PAL-F-0159,Racing Bramblin de Marinada Femenino,Marinada,5,5,Occidental,P,F,,Racing Bramblin de Marinada Femenino,True,generated,,,first,women,PAL-C-0607,35,33,Estadio municipal de Marinada,,,True,False
+PAL-F-0160,Atlético Pawmi de Mestura Femenino,Mestura,5,5,Occidental,P,F,,Atlético Pawmi de Mestura Femenino,True,generated,,,first,women,PAL-C-0608,36,34,Estadio municipal de Mestura,,,True,False
+PAL-F-0161,Racing Sanctuario de Marinada Femenino,Marinada,5,5,Occidental,P,F,,Racing Sanctuario de Marinada Femenino,True,generated,,,first,women,PAL-C-0609,33,31,Estadio municipal de Marinada,,,True,False
+PAL-F-0162,Sporting Cumbre de Marinada Femenino,Marinada,5,5,Occidental,P,F,,Sporting Cumbre de Marinada Femenino,True,generated,,,first,women,PAL-C-0610,28,26,Estadio municipal de Marinada,,,True,False
+PAL-F-0163,Cultural Sierra de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Cultural Sierra de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0611,36,34,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0164,Cultural Tadbulb de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Cultural Tadbulb de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0612,37,35,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0165,Cultural Barrio Este de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Cultural Barrio Este de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0613,36,34,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0166,Sporting Wugtrio de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Sporting Wugtrio de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0614,26,24,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0167,SD Gimmighoul de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,SD Gimmighoul de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0615,32,30,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0168,SD Tandemaus de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,SD Tandemaus de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0616,34,32,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0169,UD Grafaiai de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,UD Grafaiai de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0617,26,24,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0170,Clube Desportivo Universitario de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Clube Desportivo Universitario de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0618,36,34,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0171,Clube Desportivo Rellor de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Clube Desportivo Rellor de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0619,27,25,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0172,Unión Deportiva Toedscool de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Unión Deportiva Toedscool de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0620,37,35,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0173,Cultural Estrella de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Cultural Estrella de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0621,25,23,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0174,Clube Desportivo Popular de Hozkailu Femenino,Hozkailu,5,6,Septentrional,P,F,,Clube Desportivo Popular de Hozkailu Femenino,True,generated,,,first,women,PAL-C-0622,33,31,Estadio municipal de Hozkailu,,,True,False
+PAL-F-0175,Racing Juventud de Veta Femenino,Veta,5,7,Nororiental,P,F,,Racing Juventud de Veta Femenino,True,generated,,,first,women,PAL-C-0623,26,24,Estadio municipal de Veta,,,True,False
+PAL-F-0176,Club Deportivo Brambleghast de Leudal Femenino,Leudal,5,7,Nororiental,P,F,,Club Deportivo Brambleghast de Leudal Femenino,True,generated,,,first,women,PAL-C-0624,25,23,Estadio municipal de Leudal,,,True,False
+PAL-F-0177,Cultural Varoom de Veta Femenino,Veta,5,7,Nororiental,P,F,,Cultural Varoom de Veta Femenino,True,generated,,,first,women,PAL-C-0625,27,25,Estadio municipal de Veta,,,True,False
+PAL-F-0178,Atlético Iron Hands de Leudal Femenino,Leudal,5,7,Nororiental,P,F,,Atlético Iron Hands de Leudal Femenino,True,generated,,,first,women,PAL-C-0626,34,32,Estadio municipal de Leudal,,,True,False
+PAL-F-0179,Recreativo Rabsca de Leudal Femenino,Leudal,5,7,Nororiental,P,F,,Recreativo Rabsca de Leudal Femenino,True,generated,,,first,women,PAL-C-0627,27,25,Estadio municipal de Leudal,,,True,False
+PAL-F-0180,Sporting Senda de Leudal Femenino,Leudal,5,7,Nororiental,P,F,,Sporting Senda de Leudal Femenino,True,generated,,,first,women,PAL-C-0628,37,35,Estadio municipal de Leudal,,,True,False
+PAL-F-0181,Sporting Rabsca de Veta Femenino,Veta,5,7,Nororiental,P,F,,Sporting Rabsca de Veta Femenino,True,generated,,,first,women,PAL-C-0629,28,26,Estadio municipal de Veta,,,True,False
+PAL-F-0182,Recreativo Veluza de Leudal Femenino,Leudal,5,7,Nororiental,P,F,,Recreativo Veluza de Leudal Femenino,True,generated,,,first,women,PAL-C-0630,37,35,Estadio municipal de Leudal,,,True,False
+PAL-F-0183,UD Turia de Leudal Femenino,Leudal,5,7,Nororiental,P,F,,UD Turia de Leudal Femenino,True,generated,,,first,women,PAL-C-0631,31,29,Estadio municipal de Leudal,,,True,False
+PAL-F-0184,Sporting Mediterráneo de Veta Femenino,Veta,5,7,Nororiental,P,F,,Sporting Mediterráneo de Veta Femenino,True,generated,,,first,women,PAL-C-0632,33,31,Estadio municipal de Veta,,,True,False
+PAL-F-0185,CD Obrero de Veta Femenino,Veta,5,7,Nororiental,P,F,,CD Obrero de Veta Femenino,True,generated,,,first,women,PAL-C-0633,33,31,Estadio municipal de Veta,,,True,False
+PAL-F-0186,Recreativo Fidough de Veta Femenino,Veta,5,7,Nororiental,P,F,,Recreativo Fidough de Veta Femenino,True,generated,,,first,women,PAL-C-0634,36,34,Estadio municipal de Veta,,,True,False
+PAL-F-0187,Unión Deportiva Turia de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Unión Deportiva Turia de Altamía Femenino,True,generated,,,first,women,PAL-C-0635,28,26,Estadio municipal de Altamía,,,True,False
+PAL-F-0188,Club Deportivo Bombirdier de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Club Deportivo Bombirdier de Altamía Femenino,True,generated,,,first,women,PAL-C-0636,28,26,Estadio municipal de Altamía,,,True,False
+PAL-F-0189,Recreativo Tandemaus de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Recreativo Tandemaus de Altamía Femenino,True,generated,,,first,women,PAL-C-0637,30,28,Estadio municipal de Altamía,,,True,False
+PAL-F-0190,Club Deportivo Iron Treads de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Club Deportivo Iron Treads de Altamía Femenino,True,generated,,,first,women,PAL-C-0638,32,30,Estadio municipal de Altamía,,,True,False
+PAL-F-0191,CD Wugtrio de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,CD Wugtrio de Altamía Femenino,True,generated,,,first,women,PAL-C-0639,34,32,Estadio municipal de Altamía,,,True,False
+PAL-F-0192,CD Brambleghast de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,CD Brambleghast de Altamía Femenino,True,generated,,,first,women,PAL-C-0640,31,29,Estadio municipal de Altamía,,,True,False
+PAL-F-0193,Racing Imperial de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Racing Imperial de Altamía Femenino,True,generated,,,first,women,PAL-C-0641,36,34,Estadio municipal de Altamía,,,True,False
+PAL-F-0194,Cultural Centenario de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Cultural Centenario de Altamía Femenino,True,generated,,,first,women,PAL-C-0642,29,27,Estadio municipal de Altamía,,,True,False
+PAL-F-0195,Sporting Cetitan de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Sporting Cetitan de Altamía Femenino,True,generated,,,first,women,PAL-C-0643,36,34,Estadio municipal de Altamía,,,True,False
+PAL-F-0196,Cultural Popular de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Cultural Popular de Altamía Femenino,True,generated,,,first,women,PAL-C-0644,27,25,Estadio municipal de Altamía,,,True,False
+PAL-F-0197,Club Deportivo Sanctuario de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,Club Deportivo Sanctuario de Altamía Femenino,True,generated,,,first,women,PAL-C-0645,31,29,Estadio municipal de Altamía,,,True,False
+PAL-F-0198,SD Cantera de Altamía Femenino,Altamía,5,8,Suroriental,P,F,,SD Cantera de Altamía Femenino,True,generated,,,first,women,PAL-C-0646,27,25,Estadio municipal de Altamía,,,True,False

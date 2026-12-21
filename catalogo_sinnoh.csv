@@ -1,0 +1,865 @@
+﻿team_id,name,city,division,group,territory,side,size,gender,parent_team_name,institution_name,cup_eligible,origin,project,parent_team_id,team_type,section_type,institution_id,initial_attack,initial_defense,stadium,surface
+SIN-M-001,Club Atlético Jubileo,Jubileo,1,1,Jubileense,W,G,M,,Club Atlético Jubileo,True,manual,,,first,men,SIN-C-001,92,90,,natural
+SIN-M-002,Deportivo Luxray,Jubileo,1,1,Jubileense,W,G,M,,Deportivo Luxray,True,manual,,,first,men,SIN-C-002,87,85,,natural
+SIN-M-003,Unión Deportiva Jubileo,Jubileo,1,1,Jubileense,W,M,M,,Unión Deportiva Jubileo,True,manual,,,first,men,SIN-C-003,78,76,,natural
+SIN-M-004,Real Canal,Canal,1,1,Canalense,W,G,M,,Real Canal,True,manual,,,first,men,SIN-C-004,83,81,,natural
+SIN-M-005,Sporting Empoleon,Canal,1,1,Canalense,W,M,M,,Sporting Empoleon,True,manual,,,first,men,SIN-C-005,78,76,,natural
+SIN-M-006,Athletic Vetusta,Vetusta,1,1,Vetustense,W,G,M,,Athletic Vetusta,True,manual,,,first,men,SIN-C-006,79,77,,natural
+SIN-M-007,Deportivo Roserade,Vetusta,1,1,Vetustense,W,M,M,,Deportivo Roserade,True,manual,,,first,men,SIN-C-007,73,71,,natural
+SIN-M-008,CD Minero de Pirita,Pirita,1,1,Vetustense,W,M,M,,CD Minero de Pirita,True,manual,,,first,men,SIN-C-008,70,68,,natural
+SIN-M-009,Real Corazón,Corazón,1,1,Corazonense,E,G,M,,Real Corazón,True,manual,,,first,men,SIN-C-009,92,90,,natural
+SIN-M-010,Atlético Lucario,Corazón,1,1,Corazonense,E,G,M,,Atlético Lucario,True,manual,,,first,men,SIN-C-010,89,87,,natural
+SIN-M-011,Sociedad Deportiva Corazón,Corazón,1,1,Corazonense,E,M,M,,Sociedad Deportiva Corazón,True,manual,,,first,men,SIN-C-011,76,74,,natural
+SIN-M-012,Racing Corazón,Corazón,1,1,Corazonense,E,M,M,,Racing Corazón,True,manual,,,first,men,SIN-C-012,74,72,,natural
+SIN-M-013,Deportivo Garchomp,Rocavelo,1,1,Rocavelense,E,G,M,,Deportivo Garchomp,True,manual,,,first,men,SIN-C-013,85,83,,natural
+SIN-M-014,Unión Rocavelo,Rocavelo,1,1,Rocavelense,E,M,M,,Unión Rocavelo,True,manual,,,first,men,SIN-C-014,74,72,,natural
+SIN-M-015,Atlético Electivire,Marina,1,1,Marinense,E,G,M,,Atlético Electivire,True,manual,,,first,men,SIN-C-015,81,79,,natural
+SIN-M-016,FC Marina,Marina,1,1,Marinense,E,M,M,,FC Marina,True,manual,,,first,men,SIN-C-016,73,71,,natural
+SIN-M-017,Deportivo Croagunk,Pradera,1,1,Praderense,E,M,M,,Deportivo Croagunk,True,manual,,,first,men,SIN-C-017,70,68,,natural
+SIN-M-018,CD Abomasnow de Puntaneva,Puntaneva,1,1,Septentrional e Insular,W,M,M,,CD Abomasnow de Puntaneva,True,manual,,,first,men,SIN-C-018,72,70,Municipal de la Ventisca,artificial
+SIN-M-019,FC Jubileo,Jubileo,2,1,Jubileense,W,M,M,,FC Jubileo,True,manual,,,first,men,SIN-C-019,,,,natural
+SIN-M-020,Real Unión Jubileo,Jubileo,2,1,Jubileense,W,M,M,,Real Unión Jubileo,True,manual,,,first,men,SIN-C-020,,,,natural
+SIN-M-021,CD Luxio,Jubileo,2,1,Jubileense,W,M,M,Deportivo Luxray,Deportivo Luxray,False,manual,,SIN-M-002,reserve,men,SIN-C-002,,,,natural
+SIN-M-022,Atlético Canal,Canal,2,1,Canalense,W,M,M,,Atlético Canal,True,manual,,,first,men,SIN-C-021,,,,natural
+SIN-M-023,Sporting Prinplup,Canal,2,1,Canalense,W,M,M,Sporting Empoleon,Sporting Empoleon,False,manual,,SIN-M-005,reserve,men,SIN-C-005,,,,natural
+SIN-M-024,Unión Vetusta,Vetusta,2,1,Vetustense,W,M,M,,Unión Vetusta,True,manual,,,first,men,SIN-C-022,,,,natural
+SIN-M-025,CD Torterra,Vetusta,2,1,Vetustense,W,M,M,,CD Torterra,True,manual,,,first,men,SIN-C-023,,,,natural
+SIN-M-026,Racing Pirita,Pirita,2,1,Vetustense,W,M,M,,Racing Pirita,True,manual,,,first,men,SIN-C-024,,,,natural
+SIN-M-027,UD Rampardos,Pirita,2,1,Vetustense,W,M,M,,UD Rampardos,True,manual,,,first,men,SIN-C-025,,,,natural
+SIN-M-028,Deportivo Aromaflor,Aromaflor,2,1,Vetustense,W,M,M,,Deportivo Aromaflor,True,manual,,,first,men,SIN-C-026,,,,natural
+SIN-M-029,FC Hojaverde,Hojaverde,2,1,Canalense,W,M,M,,FC Hojaverde,True,manual,,,first,men,SIN-C-027,,,,natural
+SIN-M-030,Atlético Arena,Arena,2,1,Canalense,W,M,M,,Atlético Arena,True,manual,,,first,men,SIN-C-028,,,,natural
+SIN-M-031,Real Álamos,Álamos,2,1,Jubileense,W,M,M,,Real Álamos,True,manual,,,first,men,SIN-C-029,,,,natural
+SIN-M-032,CD Darkrai,Álamos,2,1,Jubileense,W,M,M,,CD Darkrai,True,manual,,,first,men,SIN-C-030,,,,natural
+SIN-M-033,Unión Glaceon,Puntaneva,2,1,Septentrional e Insular,W,M,M,,Unión Glaceon,True,manual,,,first,men,SIN-C-031,,,,artificial
+SIN-M-034,Atlético Phione,Chocovine,2,1,Septentrional e Insular,W,M,M,,Atlético Phione,True,manual,,,first,men,SIN-C-032,,,,natural
+SIN-M-035,SD Blissey,Corazón,2,2,Corazonense,E,M,M,,SD Blissey,True,manual,,,first,men,SIN-C-033,,,,natural
+SIN-M-036,Real Corazón B,Corazón,2,2,Corazonense,E,M,M,Real Corazón,Real Corazón,False,manual,,SIN-M-009,reserve,men,SIN-C-009,,,,natural
+SIN-M-037,CD Togekiss,Corazón,2,2,Corazonense,E,M,M,,CD Togekiss,True,manual,,,first,men,SIN-C-034,,,,natural
+SIN-M-038,Gimnástica Corazón,Corazón,2,2,Corazonense,E,M,M,,Gimnástica Corazón,True,manual,,,first,men,SIN-C-035,,,,natural
+SIN-M-039,Atlético Gallade,Corazón,2,2,Corazonense,E,M,M,,Atlético Gallade,True,manual,,,first,men,SIN-C-036,,,,natural
+SIN-M-040,Sporting Rocavelo,Rocavelo,2,2,Rocavelense,E,M,M,,Sporting Rocavelo,True,manual,,,first,men,SIN-C-037,,,,natural
+SIN-M-041,Deportivo Gabite,Rocavelo,2,2,Rocavelense,E,M,M,Deportivo Garchomp,Deportivo Garchomp,False,manual,,SIN-M-013,reserve,men,SIN-C-013,,,,natural
+SIN-M-042,CD Weavile,Rocavelo,2,2,Rocavelense,E,M,M,,CD Weavile,True,manual,,,first,men,SIN-C-038,,,,natural
+SIN-M-043,Real Marina,Marina,2,2,Marinense,E,M,M,,Real Marina,True,manual,,,first,men,SIN-C-039,,,,natural
+SIN-M-044,Unión Magnezone,Marina,2,2,Marinense,E,M,M,,Unión Magnezone,True,manual,,,first,men,SIN-C-040,,,,natural
+SIN-M-045,Deportivo Floatzel,Pradera,2,2,Praderense,E,M,M,,Deportivo Floatzel,True,manual,,,first,men,SIN-C-041,,,,natural
+SIN-M-046,Atlético Pradera,Pradera,2,2,Praderense,E,M,M,,Atlético Pradera,True,manual,,,first,men,SIN-C-042,,,,natural
+SIN-M-047,CD Sosiego,Sosiego,2,2,Rocavelense,E,M,M,,CD Sosiego,True,manual,,,first,men,SIN-C-043,,,,natural
+SIN-M-048,Real Caelestis,Caelestis,2,2,Rocavelense,E,M,M,,Real Caelestis,True,manual,,,first,men,SIN-C-044,,,,natural
+SIN-M-049,UD Majolica,Majolica,2,2,Corazonense,E,M,M,,UD Majolica,True,manual,,,first,men,SIN-C-045,,,,natural
+SIN-M-050,Atlético Amanecer,Amanecer,2,2,Marinense,E,M,M,,Atlético Amanecer,True,manual,,,first,men,SIN-C-046,,,,natural
+SIN-M-051,Atlético Infernape,Pirita,3,2,Vetustense,W,G,M,,Atlético Infernape,True,manual,ambicioso_ascenso,,first,men,SIN-C-047,79,74,,natural
+SIN-M-052,Sporting Staraptor,Sosiego,3,3,Rocavelense,E,G,M,,Sporting Staraptor,True,manual,ambicioso_ascenso,,first,men,SIN-C-048,77,76,,natural
+SIN-M-053,CD Froslass,Puntaneva,3,2,Septentrional e Insular,W,M,M,,CD Froslass,True,manual,,,first,men,SIN-C-049,,,,artificial
+SIN-M-054,Unión Mismagius,Corazón,3,3,Corazonense,E,M,M,,Unión Mismagius,True,manual,,,first,men,SIN-C-050,,,,natural
+SIN-M-055,CF Dialga,Álamos,3,1,Jubileense,W,M,M,,CF Dialga,True,manual,,,first,men,SIN-C-051,,,,natural
+SIN-M-056,CA Jubileo B,Jubileo,3,1,Jubileense,W,M,M,Club Atlético Jubileo,Club Atlético Jubileo,False,manual,,SIN-M-001,reserve,men,SIN-C-001,,,,natural
+SIN-M-057,Atlético Lucario B,Corazón,3,3,Corazonense,E,M,M,Atlético Lucario,Atlético Lucario,False,manual,,SIN-M-010,reserve,men,SIN-C-010,,,,natural
+SIN-M-058,Atlético Electabuzz,Marina,3,4,Marinense,E,M,M,Atlético Electivire,Atlético Electivire,False,manual,,SIN-M-015,reserve,men,SIN-C-015,,,,natural
+SIN-M-059,Real Canal B,Canal,3,1,Canalense,W,M,M,Real Canal,Real Canal,False,manual,,SIN-M-004,reserve,men,SIN-C-004,,,,natural
+SIN-M-060,Deportivo Palkia,Álamos,4,1,Jubileense,W,M,M,,Deportivo Palkia,True,manual,,,first,men,SIN-C-052,,,,natural
+SIN-M-061,Atlético Hippowdon,Rocavelo,4,6,Rocavelense,E,M,M,,Atlético Hippowdon,True,manual,,,first,men,SIN-C-053,,,,natural
+SIN-M-062,SD Chansey,Corazón,4,5,Corazonense,E,M,M,SD Blissey,SD Blissey,False,manual,,SIN-M-035,reserve,men,SIN-C-033,,,,natural
+SIN-M-063,Deportivo Vespiquen,Aromaflor,4,3,Vetustense,W,M,M,,Deportivo Vespiquen,True,manual,,,first,men,SIN-C-054,,,,natural
+SIN-M-064,CD Shinx,Jubileo,4,1,Jubileense,W,M,M,CD Luxio,Deportivo Luxray,False,manual,,SIN-M-021,reserve,men,SIN-C-002,,,,natural
+SIN-M-065,Sporting Piplup,Canal,4,2,Canalense,W,M,M,Sporting Prinplup,Sporting Empoleon,False,manual,,SIN-M-023,reserve,men,SIN-C-005,,,,natural
+SIN-M-066,Deportivo Gible,Rocavelo,4,6,Rocavelense,E,M,M,Deportivo Gabite,Deportivo Garchomp,False,manual,,SIN-M-041,reserve,men,SIN-C-013,,,,natural
+SIN-M-067,Real Corazón C,Corazón,4,5,Corazonense,E,M,M,Real Corazón B,Real Corazón,False,manual,,SIN-M-036,reserve,men,SIN-C-009,,,,natural
+SIN-M-068,CD Shaymin,Aromaflor,5,5,Vetustense,W,M,M,,CD Shaymin,True,manual,,,first,men,SIN-C-055,,,,natural
+SIN-M-069,Unión Snover,Refugio,5,7,Septentrional e Insular,W,M,M,,Unión Snover,True,manual,,,first,men,SIN-C-056,,,,natural
+SIN-M-070,Deportivo Finneon,Canal,5,3,Canalense,W,M,M,,Deportivo Finneon,True,manual,,,first,men,SIN-C-057,,,,natural
+SIN-M-071,Sporting Manaphy,Chocovine,5,8,Septentrional e Insular,W,M,M,,Sporting Manaphy,True,manual,,,first,men,SIN-C-058,,,,natural
+SIN-M-072,Atlético Elekid,Marina,5,15,Marinense,E,M,M,Atlético Electabuzz,Atlético Electivire,False,manual,,SIN-M-058,reserve,men,SIN-C-015,,,,natural
+SIN-M-073,SD Happiny,Corazón,6,17,Corazonense,E,M,M,SD Chansey,SD Blissey,False,manual,,SIN-M-062,reserve,men,SIN-C-033,,,,natural
+SIN-F-001,Deportivo Gardevoir,Corazón,1,1,Corazonense,E,G,F,,Deportivo Gardevoir,True,manual,,,first,women,SIN-C-059,,,,natural
+SIN-F-002,Real Corazón Femenino,Corazón,1,1,Corazonense,E,M,F,,Real Corazón,True,manual,,,first,women,SIN-C-009,,,,natural
+SIN-F-003,Sporting Lopunny,Corazón,1,1,Corazonense,E,G,F,,Sporting Lopunny,True,manual,,,first,women,SIN-C-060,,,,natural
+SIN-F-004,CD Froslass Femenino,Puntaneva,1,1,Septentrional e Insular,W,G,F,,CD Froslass,True,manual,,,first,women,SIN-C-049,,,,artificial
+SIN-F-005,CA Jubileo Femenino,Jubileo,1,1,Jubileense,W,M,F,,Club Atlético Jubileo,True,manual,,,first,women,SIN-C-001,,,,natural
+SIN-F-006,Atlético Pachirisu,Jubileo,1,1,Jubileense,W,G,F,,Atlético Pachirisu,True,manual,,,first,women,SIN-C-061,,,,natural
+SIN-F-007,Unión Sinnohana,Jubileo,1,1,Jubileense,W,M,F,,Unión Sinnohana,True,manual,,,first,women,SIN-C-062,,,,natural
+SIN-F-008,Real Canal Femenino,Canal,1,1,Canalense,W,M,F,,Real Canal,True,manual,,,first,women,SIN-C-004,,,,natural
+SIN-F-009,Deportivo Lumineon,Canal,1,1,Canalense,W,M,F,,Deportivo Lumineon,True,manual,,,first,women,SIN-C-063,,,,natural
+SIN-F-010,Atlético Leafeon,Vetusta,1,1,Vetustense,W,M,F,,Atlético Leafeon,True,manual,,,first,women,SIN-C-064,,,,natural
+SIN-F-011,Deportivo Garchomp Femenino,Rocavelo,1,1,Rocavelense,E,M,F,,Deportivo Garchomp,True,manual,,,first,women,SIN-C-013,,,,natural
+SIN-F-012,Sporting Mismagius,Rocavelo,1,1,Rocavelense,E,M,F,,Sporting Mismagius,True,manual,,,first,women,SIN-C-065,,,,natural
+SIN-F-013,Atlético Glaceon,Marina,1,1,Marinense,E,M,F,,Atlético Glaceon,True,manual,,,first,women,SIN-C-066,,,,natural
+SIN-F-014,Deportivo Cherrim,Aromaflor,1,1,Vetustense,W,M,F,,Deportivo Cherrim,True,manual,,,first,women,SIN-C-067,,,,natural
+SIN-M-074,Unión Esperanza de Hojaverde,Hojaverde,3,1,Canalense,W,S,M,,Unión Esperanza de Hojaverde,True,generated,,,first,men,SIN-C-068,,,,natural
+SIN-M-075,FC Viento de Álamos,Álamos,3,1,Jubileense,W,M,M,,FC Viento de Álamos,True,generated,,,first,men,SIN-C-069,,,,natural
+SIN-M-076,AS Mirador de Canal,Canal,3,1,Canalense,W,S,M,,AS Mirador de Canal,True,generated,,,first,men,SIN-C-070,,,,natural
+SIN-M-077,Recreativo Pioneros de Jubileo,Jubileo,3,1,Jubileense,W,S,M,,Recreativo Pioneros de Jubileo,True,generated,,,first,men,SIN-C-071,,,,natural
+SIN-M-078,AS Altavista de Canal,Canal,3,1,Canalense,W,M,M,,AS Altavista de Canal,True,generated,,,first,men,SIN-C-072,,,,natural
+SIN-M-079,AS Luna de Hojaverde,Hojaverde,3,1,Canalense,W,S,M,,AS Luna de Hojaverde,True,generated,,,first,men,SIN-C-073,,,,natural
+SIN-M-080,Deportivo Unión de Canal,Canal,3,1,Canalense,W,S,M,,Deportivo Unión de Canal,True,generated,,,first,men,SIN-C-074,,,,natural
+SIN-M-081,Atlético Pioneros de Canal,Canal,3,1,Canalense,W,S,M,,Atlético Pioneros de Canal,True,generated,,,first,men,SIN-C-075,,,,natural
+SIN-M-082,Deportivo Valle de Arena,Arena,3,1,Canalense,W,S,M,,Deportivo Valle de Arena,True,generated,,,first,men,SIN-C-076,,,,natural
+SIN-M-083,UD Río de Álamos,Álamos,3,1,Jubileense,W,M,M,,UD Río de Álamos,True,generated,,,first,men,SIN-C-077,,,,natural
+SIN-M-084,CD Amanecer de Canal,Canal,3,1,Canalense,W,S,M,,CD Amanecer de Canal,True,generated,,,first,men,SIN-C-078,,,,natural
+SIN-M-085,FC Juventud de Hojaverde,Hojaverde,3,1,Canalense,W,M,M,,FC Juventud de Hojaverde,True,generated,,,first,men,SIN-C-079,,,,natural
+SIN-M-086,Deportivo Victoria de Hojaverde,Hojaverde,3,1,Canalense,W,S,M,,Deportivo Victoria de Hojaverde,True,generated,,,first,men,SIN-C-080,,,,natural
+SIN-M-087,SD Olimpia de Aromaflor,Aromaflor,3,2,Vetustense,W,M,M,,SD Olimpia de Aromaflor,True,generated,,,first,men,SIN-C-081,,,,natural
+SIN-M-088,Racing Mar de Chocovine,Chocovine,3,2,Septentrional e Insular,W,S,M,,Racing Mar de Chocovine,True,generated,,,first,men,SIN-C-082,,,,natural
+SIN-M-089,Atlético Olimpia de Estación Verde,Estación Verde,3,2,Septentrional e Insular,W,S,M,,Atlético Olimpia de Estación Verde,True,generated,,,first,men,SIN-C-083,,,,natural
+SIN-M-090,UD Bosque de Nenúfar,Nenúfar,3,2,Septentrional e Insular,W,S,M,,UD Bosque de Nenúfar,True,generated,,,first,men,SIN-C-084,,,,natural
+SIN-M-091,Racing Renacer de Chocovine,Chocovine,3,2,Septentrional e Insular,W,S,M,,Racing Renacer de Chocovine,True,generated,,,first,men,SIN-C-085,,,,natural
+SIN-M-092,UD Juventud de Aromaflor,Aromaflor,3,2,Vetustense,W,S,M,,UD Juventud de Aromaflor,True,generated,,,first,men,SIN-C-086,,,,natural
+SIN-M-093,Sporting Victoria de Nenúfar,Nenúfar,3,2,Septentrional e Insular,W,M,M,,Sporting Victoria de Nenúfar,True,generated,,,first,men,SIN-C-087,,,,natural
+SIN-M-094,Sporting Centenario de Nenúfar,Nenúfar,3,2,Septentrional e Insular,W,S,M,,Sporting Centenario de Nenúfar,True,generated,,,first,men,SIN-C-088,,,,natural
+SIN-M-095,Racing Real de Chocovine,Chocovine,3,2,Septentrional e Insular,W,M,M,,Racing Real de Chocovine,True,generated,,,first,men,SIN-C-089,,,,natural
+SIN-M-096,SD Luna de Refugio,Refugio,3,2,Septentrional e Insular,W,S,M,,SD Luna de Refugio,True,generated,,,first,men,SIN-C-090,,,,natural
+SIN-M-097,Cultural Luna de Pirita,Pirita,3,2,Vetustense,W,S,M,,Cultural Luna de Pirita,True,generated,,,first,men,SIN-C-091,,,,natural
+SIN-M-098,CD Olímpico de Zona Descanso,Zona Descanso,3,2,Septentrional e Insular,W,S,M,,CD Olímpico de Zona Descanso,True,generated,,,first,men,SIN-C-092,,,,natural
+SIN-M-099,AS Torre de Puntaneva,Puntaneva,3,2,Septentrional e Insular,W,M,M,,AS Torre de Puntaneva,True,generated,,,first,men,SIN-C-093,,,,artificial
+SIN-M-100,Unión Amanecer de Chocovine,Chocovine,3,2,Septentrional e Insular,W,M,M,,Unión Amanecer de Chocovine,True,generated,,,first,men,SIN-C-094,,,,natural
+SIN-M-101,SD Olimpia de Rocavelo,Rocavelo,3,3,Rocavelense,E,S,M,,SD Olimpia de Rocavelo,True,generated,,,first,men,SIN-C-095,,,,natural
+SIN-M-102,Gimnástica Mirador de Cueva Esmeralda,Cueva Esmeralda,3,3,Corazonense,E,S,M,,Gimnástica Mirador de Cueva Esmeralda,True,generated,,,first,men,SIN-C-096,,,,natural
+SIN-M-103,Atlético Río de Corazón,Corazón,3,3,Corazonense,E,S,M,,Atlético Río de Corazón,True,generated,,,first,men,SIN-C-097,,,,natural
+SIN-M-104,AFC Cometa de Majolica,Majolica,3,3,Corazonense,E,M,M,,AFC Cometa de Majolica,True,generated,,,first,men,SIN-C-098,,,,natural
+SIN-M-105,Unión Norte de Corazón,Corazón,3,3,Corazonense,E,M,M,,Unión Norte de Corazón,True,generated,,,first,men,SIN-C-099,,,,natural
+SIN-M-106,Unión Lago de Sosiego,Sosiego,3,3,Rocavelense,E,S,M,,Unión Lago de Sosiego,True,generated,,,first,men,SIN-C-100,,,,natural
+SIN-M-107,Gimnástica Alborada de Majolica,Majolica,3,3,Corazonense,E,M,M,,Gimnástica Alborada de Majolica,True,generated,,,first,men,SIN-C-101,,,,natural
+SIN-M-108,UD Centenario de Majolica,Majolica,3,3,Corazonense,E,M,M,,UD Centenario de Majolica,True,generated,,,first,men,SIN-C-102,,,,natural
+SIN-M-109,Deportivo Luna de Majolica,Majolica,3,3,Corazonense,E,M,M,,Deportivo Luna de Majolica,True,generated,,,first,men,SIN-C-103,,,,natural
+SIN-M-110,Sporting Trébol de Rocavelo,Rocavelo,3,3,Rocavelense,E,M,M,,Sporting Trébol de Rocavelo,True,generated,,,first,men,SIN-C-104,,,,natural
+SIN-M-111,Atlético Torre de Rocavelo,Rocavelo,3,3,Rocavelense,E,S,M,,Atlético Torre de Rocavelo,True,generated,,,first,men,SIN-C-105,,,,natural
+SIN-M-112,CD Norte de Caelestis,Caelestis,3,3,Rocavelense,E,S,M,,CD Norte de Caelestis,True,generated,,,first,men,SIN-C-106,,,,natural
+SIN-M-113,Racing Águila de Corazón,Corazón,3,3,Corazonense,E,M,M,,Racing Águila de Corazón,True,generated,,,first,men,SIN-C-107,,,,natural
+SIN-M-114,AS Unión de Amanecer,Amanecer,3,4,Marinense,E,M,M,,AS Unión de Amanecer,True,generated,,,first,men,SIN-C-108,,,,natural
+SIN-M-115,Deportivo Centenario de Camelia,Camelia,3,4,Marinense,E,M,M,,Deportivo Centenario de Camelia,True,generated,,,first,men,SIN-C-109,,,,natural
+SIN-M-116,CD Águila de Pradera,Pradera,3,4,Praderense,E,M,M,,CD Águila de Pradera,True,generated,,,first,men,SIN-C-110,,,,natural
+SIN-M-117,SD Fénix de Amanecer,Amanecer,3,4,Marinense,E,M,M,,SD Fénix de Amanecer,True,generated,,,first,men,SIN-C-111,,,,natural
+SIN-M-118,Cultural Horizonte de Amanecer,Amanecer,3,4,Marinense,E,S,M,,Cultural Horizonte de Amanecer,True,generated,,,first,men,SIN-C-112,,,,natural
+SIN-M-119,AS Alborada de Camelia,Camelia,3,4,Marinense,E,M,M,,AS Alborada de Camelia,True,generated,,,first,men,SIN-C-113,,,,natural
+SIN-M-120,Deportivo Horizonte de Marina,Marina,3,4,Marinense,E,M,M,,Deportivo Horizonte de Marina,True,generated,,,first,men,SIN-C-114,,,,natural
+SIN-M-121,Cultural Olímpico de Camelia,Camelia,3,4,Marinense,E,M,M,,Cultural Olímpico de Camelia,True,generated,,,first,men,SIN-C-115,,,,natural
+SIN-M-122,AS Torre de Camelia,Camelia,3,4,Marinense,E,S,M,,AS Torre de Camelia,True,generated,,,first,men,SIN-C-116,,,,natural
+SIN-M-123,FC Olimpia de Camelia,Camelia,3,4,Marinense,E,M,M,,FC Olimpia de Camelia,True,generated,,,first,men,SIN-C-117,,,,natural
+SIN-M-124,Recreativo Victoria de Pradera,Pradera,3,4,Praderense,E,M,M,,Recreativo Victoria de Pradera,True,generated,,,first,men,SIN-C-118,,,,natural
+SIN-M-125,Recreativo Horizonte de Marina,Marina,3,4,Marinense,E,M,M,,Recreativo Horizonte de Marina,True,generated,,,first,men,SIN-C-119,,,,natural
+SIN-M-126,FC Mirador de Camelia,Camelia,3,4,Marinense,E,S,M,,FC Mirador de Camelia,True,generated,,,first,men,SIN-C-120,,,,natural
+SIN-M-127,Sporting Fénix de Pradera,Pradera,3,4,Praderense,E,M,M,,Sporting Fénix de Pradera,True,generated,,,first,men,SIN-C-121,,,,natural
+SIN-M-128,CD Lago de Camelia,Camelia,3,4,Marinense,E,S,M,,CD Lago de Camelia,True,generated,,,first,men,SIN-C-122,,,,natural
+SIN-M-129,AFC Montaña de Álamos,Álamos,4,1,Jubileense,W,P,M,,AFC Montaña de Álamos,True,generated,,,first,men,SIN-C-123,,,,natural
+SIN-M-130,Deportivo Esperanza de Jubileo,Jubileo,4,1,Jubileense,W,P,M,,Deportivo Esperanza de Jubileo,True,generated,,,first,men,SIN-C-124,,,,natural
+SIN-M-131,FC Montaña de Jubileo,Jubileo,4,1,Jubileense,W,P,M,,FC Montaña de Jubileo,True,generated,,,first,men,SIN-C-125,,,,natural
+SIN-M-132,Unión Concordia de Álamos,Álamos,4,1,Jubileense,W,M,M,,Unión Concordia de Álamos,True,generated,,,first,men,SIN-C-126,,,,natural
+SIN-M-133,Sporting Bravura de Jubileo,Jubileo,4,1,Jubileense,W,S,M,,Sporting Bravura de Jubileo,True,generated,,,first,men,SIN-C-127,,,,natural
+SIN-M-134,Deportivo Halcones de Jubileo,Jubileo,4,1,Jubileense,W,P,M,,Deportivo Halcones de Jubileo,True,generated,,,first,men,SIN-C-128,,,,natural
+SIN-M-135,AS Olímpico de Álamos,Álamos,4,1,Jubileense,W,P,M,,AS Olímpico de Álamos,True,generated,,,first,men,SIN-C-129,,,,natural
+SIN-M-136,Gimnástica Victoria de Álamos,Álamos,4,1,Jubileense,W,P,M,,Gimnástica Victoria de Álamos,True,generated,,,first,men,SIN-C-130,,,,natural
+SIN-M-137,CD Pioneros de Jubileo,Jubileo,4,1,Jubileense,W,S,M,,CD Pioneros de Jubileo,True,generated,,,first,men,SIN-C-131,,,,natural
+SIN-M-138,Sporting Central de Álamos,Álamos,4,1,Jubileense,W,S,M,,Sporting Central de Álamos,True,generated,,,first,men,SIN-C-132,,,,natural
+SIN-M-139,Unión Fénix de Canal,Canal,4,2,Canalense,W,P,M,,Unión Fénix de Canal,True,generated,,,first,men,SIN-C-133,,,,natural
+SIN-M-140,FC Granito de Hojaverde,Hojaverde,4,2,Canalense,W,P,M,,FC Granito de Hojaverde,True,generated,,,first,men,SIN-C-134,,,,natural
+SIN-M-141,AS Olímpico de Hojaverde,Hojaverde,4,2,Canalense,W,S,M,,AS Olímpico de Hojaverde,True,generated,,,first,men,SIN-C-135,,,,natural
+SIN-M-142,AFC Concordia de Canal,Canal,4,2,Canalense,W,P,M,,AFC Concordia de Canal,True,generated,,,first,men,SIN-C-136,,,,natural
+SIN-M-143,Atlético Río de Arena,Arena,4,2,Canalense,W,S,M,,Atlético Río de Arena,True,generated,,,first,men,SIN-C-137,,,,natural
+SIN-M-144,Racing Hércules de Arena,Arena,4,2,Canalense,W,P,M,,Racing Hércules de Arena,True,generated,,,first,men,SIN-C-138,,,,natural
+SIN-M-145,Gimnástica Altavista de Hojaverde,Hojaverde,4,2,Canalense,W,S,M,,Gimnástica Altavista de Hojaverde,True,generated,,,first,men,SIN-C-139,,,,natural
+SIN-M-146,Unión Aurora de Canal,Canal,4,2,Canalense,W,P,M,,Unión Aurora de Canal,True,generated,,,first,men,SIN-C-140,,,,natural
+SIN-M-147,Sporting Fénix de Hojaverde,Hojaverde,4,2,Canalense,W,S,M,,Sporting Fénix de Hojaverde,True,generated,,,first,men,SIN-C-141,,,,natural
+SIN-M-148,AFC Real de Canal,Canal,4,2,Canalense,W,M,M,,AFC Real de Canal,True,generated,,,first,men,SIN-C-142,,,,natural
+SIN-M-149,Cultural Lago de Canal,Canal,4,2,Canalense,W,S,M,,Cultural Lago de Canal,True,generated,,,first,men,SIN-C-143,,,,natural
+SIN-M-150,Recreativo Mar de Pirita,Pirita,4,3,Vetustense,W,P,M,,Recreativo Mar de Pirita,True,generated,,,first,men,SIN-C-144,,,,natural
+SIN-M-151,CD Concordia de Vetusta,Vetusta,4,3,Vetustense,W,M,M,,CD Concordia de Vetusta,True,generated,,,first,men,SIN-C-145,,,,natural
+SIN-M-152,Recreativo Centenario de Pirita,Pirita,4,3,Vetustense,W,P,M,,Recreativo Centenario de Pirita,True,generated,,,first,men,SIN-C-146,,,,natural
+SIN-M-153,AFC Lago de Vetusta,Vetusta,4,3,Vetustense,W,M,M,,AFC Lago de Vetusta,True,generated,,,first,men,SIN-C-147,,,,natural
+SIN-M-154,FC Torre de Pirita,Pirita,4,3,Vetustense,W,P,M,,FC Torre de Pirita,True,generated,,,first,men,SIN-C-148,,,,natural
+SIN-M-155,Unión Centenario de Aromaflor,Aromaflor,4,3,Vetustense,W,S,M,,Unión Centenario de Aromaflor,True,generated,,,first,men,SIN-C-149,,,,natural
+SIN-M-156,Racing Valle de Pirita,Pirita,4,3,Vetustense,W,M,M,,Racing Valle de Pirita,True,generated,,,first,men,SIN-C-150,,,,natural
+SIN-M-157,UD Victoria de Vetusta,Vetusta,4,3,Vetustense,W,P,M,,UD Victoria de Vetusta,True,generated,,,first,men,SIN-C-151,,,,natural
+SIN-M-158,Cultural Bravura de Pirita,Pirita,4,3,Vetustense,W,M,M,,Cultural Bravura de Pirita,True,generated,,,first,men,SIN-C-152,,,,natural
+SIN-M-159,Sporting Renacer de Pirita,Pirita,4,3,Vetustense,W,P,M,,Sporting Renacer de Pirita,True,generated,,,first,men,SIN-C-153,,,,natural
+SIN-M-160,UD Cordillera de Vetusta,Vetusta,4,3,Vetustense,W,M,M,,UD Cordillera de Vetusta,True,generated,,,first,men,SIN-C-154,,,,natural
+SIN-M-161,FC Olimpia de Zona Sobrevivir,Zona Sobrevivir,4,4,Septentrional e Insular,W,P,M,,FC Olimpia de Zona Sobrevivir,True,generated,,,first,men,SIN-C-155,,,,natural
+SIN-M-162,UD Lago de Zona Descanso,Zona Descanso,4,4,Septentrional e Insular,W,P,M,,UD Lago de Zona Descanso,True,generated,,,first,men,SIN-C-156,,,,natural
+SIN-M-163,Atlético Cordillera de Puntaneva,Puntaneva,4,4,Septentrional e Insular,W,P,M,,Atlético Cordillera de Puntaneva,True,generated,,,first,men,SIN-C-157,,,,artificial
+SIN-M-164,CD Mar de Puntaneva,Puntaneva,4,4,Septentrional e Insular,W,P,M,,CD Mar de Puntaneva,True,generated,,,first,men,SIN-C-158,,,,artificial
+SIN-M-165,AFC Bosque de Zona Combate,Zona Combate,4,4,Septentrional e Insular,W,P,M,,AFC Bosque de Zona Combate,True,generated,,,first,men,SIN-C-159,,,,natural
+SIN-M-166,CD Halcones de Refugio,Refugio,4,4,Septentrional e Insular,W,M,M,,CD Halcones de Refugio,True,generated,,,first,men,SIN-C-160,,,,natural
+SIN-M-167,Unión Águila de Chocovine,Chocovine,4,4,Septentrional e Insular,W,P,M,,Unión Águila de Chocovine,True,generated,,,first,men,SIN-C-161,,,,natural
+SIN-M-168,FC Sol de Zona Sobrevivir,Zona Sobrevivir,4,4,Septentrional e Insular,W,P,M,,FC Sol de Zona Sobrevivir,True,generated,,,first,men,SIN-C-162,,,,natural
+SIN-M-169,Deportivo Águila de Puntaneva,Puntaneva,4,4,Septentrional e Insular,W,M,M,,Deportivo Águila de Puntaneva,True,generated,,,first,men,SIN-C-163,,,,artificial
+SIN-M-170,UD Unión de Estación Verde,Estación Verde,4,4,Septentrional e Insular,W,M,M,,UD Unión de Estación Verde,True,generated,,,first,men,SIN-C-164,,,,natural
+SIN-M-171,Sporting Granito de Chocovine,Chocovine,4,4,Septentrional e Insular,W,M,M,,Sporting Granito de Chocovine,True,generated,,,first,men,SIN-C-165,,,,natural
+SIN-M-172,Atlético Olímpico de Chocovine,Chocovine,4,4,Septentrional e Insular,W,M,M,,Atlético Olímpico de Chocovine,True,generated,,,first,men,SIN-C-166,,,,natural
+SIN-M-173,FC Granito de Corazón,Corazón,4,5,Corazonense,E,M,M,,FC Granito de Corazón,True,generated,,,first,men,SIN-C-167,,,,natural
+SIN-M-174,Recreativo Norte de Cueva Esmeralda,Cueva Esmeralda,4,5,Corazonense,E,P,M,,Recreativo Norte de Cueva Esmeralda,True,generated,,,first,men,SIN-C-168,,,,natural
+SIN-M-175,FC Olimpia de Corazón,Corazón,4,5,Corazonense,E,M,M,,FC Olimpia de Corazón,True,generated,,,first,men,SIN-C-169,,,,natural
+SIN-M-176,Racing Águila de Cueva Esmeralda,Cueva Esmeralda,4,5,Corazonense,E,S,M,,Racing Águila de Cueva Esmeralda,True,generated,,,first,men,SIN-C-170,,,,natural
+SIN-M-177,AFC Altavista de Corazón,Corazón,4,5,Corazonense,E,P,M,,AFC Altavista de Corazón,True,generated,,,first,men,SIN-C-171,,,,natural
+SIN-M-178,Unión Concordia de Cueva Esmeralda,Cueva Esmeralda,4,5,Corazonense,E,P,M,,Unión Concordia de Cueva Esmeralda,True,generated,,,first,men,SIN-C-172,,,,natural
+SIN-M-179,Deportivo Mirador de Majolica,Majolica,4,5,Corazonense,E,P,M,,Deportivo Mirador de Majolica,True,generated,,,first,men,SIN-C-173,,,,natural
+SIN-M-180,UD Norte de Cueva Esmeralda,Cueva Esmeralda,4,5,Corazonense,E,S,M,,UD Norte de Cueva Esmeralda,True,generated,,,first,men,SIN-C-174,,,,natural
+SIN-M-181,Unión Centenario de Corazón,Corazón,4,5,Corazonense,E,M,M,,Unión Centenario de Corazón,True,generated,,,first,men,SIN-C-175,,,,natural
+SIN-M-182,Gimnástica Mar de Cueva Esmeralda,Cueva Esmeralda,4,5,Corazonense,E,P,M,,Gimnástica Mar de Cueva Esmeralda,True,generated,,,first,men,SIN-C-176,,,,natural
+SIN-M-183,Atlético Bosque de Rocavelo,Rocavelo,4,6,Rocavelense,E,P,M,,Atlético Bosque de Rocavelo,True,generated,,,first,men,SIN-C-177,,,,natural
+SIN-M-184,Gimnástica Fénix de Rocavelo,Rocavelo,4,6,Rocavelense,E,M,M,,Gimnástica Fénix de Rocavelo,True,generated,,,first,men,SIN-C-178,,,,natural
+SIN-M-185,UD Cometa de Rocavelo,Rocavelo,4,6,Rocavelense,E,S,M,,UD Cometa de Rocavelo,True,generated,,,first,men,SIN-C-179,,,,natural
+SIN-M-186,Recreativo Hércules de Rocavelo,Rocavelo,4,6,Rocavelense,E,P,M,,Recreativo Hércules de Rocavelo,True,generated,,,first,men,SIN-C-180,,,,natural
+SIN-M-187,Sporting Altavista de Sosiego,Sosiego,4,6,Rocavelense,E,P,M,,Sporting Altavista de Sosiego,True,generated,,,first,men,SIN-C-181,,,,natural
+SIN-M-188,UD Olímpico de Caelestis,Caelestis,4,6,Rocavelense,E,M,M,,UD Olímpico de Caelestis,True,generated,,,first,men,SIN-C-182,,,,natural
+SIN-M-189,UD Halcones de Sosiego,Sosiego,4,6,Rocavelense,E,P,M,,UD Halcones de Sosiego,True,generated,,,first,men,SIN-C-183,,,,natural
+SIN-M-190,Sporting Aurora de Rocavelo,Rocavelo,4,6,Rocavelense,E,P,M,,Sporting Aurora de Rocavelo,True,generated,,,first,men,SIN-C-184,,,,natural
+SIN-M-191,FC Luna de Sosiego,Sosiego,4,6,Rocavelense,E,M,M,,FC Luna de Sosiego,True,generated,,,first,men,SIN-C-185,,,,natural
+SIN-M-192,UD Central de Rocavelo,Rocavelo,4,6,Rocavelense,E,M,M,,UD Central de Rocavelo,True,generated,,,first,men,SIN-C-186,,,,natural
+SIN-M-193,AS Hércules de Pradera,Pradera,4,7,Praderense,E,P,M,,AS Hércules de Pradera,True,generated,,,first,men,SIN-C-187,,,,natural
+SIN-M-194,Cultural Olímpico de Pradera,Pradera,4,7,Praderense,E,S,M,,Cultural Olímpico de Pradera,True,generated,,,first,men,SIN-C-188,,,,natural
+SIN-M-195,Unión Alborada de Pradera,Pradera,4,7,Praderense,E,P,M,,Unión Alborada de Pradera,True,generated,,,first,men,SIN-C-189,,,,natural
+SIN-M-196,Racing Montaña de Pradera,Pradera,4,7,Praderense,E,M,M,,Racing Montaña de Pradera,True,generated,,,first,men,SIN-C-190,,,,natural
+SIN-M-197,Recreativo Río de Pradera,Pradera,4,7,Praderense,E,M,M,,Recreativo Río de Pradera,True,generated,,,first,men,SIN-C-191,,,,natural
+SIN-M-198,Sporting Esperanza de Pradera,Pradera,4,7,Praderense,E,S,M,,Sporting Esperanza de Pradera,True,generated,,,first,men,SIN-C-192,,,,natural
+SIN-M-199,AFC Halcones de Pradera,Pradera,4,7,Praderense,E,P,M,,AFC Halcones de Pradera,True,generated,,,first,men,SIN-C-193,,,,natural
+SIN-M-200,Recreativo Valle de Pradera,Pradera,4,7,Praderense,E,P,M,,Recreativo Valle de Pradera,True,generated,,,first,men,SIN-C-194,,,,natural
+SIN-M-201,Racing Trébol de Pradera,Pradera,4,7,Praderense,E,P,M,,Racing Trébol de Pradera,True,generated,,,first,men,SIN-C-195,,,,natural
+SIN-M-202,Deportivo Esperanza de Pradera,Pradera,4,7,Praderense,E,S,M,,Deportivo Esperanza de Pradera,True,generated,,,first,men,SIN-C-196,,,,natural
+SIN-M-203,SD Pioneros de Pradera,Pradera,4,7,Praderense,E,S,M,,SD Pioneros de Pradera,True,generated,,,first,men,SIN-C-197,,,,natural
+SIN-M-204,Deportivo Altavista de Pradera,Pradera,4,7,Praderense,E,P,M,,Deportivo Altavista de Pradera,True,generated,,,first,men,SIN-C-198,,,,natural
+SIN-M-205,Atlético Sol de Marina,Marina,4,8,Marinense,E,P,M,,Atlético Sol de Marina,True,generated,,,first,men,SIN-C-199,,,,natural
+SIN-M-206,SD Concordia de Marina,Marina,4,8,Marinense,E,S,M,,SD Concordia de Marina,True,generated,,,first,men,SIN-C-200,,,,natural
+SIN-M-207,Sporting Aurora de Amanecer,Amanecer,4,8,Marinense,E,P,M,,Sporting Aurora de Amanecer,True,generated,,,first,men,SIN-C-201,,,,natural
+SIN-M-208,UD Real de Marina,Marina,4,8,Marinense,E,M,M,,UD Real de Marina,True,generated,,,first,men,SIN-C-202,,,,natural
+SIN-M-209,Racing Olimpia de Amanecer,Amanecer,4,8,Marinense,E,M,M,,Racing Olimpia de Amanecer,True,generated,,,first,men,SIN-C-203,,,,natural
+SIN-M-210,Sporting Luna de Amanecer,Amanecer,4,8,Marinense,E,S,M,,Sporting Luna de Amanecer,True,generated,,,first,men,SIN-C-204,,,,natural
+SIN-M-211,AFC Halcones de Marina,Marina,4,8,Marinense,E,M,M,,AFC Halcones de Marina,True,generated,,,first,men,SIN-C-205,,,,natural
+SIN-M-212,FC Fénix de Marina,Marina,4,8,Marinense,E,P,M,,FC Fénix de Marina,True,generated,,,first,men,SIN-C-206,,,,natural
+SIN-M-213,Racing Cordillera de Amanecer,Amanecer,4,8,Marinense,E,P,M,,Racing Cordillera de Amanecer,True,generated,,,first,men,SIN-C-207,,,,natural
+SIN-M-214,Racing Centenario de Marina,Marina,4,8,Marinense,E,S,M,,Racing Centenario de Marina,True,generated,,,first,men,SIN-C-208,,,,natural
+SIN-M-215,Unión Trébol de Camelia,Camelia,4,8,Marinense,E,P,M,,Unión Trébol de Camelia,True,generated,,,first,men,SIN-C-209,,,,natural
+SIN-M-216,Deportivo Central de Amanecer,Amanecer,4,8,Marinense,E,P,M,,Deportivo Central de Amanecer,True,generated,,,first,men,SIN-C-210,,,,natural
+SIN-M-217,Unión Luna de Jubileo,Jubileo,5,1,Jubileense,W,P,M,,Unión Luna de Jubileo,True,generated,,,first,men,SIN-C-211,,,,natural
+SIN-M-218,Deportivo Amanecer de Álamos,Álamos,5,1,Jubileense,W,P,M,,Deportivo Amanecer de Álamos,True,generated,,,first,men,SIN-C-212,,,,natural
+SIN-M-219,AS Pioneros de Álamos,Álamos,5,1,Jubileense,W,S,M,,AS Pioneros de Álamos,True,generated,,,first,men,SIN-C-213,,,,natural
+SIN-M-220,Cultural Cordillera de Álamos,Álamos,5,1,Jubileense,W,M,M,,Cultural Cordillera de Álamos,True,generated,,,first,men,SIN-C-214,,,,natural
+SIN-M-221,AS Trébol de Jubileo,Jubileo,5,1,Jubileense,W,P,M,,AS Trébol de Jubileo,True,generated,,,first,men,SIN-C-215,,,,natural
+SIN-M-222,Sporting Estrella de Álamos,Álamos,5,1,Jubileense,W,M,M,,Sporting Estrella de Álamos,True,generated,,,first,men,SIN-C-216,,,,natural
+SIN-M-223,Deportivo Montaña de Álamos,Álamos,5,1,Jubileense,W,M,M,,Deportivo Montaña de Álamos,True,generated,,,first,men,SIN-C-217,,,,natural
+SIN-M-224,Recreativo Centenario de Jubileo,Jubileo,5,1,Jubileense,W,M,M,,Recreativo Centenario de Jubileo,True,generated,,,first,men,SIN-C-218,,,,natural
+SIN-M-225,Unión Olímpico de Álamos,Álamos,5,1,Jubileense,W,S,M,,Unión Olímpico de Álamos,True,generated,,,first,men,SIN-C-219,,,,natural
+SIN-M-226,Recreativo Torre de Jubileo,Jubileo,5,1,Jubileense,W,P,M,,Recreativo Torre de Jubileo,True,generated,,,first,men,SIN-C-220,,,,natural
+SIN-M-227,Unión Halcones de Jubileo,Jubileo,5,1,Jubileense,W,S,M,,Unión Halcones de Jubileo,True,generated,,,first,men,SIN-C-221,,,,natural
+SIN-M-228,FC Central de Álamos,Álamos,5,1,Jubileense,W,P,M,,FC Central de Álamos,True,generated,,,first,men,SIN-C-222,,,,natural
+SIN-M-229,Cultural Fénix de Jubileo,Jubileo,5,2,Jubileense,W,P,M,,Cultural Fénix de Jubileo,True,generated,,,first,men,SIN-C-223,,,,natural
+SIN-M-230,Gimnástica Lago de Álamos,Álamos,5,2,Jubileense,W,S,M,,Gimnástica Lago de Álamos,True,generated,,,first,men,SIN-C-224,,,,natural
+SIN-M-231,Unión Real de Jubileo,Jubileo,5,2,Jubileense,W,P,M,,Unión Real de Jubileo,True,generated,,,first,men,SIN-C-225,,,,natural
+SIN-M-232,AS Valle de Jubileo,Jubileo,5,2,Jubileense,W,M,M,,AS Valle de Jubileo,True,generated,,,first,men,SIN-C-226,,,,natural
+SIN-M-233,UD Unión de Álamos,Álamos,5,2,Jubileense,W,P,M,,UD Unión de Álamos,True,generated,,,first,men,SIN-C-227,,,,natural
+SIN-M-234,Recreativo Amanecer de Jubileo,Jubileo,5,2,Jubileense,W,P,M,,Recreativo Amanecer de Jubileo,True,generated,,,first,men,SIN-C-228,,,,natural
+SIN-M-235,Unión Trébol de Álamos,Álamos,5,2,Jubileense,W,S,M,,Unión Trébol de Álamos,True,generated,,,first,men,SIN-C-229,,,,natural
+SIN-M-236,FC Alborada de Álamos,Álamos,5,2,Jubileense,W,P,M,,FC Alborada de Álamos,True,generated,,,first,men,SIN-C-230,,,,natural
+SIN-M-237,Gimnástica Real de Jubileo,Jubileo,5,2,Jubileense,W,P,M,,Gimnástica Real de Jubileo,True,generated,,,first,men,SIN-C-231,,,,natural
+SIN-M-238,CD Viento de Jubileo,Jubileo,5,2,Jubileense,W,M,M,,CD Viento de Jubileo,True,generated,,,first,men,SIN-C-232,,,,natural
+SIN-M-239,AS Cordillera de Álamos,Álamos,5,2,Jubileense,W,P,M,,AS Cordillera de Álamos,True,generated,,,first,men,SIN-C-233,,,,natural
+SIN-M-240,Sporting Real de Jubileo,Jubileo,5,2,Jubileense,W,P,M,,Sporting Real de Jubileo,True,generated,,,first,men,SIN-C-234,,,,natural
+SIN-M-241,Recreativo Fénix de Hojaverde,Hojaverde,5,3,Canalense,W,M,M,,Recreativo Fénix de Hojaverde,True,generated,,,first,men,SIN-C-235,,,,natural
+SIN-M-242,AFC Centenario de Hojaverde,Hojaverde,5,3,Canalense,W,P,M,,AFC Centenario de Hojaverde,True,generated,,,first,men,SIN-C-236,,,,natural
+SIN-M-243,SD Trébol de Canal,Canal,5,3,Canalense,W,P,M,,SD Trébol de Canal,True,generated,,,first,men,SIN-C-237,,,,natural
+SIN-M-244,CD Concordia de Hojaverde,Hojaverde,5,3,Canalense,W,P,M,,CD Concordia de Hojaverde,True,generated,,,first,men,SIN-C-238,,,,natural
+SIN-M-245,UD Sol de Canal,Canal,5,3,Canalense,W,M,M,,UD Sol de Canal,True,generated,,,first,men,SIN-C-239,,,,natural
+SIN-M-246,UD Mirador de Arena,Arena,5,3,Canalense,W,M,M,,UD Mirador de Arena,True,generated,,,first,men,SIN-C-240,,,,natural
+SIN-M-247,Sporting Bosque de Hojaverde,Hojaverde,5,3,Canalense,W,P,M,,Sporting Bosque de Hojaverde,True,generated,,,first,men,SIN-C-241,,,,natural
+SIN-M-248,Gimnástica Viento de Arena,Arena,5,3,Canalense,W,S,M,,Gimnástica Viento de Arena,True,generated,,,first,men,SIN-C-242,,,,natural
+SIN-M-249,Unión Bosque de Arena,Arena,5,3,Canalense,W,P,M,,Unión Bosque de Arena,True,generated,,,first,men,SIN-C-243,,,,natural
+SIN-M-250,Recreativo Torre de Hojaverde,Hojaverde,5,3,Canalense,W,P,M,,Recreativo Torre de Hojaverde,True,generated,,,first,men,SIN-C-244,,,,natural
+SIN-M-251,Recreativo Esperanza de Arena,Arena,5,3,Canalense,W,P,M,,Recreativo Esperanza de Arena,True,generated,,,first,men,SIN-C-245,,,,natural
+SIN-M-252,Recreativo Fénix de Canal,Canal,5,4,Canalense,W,P,M,,Recreativo Fénix de Canal,True,generated,,,first,men,SIN-C-246,,,,natural
+SIN-M-253,FC Centenario de Hojaverde,Hojaverde,5,4,Canalense,W,M,M,,FC Centenario de Hojaverde,True,generated,,,first,men,SIN-C-247,,,,natural
+SIN-M-254,Cultural Mar de Hojaverde,Hojaverde,5,4,Canalense,W,M,M,,Cultural Mar de Hojaverde,True,generated,,,first,men,SIN-C-248,,,,natural
+SIN-M-255,SD Bosque de Hojaverde,Hojaverde,5,4,Canalense,W,S,M,,SD Bosque de Hojaverde,True,generated,,,first,men,SIN-C-249,,,,natural
+SIN-M-256,Sporting Luna de Hojaverde,Hojaverde,5,4,Canalense,W,S,M,,Sporting Luna de Hojaverde,True,generated,,,first,men,SIN-C-250,,,,natural
+SIN-M-257,Atlético Lago de Canal,Canal,5,4,Canalense,W,P,M,,Atlético Lago de Canal,True,generated,,,first,men,SIN-C-251,,,,natural
+SIN-M-258,Gimnástica Unión de Canal,Canal,5,4,Canalense,W,P,M,,Gimnástica Unión de Canal,True,generated,,,first,men,SIN-C-252,,,,natural
+SIN-M-259,Atlético Amanecer de Arena,Arena,5,4,Canalense,W,S,M,,Atlético Amanecer de Arena,True,generated,,,first,men,SIN-C-253,,,,natural
+SIN-M-260,Recreativo Viento de Arena,Arena,5,4,Canalense,W,P,M,,Recreativo Viento de Arena,True,generated,,,first,men,SIN-C-254,,,,natural
+SIN-M-261,CD Juventud de Hojaverde,Hojaverde,5,4,Canalense,W,M,M,,CD Juventud de Hojaverde,True,generated,,,first,men,SIN-C-255,,,,natural
+SIN-M-262,Deportivo Luna de Canal,Canal,5,4,Canalense,W,P,M,,Deportivo Luna de Canal,True,generated,,,first,men,SIN-C-256,,,,natural
+SIN-M-263,AS Victoria de Hojaverde,Hojaverde,5,4,Canalense,W,S,M,,AS Victoria de Hojaverde,True,generated,,,first,men,SIN-C-257,,,,natural
+SIN-M-264,Recreativo Bosque de Pirita,Pirita,5,5,Vetustense,W,M,M,,Recreativo Bosque de Pirita,True,generated,,,first,men,SIN-C-258,,,,natural
+SIN-M-265,SD Sol de Aromaflor,Aromaflor,5,5,Vetustense,W,P,M,,SD Sol de Aromaflor,True,generated,,,first,men,SIN-C-259,,,,natural
+SIN-M-266,CD Central de Pirita,Pirita,5,5,Vetustense,W,M,M,,CD Central de Pirita,True,generated,,,first,men,SIN-C-260,,,,natural
+SIN-M-267,CD Granito de Vetusta,Vetusta,5,5,Vetustense,W,M,M,,CD Granito de Vetusta,True,generated,,,first,men,SIN-C-261,,,,natural
+SIN-M-268,Unión Centenario de Vetusta,Vetusta,5,5,Vetustense,W,P,M,,Unión Centenario de Vetusta,True,generated,,,first,men,SIN-C-262,,,,natural
+SIN-M-269,Unión Olímpico de Vetusta,Vetusta,5,5,Vetustense,W,S,M,,Unión Olímpico de Vetusta,True,generated,,,first,men,SIN-C-263,,,,natural
+SIN-M-270,UD Águila de Vetusta,Vetusta,5,5,Vetustense,W,P,M,,UD Águila de Vetusta,True,generated,,,first,men,SIN-C-264,,,,natural
+SIN-M-271,Atlético Central de Vetusta,Vetusta,5,5,Vetustense,W,M,M,,Atlético Central de Vetusta,True,generated,,,first,men,SIN-C-265,,,,natural
+SIN-M-272,Atlético Cometa de Aromaflor,Aromaflor,5,5,Vetustense,W,S,M,,Atlético Cometa de Aromaflor,True,generated,,,first,men,SIN-C-266,,,,natural
+SIN-M-273,FC Bravura de Aromaflor,Aromaflor,5,5,Vetustense,W,S,M,,FC Bravura de Aromaflor,True,generated,,,first,men,SIN-C-267,,,,natural
+SIN-M-274,Deportivo Viento de Vetusta,Vetusta,5,5,Vetustense,W,M,M,,Deportivo Viento de Vetusta,True,generated,,,first,men,SIN-C-268,,,,natural
+SIN-M-275,UD Cordillera de Pirita,Pirita,5,6,Vetustense,W,P,M,,UD Cordillera de Pirita,True,generated,,,first,men,SIN-C-269,,,,natural
+SIN-M-276,Deportivo Esperanza de Vetusta,Vetusta,5,6,Vetustense,W,P,M,,Deportivo Esperanza de Vetusta,True,generated,,,first,men,SIN-C-270,,,,natural
+SIN-M-277,Gimnástica Concordia de Vetusta,Vetusta,5,6,Vetustense,W,M,M,,Gimnástica Concordia de Vetusta,True,generated,,,first,men,SIN-C-271,,,,natural
+SIN-M-278,Sporting Olimpia de Vetusta,Vetusta,5,6,Vetustense,W,P,M,,Sporting Olimpia de Vetusta,True,generated,,,first,men,SIN-C-272,,,,natural
+SIN-M-279,SD Fénix de Aromaflor,Aromaflor,5,6,Vetustense,W,P,M,,SD Fénix de Aromaflor,True,generated,,,first,men,SIN-C-273,,,,natural
+SIN-M-280,Atlético Sol de Aromaflor,Aromaflor,5,6,Vetustense,W,P,M,,Atlético Sol de Aromaflor,True,generated,,,first,men,SIN-C-274,,,,natural
+SIN-M-281,Unión Granito de Pirita,Pirita,5,6,Vetustense,W,P,M,,Unión Granito de Pirita,True,generated,,,first,men,SIN-C-275,,,,natural
+SIN-M-282,Racing Mar de Pirita,Pirita,5,6,Vetustense,W,M,M,,Racing Mar de Pirita,True,generated,,,first,men,SIN-C-276,,,,natural
+SIN-M-283,Recreativo Montaña de Vetusta,Vetusta,5,6,Vetustense,W,M,M,,Recreativo Montaña de Vetusta,True,generated,,,first,men,SIN-C-277,,,,natural
+SIN-M-284,Recreativo Central de Aromaflor,Aromaflor,5,6,Vetustense,W,P,M,,Recreativo Central de Aromaflor,True,generated,,,first,men,SIN-C-278,,,,natural
+SIN-M-285,SD Estrella de Aromaflor,Aromaflor,5,6,Vetustense,W,M,M,,SD Estrella de Aromaflor,True,generated,,,first,men,SIN-C-279,,,,natural
+SIN-M-286,Deportivo Juventud de Aromaflor,Aromaflor,5,6,Vetustense,W,P,M,,Deportivo Juventud de Aromaflor,True,generated,,,first,men,SIN-C-280,,,,natural
+SIN-M-287,AS Altavista de Chocovine,Chocovine,5,7,Septentrional e Insular,W,P,M,,AS Altavista de Chocovine,True,generated,,,first,men,SIN-C-281,,,,natural
+SIN-M-288,Sporting Trébol de Refugio,Refugio,5,7,Septentrional e Insular,W,P,M,,Sporting Trébol de Refugio,True,generated,,,first,men,SIN-C-282,,,,natural
+SIN-M-289,Cultural Viento de Estación Verde,Estación Verde,5,7,Septentrional e Insular,W,M,M,,Cultural Viento de Estación Verde,True,generated,,,first,men,SIN-C-283,,,,natural
+SIN-M-290,Cultural Bosque de Zona Combate,Zona Combate,5,7,Septentrional e Insular,W,S,M,,Cultural Bosque de Zona Combate,True,generated,,,first,men,SIN-C-284,,,,natural
+SIN-M-291,SD Cometa de Zona Combate,Zona Combate,5,7,Septentrional e Insular,W,P,M,,SD Cometa de Zona Combate,True,generated,,,first,men,SIN-C-285,,,,natural
+SIN-M-292,Recreativo Concordia de Refugio,Refugio,5,7,Septentrional e Insular,W,M,M,,Recreativo Concordia de Refugio,True,generated,,,first,men,SIN-C-286,,,,natural
+SIN-M-293,Gimnástica Río de Zona Sobrevivir,Zona Sobrevivir,5,7,Septentrional e Insular,W,S,M,,Gimnástica Río de Zona Sobrevivir,True,generated,,,first,men,SIN-C-287,,,,natural
+SIN-M-294,Unión Unión de Zona Combate,Zona Combate,5,7,Septentrional e Insular,W,S,M,,Unión Unión de Zona Combate,True,generated,,,first,men,SIN-C-288,,,,natural
+SIN-M-295,Recreativo Granito de Zona Sobrevivir,Zona Sobrevivir,5,7,Septentrional e Insular,W,S,M,,Recreativo Granito de Zona Sobrevivir,True,generated,,,first,men,SIN-C-289,,,,natural
+SIN-M-296,AS Halcones de Estación Verde,Estación Verde,5,7,Septentrional e Insular,W,P,M,,AS Halcones de Estación Verde,True,generated,,,first,men,SIN-C-290,,,,natural
+SIN-M-297,Sporting Altavista de Zona Sobrevivir,Zona Sobrevivir,5,7,Septentrional e Insular,W,P,M,,Sporting Altavista de Zona Sobrevivir,True,generated,,,first,men,SIN-C-291,,,,natural
+SIN-M-298,SD Olímpico de Chocovine,Chocovine,5,8,Septentrional e Insular,W,P,M,,SD Olímpico de Chocovine,True,generated,,,first,men,SIN-C-292,,,,natural
+SIN-M-299,FC Hércules de Zona Descanso,Zona Descanso,5,8,Septentrional e Insular,W,M,M,,FC Hércules de Zona Descanso,True,generated,,,first,men,SIN-C-293,,,,natural
+SIN-M-300,AFC Viento de Zona Combate,Zona Combate,5,8,Septentrional e Insular,W,S,M,,AFC Viento de Zona Combate,True,generated,,,first,men,SIN-C-294,,,,natural
+SIN-M-301,Unión Trébol de Nenúfar,Nenúfar,5,8,Septentrional e Insular,W,M,M,,Unión Trébol de Nenúfar,True,generated,,,first,men,SIN-C-295,,,,natural
+SIN-M-302,Atlético Río de Refugio,Refugio,5,8,Septentrional e Insular,W,P,M,,Atlético Río de Refugio,True,generated,,,first,men,SIN-C-296,,,,natural
+SIN-M-303,Racing Aurora de Refugio,Refugio,5,8,Septentrional e Insular,W,S,M,,Racing Aurora de Refugio,True,generated,,,first,men,SIN-C-297,,,,natural
+SIN-M-304,Deportivo Sol de Zona Combate,Zona Combate,5,8,Septentrional e Insular,W,P,M,,Deportivo Sol de Zona Combate,True,generated,,,first,men,SIN-C-298,,,,natural
+SIN-M-305,CD Río de Zona Descanso,Zona Descanso,5,8,Septentrional e Insular,W,M,M,,CD Río de Zona Descanso,True,generated,,,first,men,SIN-C-299,,,,natural
+SIN-M-306,Racing Río de Zona Sobrevivir,Zona Sobrevivir,5,8,Septentrional e Insular,W,P,M,,Racing Río de Zona Sobrevivir,True,generated,,,first,men,SIN-C-300,,,,natural
+SIN-M-307,Sporting Águila de Puntaneva,Puntaneva,5,8,Septentrional e Insular,W,M,M,,Sporting Águila de Puntaneva,True,generated,,,first,men,SIN-C-301,,,,artificial
+SIN-M-308,UD Torre de Nenúfar,Nenúfar,5,8,Septentrional e Insular,W,P,M,,UD Torre de Nenúfar,True,generated,,,first,men,SIN-C-302,,,,natural
+SIN-M-309,Recreativo Torre de Cueva Esmeralda,Cueva Esmeralda,5,9,Corazonense,E,P,M,,Recreativo Torre de Cueva Esmeralda,True,generated,,,first,men,SIN-C-303,,,,natural
+SIN-M-310,Gimnástica Esperanza de Majolica,Majolica,5,9,Corazonense,E,S,M,,Gimnástica Esperanza de Majolica,True,generated,,,first,men,SIN-C-304,,,,natural
+SIN-M-311,AFC Olimpia de Cueva Esmeralda,Cueva Esmeralda,5,9,Corazonense,E,M,M,,AFC Olimpia de Cueva Esmeralda,True,generated,,,first,men,SIN-C-305,,,,natural
+SIN-M-312,Sporting Esperanza de Cueva Esmeralda,Cueva Esmeralda,5,9,Corazonense,E,M,M,,Sporting Esperanza de Cueva Esmeralda,True,generated,,,first,men,SIN-C-306,,,,natural
+SIN-M-313,Deportivo Montaña de Corazón,Corazón,5,9,Corazonense,E,P,M,,Deportivo Montaña de Corazón,True,generated,,,first,men,SIN-C-307,,,,natural
+SIN-M-314,Recreativo Esperanza de Cueva Esmeralda,Cueva Esmeralda,5,9,Corazonense,E,P,M,,Recreativo Esperanza de Cueva Esmeralda,True,generated,,,first,men,SIN-C-308,,,,natural
+SIN-M-315,Gimnástica Central de Cueva Esmeralda,Cueva Esmeralda,5,9,Corazonense,E,M,M,,Gimnástica Central de Cueva Esmeralda,True,generated,,,first,men,SIN-C-309,,,,natural
+SIN-M-316,FC Olimpia de Majolica,Majolica,5,9,Corazonense,E,M,M,,FC Olimpia de Majolica,True,generated,,,first,men,SIN-C-310,,,,natural
+SIN-M-317,AFC Olímpico de Cueva Esmeralda,Cueva Esmeralda,5,9,Corazonense,E,P,M,,AFC Olímpico de Cueva Esmeralda,True,generated,,,first,men,SIN-C-311,,,,natural
+SIN-M-318,Recreativo Aurora de Cueva Esmeralda,Cueva Esmeralda,5,9,Corazonense,E,M,M,,Recreativo Aurora de Cueva Esmeralda,True,generated,,,first,men,SIN-C-312,,,,natural
+SIN-M-319,CD Central de Majolica,Majolica,5,9,Corazonense,E,P,M,,CD Central de Majolica,True,generated,,,first,men,SIN-C-313,,,,natural
+SIN-M-320,Sporting Unión de Corazón,Corazón,5,9,Corazonense,E,S,M,,Sporting Unión de Corazón,True,generated,,,first,men,SIN-C-314,,,,natural
+SIN-M-321,Cultural Alborada de Corazón,Corazón,5,10,Corazonense,E,P,M,,Cultural Alborada de Corazón,True,generated,,,first,men,SIN-C-315,,,,natural
+SIN-M-322,Unión Olimpia de Corazón,Corazón,5,10,Corazonense,E,P,M,,Unión Olimpia de Corazón,True,generated,,,first,men,SIN-C-316,,,,natural
+SIN-M-323,Sporting Victoria de Cueva Esmeralda,Cueva Esmeralda,5,10,Corazonense,E,P,M,,Sporting Victoria de Cueva Esmeralda,True,generated,,,first,men,SIN-C-317,,,,natural
+SIN-M-324,Unión Águila de Majolica,Majolica,5,10,Corazonense,E,M,M,,Unión Águila de Majolica,True,generated,,,first,men,SIN-C-318,,,,natural
+SIN-M-325,FC Altavista de Majolica,Majolica,5,10,Corazonense,E,P,M,,FC Altavista de Majolica,True,generated,,,first,men,SIN-C-319,,,,natural
+SIN-M-326,Cultural Aurora de Corazón,Corazón,5,10,Corazonense,E,P,M,,Cultural Aurora de Corazón,True,generated,,,first,men,SIN-C-320,,,,natural
+SIN-M-327,Recreativo Hércules de Corazón,Corazón,5,10,Corazonense,E,P,M,,Recreativo Hércules de Corazón,True,generated,,,first,men,SIN-C-321,,,,natural
+SIN-M-328,Cultural Pioneros de Cueva Esmeralda,Cueva Esmeralda,5,10,Corazonense,E,P,M,,Cultural Pioneros de Cueva Esmeralda,True,generated,,,first,men,SIN-C-322,,,,natural
+SIN-M-329,SD Águila de Cueva Esmeralda,Cueva Esmeralda,5,10,Corazonense,E,S,M,,SD Águila de Cueva Esmeralda,True,generated,,,first,men,SIN-C-323,,,,natural
+SIN-M-330,AS Real de Cueva Esmeralda,Cueva Esmeralda,5,10,Corazonense,E,M,M,,AS Real de Cueva Esmeralda,True,generated,,,first,men,SIN-C-324,,,,natural
+SIN-M-331,FC Real de Corazón,Corazón,5,10,Corazonense,E,P,M,,FC Real de Corazón,True,generated,,,first,men,SIN-C-325,,,,natural
+SIN-M-332,Atlético Lago de Cueva Esmeralda,Cueva Esmeralda,5,10,Corazonense,E,P,M,,Atlético Lago de Cueva Esmeralda,True,generated,,,first,men,SIN-C-326,,,,natural
+SIN-M-333,Atlético Granito de Caelestis,Caelestis,5,11,Rocavelense,E,P,M,,Atlético Granito de Caelestis,True,generated,,,first,men,SIN-C-327,,,,natural
+SIN-M-334,SD Cordillera de Rocavelo,Rocavelo,5,11,Rocavelense,E,P,M,,SD Cordillera de Rocavelo,True,generated,,,first,men,SIN-C-328,,,,natural
+SIN-M-335,Gimnástica Renacer de Caelestis,Caelestis,5,11,Rocavelense,E,P,M,,Gimnástica Renacer de Caelestis,True,generated,,,first,men,SIN-C-329,,,,natural
+SIN-M-336,Recreativo Luna de Rocavelo,Rocavelo,5,11,Rocavelense,E,S,M,,Recreativo Luna de Rocavelo,True,generated,,,first,men,SIN-C-330,,,,natural
+SIN-M-337,Racing Pioneros de Caelestis,Caelestis,5,11,Rocavelense,E,S,M,,Racing Pioneros de Caelestis,True,generated,,,first,men,SIN-C-331,,,,natural
+SIN-M-338,UD Esperanza de Rocavelo,Rocavelo,5,11,Rocavelense,E,S,M,,UD Esperanza de Rocavelo,True,generated,,,first,men,SIN-C-332,,,,natural
+SIN-M-339,FC Aurora de Sosiego,Sosiego,5,11,Rocavelense,E,P,M,,FC Aurora de Sosiego,True,generated,,,first,men,SIN-C-333,,,,natural
+SIN-M-340,SD Pioneros de Caelestis,Caelestis,5,11,Rocavelense,E,P,M,,SD Pioneros de Caelestis,True,generated,,,first,men,SIN-C-334,,,,natural
+SIN-M-341,Recreativo Olimpia de Rocavelo,Rocavelo,5,11,Rocavelense,E,S,M,,Recreativo Olimpia de Rocavelo,True,generated,,,first,men,SIN-C-335,,,,natural
+SIN-M-342,Sporting Luna de Sosiego,Sosiego,5,11,Rocavelense,E,P,M,,Sporting Luna de Sosiego,True,generated,,,first,men,SIN-C-336,,,,natural
+SIN-M-343,Racing Trébol de Caelestis,Caelestis,5,11,Rocavelense,E,S,M,,Racing Trébol de Caelestis,True,generated,,,first,men,SIN-C-337,,,,natural
+SIN-M-344,UD Halcones de Rocavelo,Rocavelo,5,11,Rocavelense,E,S,M,,UD Halcones de Rocavelo,True,generated,,,first,men,SIN-C-338,,,,natural
+SIN-M-345,Cultural Águila de Sosiego,Sosiego,5,12,Rocavelense,E,P,M,,Cultural Águila de Sosiego,True,generated,,,first,men,SIN-C-339,,,,natural
+SIN-M-346,CD Luna de Caelestis,Caelestis,5,12,Rocavelense,E,M,M,,CD Luna de Caelestis,True,generated,,,first,men,SIN-C-340,,,,natural
+SIN-M-347,Unión Luna de Caelestis,Caelestis,5,12,Rocavelense,E,S,M,,Unión Luna de Caelestis,True,generated,,,first,men,SIN-C-341,,,,natural
+SIN-M-348,Recreativo Cometa de Caelestis,Caelestis,5,12,Rocavelense,E,S,M,,Recreativo Cometa de Caelestis,True,generated,,,first,men,SIN-C-342,,,,natural
+SIN-M-349,FC Río de Rocavelo,Rocavelo,5,12,Rocavelense,E,P,M,,FC Río de Rocavelo,True,generated,,,first,men,SIN-C-343,,,,natural
+SIN-M-350,Recreativo Olímpico de Sosiego,Sosiego,5,12,Rocavelense,E,P,M,,Recreativo Olímpico de Sosiego,True,generated,,,first,men,SIN-C-344,,,,natural
+SIN-M-351,SD Centenario de Caelestis,Caelestis,5,12,Rocavelense,E,M,M,,SD Centenario de Caelestis,True,generated,,,first,men,SIN-C-345,,,,natural
+SIN-M-352,UD Águila de Rocavelo,Rocavelo,5,12,Rocavelense,E,M,M,,UD Águila de Rocavelo,True,generated,,,first,men,SIN-C-346,,,,natural
+SIN-M-353,AFC Valle de Caelestis,Caelestis,5,12,Rocavelense,E,S,M,,AFC Valle de Caelestis,True,generated,,,first,men,SIN-C-347,,,,natural
+SIN-M-354,Deportivo Torre de Sosiego,Sosiego,5,12,Rocavelense,E,S,M,,Deportivo Torre de Sosiego,True,generated,,,first,men,SIN-C-348,,,,natural
+SIN-M-355,CD Águila de Sosiego,Sosiego,5,12,Rocavelense,E,P,M,,CD Águila de Sosiego,True,generated,,,first,men,SIN-C-349,,,,natural
+SIN-M-356,Gimnástica Bravura de Rocavelo,Rocavelo,5,12,Rocavelense,E,S,M,,Gimnástica Bravura de Rocavelo,True,generated,,,first,men,SIN-C-350,,,,natural
+SIN-M-357,SD Río de Pradera,Pradera,5,13,Praderense,E,P,M,,SD Río de Pradera,True,generated,,,first,men,SIN-C-351,,,,natural
+SIN-M-358,Deportivo Amanecer de Pradera,Pradera,5,13,Praderense,E,P,M,,Deportivo Amanecer de Pradera,True,generated,,,first,men,SIN-C-352,,,,natural
+SIN-M-359,FC Cometa de Pradera,Pradera,5,13,Praderense,E,S,M,,FC Cometa de Pradera,True,generated,,,first,men,SIN-C-353,,,,natural
+SIN-M-360,FC Horizonte de Pradera,Pradera,5,13,Praderense,E,P,M,,FC Horizonte de Pradera,True,generated,,,first,men,SIN-C-354,,,,natural
+SIN-M-361,FC Bosque de Pradera,Pradera,5,13,Praderense,E,P,M,,FC Bosque de Pradera,True,generated,,,first,men,SIN-C-355,,,,natural
+SIN-M-362,SD Trébol de Pradera,Pradera,5,13,Praderense,E,P,M,,SD Trébol de Pradera,True,generated,,,first,men,SIN-C-356,,,,natural
+SIN-M-363,Atlético Río de Pradera,Pradera,5,13,Praderense,E,S,M,,Atlético Río de Pradera,True,generated,,,first,men,SIN-C-357,,,,natural
+SIN-M-364,UD Bosque de Pradera,Pradera,5,13,Praderense,E,P,M,,UD Bosque de Pradera,True,generated,,,first,men,SIN-C-358,,,,natural
+SIN-M-365,UD Hércules de Pradera,Pradera,5,13,Praderense,E,P,M,,UD Hércules de Pradera,True,generated,,,first,men,SIN-C-359,,,,natural
+SIN-M-366,Racing Río de Pradera,Pradera,5,13,Praderense,E,M,M,,Racing Río de Pradera,True,generated,,,first,men,SIN-C-360,,,,natural
+SIN-M-367,Gimnástica Unión de Pradera,Pradera,5,13,Praderense,E,M,M,,Gimnástica Unión de Pradera,True,generated,,,first,men,SIN-C-361,,,,natural
+SIN-M-368,SD Victoria de Pradera,Pradera,5,13,Praderense,E,M,M,,SD Victoria de Pradera,True,generated,,,first,men,SIN-C-362,,,,natural
+SIN-M-369,AFC Cordillera de Pradera,Pradera,5,14,Praderense,E,P,M,,AFC Cordillera de Pradera,True,generated,,,first,men,SIN-C-363,,,,natural
+SIN-M-370,SD Altavista de Pradera,Pradera,5,14,Praderense,E,M,M,,SD Altavista de Pradera,True,generated,,,first,men,SIN-C-364,,,,natural
+SIN-M-371,AS Cometa de Pradera,Pradera,5,14,Praderense,E,P,M,,AS Cometa de Pradera,True,generated,,,first,men,SIN-C-365,,,,natural
+SIN-M-372,Cultural Real de Pradera,Pradera,5,14,Praderense,E,P,M,,Cultural Real de Pradera,True,generated,,,first,men,SIN-C-366,,,,natural
+SIN-M-373,Sporting Mar de Pradera,Pradera,5,14,Praderense,E,M,M,,Sporting Mar de Pradera,True,generated,,,first,men,SIN-C-367,,,,natural
+SIN-M-374,FC Aurora de Pradera,Pradera,5,14,Praderense,E,M,M,,FC Aurora de Pradera,True,generated,,,first,men,SIN-C-368,,,,natural
+SIN-M-375,Unión Montaña de Pradera,Pradera,5,14,Praderense,E,P,M,,Unión Montaña de Pradera,True,generated,,,first,men,SIN-C-369,,,,natural
+SIN-M-376,FC Mar de Pradera,Pradera,5,14,Praderense,E,P,M,,FC Mar de Pradera,True,generated,,,first,men,SIN-C-370,,,,natural
+SIN-M-377,Unión Concordia de Pradera,Pradera,5,14,Praderense,E,S,M,,Unión Concordia de Pradera,True,generated,,,first,men,SIN-C-371,,,,natural
+SIN-M-378,CD Fénix de Pradera,Pradera,5,14,Praderense,E,P,M,,CD Fénix de Pradera,True,generated,,,first,men,SIN-C-372,,,,natural
+SIN-M-379,UD Valle de Pradera,Pradera,5,14,Praderense,E,M,M,,UD Valle de Pradera,True,generated,,,first,men,SIN-C-373,,,,natural
+SIN-M-380,AS Bravura de Pradera,Pradera,5,14,Praderense,E,M,M,,AS Bravura de Pradera,True,generated,,,first,men,SIN-C-374,,,,natural
+SIN-M-381,Deportivo Renacer de Marina,Marina,5,15,Marinense,E,M,M,,Deportivo Renacer de Marina,True,generated,,,first,men,SIN-C-375,,,,natural
+SIN-M-382,Unión Viento de Marina,Marina,5,15,Marinense,E,P,M,,Unión Viento de Marina,True,generated,,,first,men,SIN-C-376,,,,natural
+SIN-M-383,FC Sol de Marina,Marina,5,15,Marinense,E,M,M,,FC Sol de Marina,True,generated,,,first,men,SIN-C-377,,,,natural
+SIN-M-384,SD Bosque de Camelia,Camelia,5,15,Marinense,E,M,M,,SD Bosque de Camelia,True,generated,,,first,men,SIN-C-378,,,,natural
+SIN-M-385,Atlético Olímpico de Camelia,Camelia,5,15,Marinense,E,P,M,,Atlético Olímpico de Camelia,True,generated,,,first,men,SIN-C-379,,,,natural
+SIN-M-386,UD Valle de Amanecer,Amanecer,5,15,Marinense,E,P,M,,UD Valle de Amanecer,True,generated,,,first,men,SIN-C-380,,,,natural
+SIN-M-387,Racing Torre de Camelia,Camelia,5,15,Marinense,E,M,M,,Racing Torre de Camelia,True,generated,,,first,men,SIN-C-381,,,,natural
+SIN-M-388,Deportivo Central de Camelia,Camelia,5,15,Marinense,E,M,M,,Deportivo Central de Camelia,True,generated,,,first,men,SIN-C-382,,,,natural
+SIN-M-389,AS Torre de Marina,Marina,5,15,Marinense,E,M,M,,AS Torre de Marina,True,generated,,,first,men,SIN-C-383,,,,natural
+SIN-M-390,Sporting Centenario de Camelia,Camelia,5,15,Marinense,E,P,M,,Sporting Centenario de Camelia,True,generated,,,first,men,SIN-C-384,,,,natural
+SIN-M-391,CD Mirador de Amanecer,Amanecer,5,15,Marinense,E,P,M,,CD Mirador de Amanecer,True,generated,,,first,men,SIN-C-385,,,,natural
+SIN-M-392,Recreativo Bravura de Amanecer,Amanecer,5,16,Marinense,E,M,M,,Recreativo Bravura de Amanecer,True,generated,,,first,men,SIN-C-386,,,,natural
+SIN-M-393,Atlético Granito de Amanecer,Amanecer,5,16,Marinense,E,P,M,,Atlético Granito de Amanecer,True,generated,,,first,men,SIN-C-387,,,,natural
+SIN-M-394,Gimnástica Torre de Marina,Marina,5,16,Marinense,E,P,M,,Gimnástica Torre de Marina,True,generated,,,first,men,SIN-C-388,,,,natural
+SIN-M-395,Recreativo Estrella de Marina,Marina,5,16,Marinense,E,P,M,,Recreativo Estrella de Marina,True,generated,,,first,men,SIN-C-389,,,,natural
+SIN-M-396,Racing Granito de Amanecer,Amanecer,5,16,Marinense,E,S,M,,Racing Granito de Amanecer,True,generated,,,first,men,SIN-C-390,,,,natural
+SIN-M-397,CD Victoria de Marina,Marina,5,16,Marinense,E,S,M,,CD Victoria de Marina,True,generated,,,first,men,SIN-C-391,,,,natural
+SIN-M-398,UD Águila de Amanecer,Amanecer,5,16,Marinense,E,M,M,,UD Águila de Amanecer,True,generated,,,first,men,SIN-C-392,,,,natural
+SIN-M-399,Racing Renacer de Marina,Marina,5,16,Marinense,E,P,M,,Racing Renacer de Marina,True,generated,,,first,men,SIN-C-393,,,,natural
+SIN-M-400,Cultural Cordillera de Marina,Marina,5,16,Marinense,E,P,M,,Cultural Cordillera de Marina,True,generated,,,first,men,SIN-C-394,,,,natural
+SIN-M-401,AS Victoria de Marina,Marina,5,16,Marinense,E,S,M,,AS Victoria de Marina,True,generated,,,first,men,SIN-C-395,,,,natural
+SIN-M-402,Cultural Concordia de Camelia,Camelia,5,16,Marinense,E,M,M,,Cultural Concordia de Camelia,True,generated,,,first,men,SIN-C-396,,,,natural
+SIN-M-403,Deportivo Esperanza de Marina,Marina,5,16,Marinense,E,P,M,,Deportivo Esperanza de Marina,True,generated,,,first,men,SIN-C-397,,,,natural
+SIN-M-404,CD Mirador de Jubileo,Jubileo,6,1,Jubileense,W,S,M,,CD Mirador de Jubileo,True,generated,,,first,men,SIN-C-398,,,,natural
+SIN-M-405,CD Montaña de Jubileo,Jubileo,6,1,Jubileense,W,S,M,,CD Montaña de Jubileo,True,generated,,,first,men,SIN-C-399,,,,natural
+SIN-M-406,FC Águila de Álamos,Álamos,6,1,Jubileense,W,S,M,,FC Águila de Álamos,True,generated,,,first,men,SIN-C-400,,,,natural
+SIN-M-407,Gimnástica Pioneros de Jubileo,Jubileo,6,1,Jubileense,W,P,M,,Gimnástica Pioneros de Jubileo,True,generated,,,first,men,SIN-C-401,,,,natural
+SIN-M-408,Sporting Torre de Jubileo,Jubileo,6,1,Jubileense,W,M,M,,Sporting Torre de Jubileo,True,generated,,,first,men,SIN-C-402,,,,natural
+SIN-M-409,Unión Pioneros de Álamos,Álamos,6,1,Jubileense,W,S,M,,Unión Pioneros de Álamos,True,generated,,,first,men,SIN-C-403,,,,natural
+SIN-M-410,Deportivo Altavista de Álamos,Álamos,6,1,Jubileense,W,S,M,,Deportivo Altavista de Álamos,True,generated,,,first,men,SIN-C-404,,,,natural
+SIN-M-411,AS Lago de Álamos,Álamos,6,1,Jubileense,W,P,M,,AS Lago de Álamos,True,generated,,,first,men,SIN-C-405,,,,natural
+SIN-M-412,Gimnástica Águila de Álamos,Álamos,6,1,Jubileense,W,S,M,,Gimnástica Águila de Álamos,True,generated,,,first,men,SIN-C-406,,,,natural
+SIN-M-413,CD Águila de Jubileo,Jubileo,6,1,Jubileense,W,P,M,,CD Águila de Jubileo,True,generated,,,first,men,SIN-C-407,,,,natural
+SIN-M-414,CD Halcones de Álamos,Álamos,6,1,Jubileense,W,P,M,,CD Halcones de Álamos,True,generated,,,first,men,SIN-C-408,,,,natural
+SIN-M-415,Sporting Fénix de Jubileo,Jubileo,6,1,Jubileense,W,P,M,,Sporting Fénix de Jubileo,True,generated,,,first,men,SIN-C-409,,,,natural
+SIN-M-416,Atlético Horizonte de Álamos,Álamos,6,2,Jubileense,W,S,M,,Atlético Horizonte de Álamos,True,generated,,,first,men,SIN-C-410,,,,natural
+SIN-M-417,UD Lago de Álamos,Álamos,6,2,Jubileense,W,S,M,,UD Lago de Álamos,True,generated,,,first,men,SIN-C-411,,,,natural
+SIN-M-418,Gimnástica Río de Álamos,Álamos,6,2,Jubileense,W,P,M,,Gimnástica Río de Álamos,True,generated,,,first,men,SIN-C-412,,,,natural
+SIN-M-419,CD Valle de Jubileo,Jubileo,6,2,Jubileense,W,P,M,,CD Valle de Jubileo,True,generated,,,first,men,SIN-C-413,,,,natural
+SIN-M-420,UD Mar de Jubileo,Jubileo,6,2,Jubileense,W,P,M,,UD Mar de Jubileo,True,generated,,,first,men,SIN-C-414,,,,natural
+SIN-M-421,Racing Bosque de Álamos,Álamos,6,2,Jubileense,W,S,M,,Racing Bosque de Álamos,True,generated,,,first,men,SIN-C-415,,,,natural
+SIN-M-422,Racing Bosque de Jubileo,Jubileo,6,2,Jubileense,W,P,M,,Racing Bosque de Jubileo,True,generated,,,first,men,SIN-C-416,,,,natural
+SIN-M-423,Racing Concordia de Álamos,Álamos,6,2,Jubileense,W,P,M,,Racing Concordia de Álamos,True,generated,,,first,men,SIN-C-417,,,,natural
+SIN-M-424,AFC Central de Álamos,Álamos,6,2,Jubileense,W,S,M,,AFC Central de Álamos,True,generated,,,first,men,SIN-C-418,,,,natural
+SIN-M-425,FC Sol de Jubileo,Jubileo,6,2,Jubileense,W,P,M,,FC Sol de Jubileo,True,generated,,,first,men,SIN-C-419,,,,natural
+SIN-M-426,Unión Unión de Álamos,Álamos,6,2,Jubileense,W,S,M,,Unión Unión de Álamos,True,generated,,,first,men,SIN-C-420,,,,natural
+SIN-M-427,CD Olimpia de Álamos,Álamos,6,2,Jubileense,W,P,M,,CD Olimpia de Álamos,True,generated,,,first,men,SIN-C-421,,,,natural
+SIN-M-428,Atlético Trébol de Jubileo,Jubileo,6,3,Jubileense,W,P,M,,Atlético Trébol de Jubileo,True,generated,,,first,men,SIN-C-422,,,,natural
+SIN-M-429,Deportivo Luna de Jubileo,Jubileo,6,3,Jubileense,W,S,M,,Deportivo Luna de Jubileo,True,generated,,,first,men,SIN-C-423,,,,natural
+SIN-M-430,AFC Mar de Álamos,Álamos,6,3,Jubileense,W,S,M,,AFC Mar de Álamos,True,generated,,,first,men,SIN-C-424,,,,natural
+SIN-M-431,Sporting Estrella de Jubileo,Jubileo,6,3,Jubileense,W,M,M,,Sporting Estrella de Jubileo,True,generated,,,first,men,SIN-C-425,,,,natural
+SIN-M-432,Sporting Bosque de Jubileo,Jubileo,6,3,Jubileense,W,M,M,,Sporting Bosque de Jubileo,True,generated,,,first,men,SIN-C-426,,,,natural
+SIN-M-433,FC Torre de Álamos,Álamos,6,3,Jubileense,W,M,M,,FC Torre de Álamos,True,generated,,,first,men,SIN-C-427,,,,natural
+SIN-M-434,Gimnástica Horizonte de Jubileo,Jubileo,6,3,Jubileense,W,S,M,,Gimnástica Horizonte de Jubileo,True,generated,,,first,men,SIN-C-428,,,,natural
+SIN-M-435,UD Bravura de Jubileo,Jubileo,6,3,Jubileense,W,S,M,,UD Bravura de Jubileo,True,generated,,,first,men,SIN-C-429,,,,natural
+SIN-M-436,Atlético Centenario de Jubileo,Jubileo,6,3,Jubileense,W,P,M,,Atlético Centenario de Jubileo,True,generated,,,first,men,SIN-C-430,,,,natural
+SIN-M-437,Unión Sol de Jubileo,Jubileo,6,3,Jubileense,W,P,M,,Unión Sol de Jubileo,True,generated,,,first,men,SIN-C-431,,,,natural
+SIN-M-438,SD Trébol de Álamos,Álamos,6,3,Jubileense,W,S,M,,SD Trébol de Álamos,True,generated,,,first,men,SIN-C-432,,,,natural
+SIN-M-439,FC Bravura de Álamos,Álamos,6,3,Jubileense,W,P,M,,FC Bravura de Álamos,True,generated,,,first,men,SIN-C-433,,,,natural
+SIN-M-440,AFC Alborada de Álamos,Álamos,6,4,Jubileense,W,S,M,,AFC Alborada de Álamos,True,generated,,,first,men,SIN-C-434,,,,natural
+SIN-M-441,SD Victoria de Jubileo,Jubileo,6,4,Jubileense,W,P,M,,SD Victoria de Jubileo,True,generated,,,first,men,SIN-C-435,,,,natural
+SIN-M-442,Sporting Aurora de Álamos,Álamos,6,4,Jubileense,W,M,M,,Sporting Aurora de Álamos,True,generated,,,first,men,SIN-C-436,,,,natural
+SIN-M-443,Atlético Valle de Álamos,Álamos,6,4,Jubileense,W,S,M,,Atlético Valle de Álamos,True,generated,,,first,men,SIN-C-437,,,,natural
+SIN-M-444,Deportivo Juventud de Jubileo,Jubileo,6,4,Jubileense,W,S,M,,Deportivo Juventud de Jubileo,True,generated,,,first,men,SIN-C-438,,,,natural
+SIN-M-445,Unión Cordillera de Jubileo,Jubileo,6,4,Jubileense,W,M,M,,Unión Cordillera de Jubileo,True,generated,,,first,men,SIN-C-439,,,,natural
+SIN-M-446,Cultural Aurora de Jubileo,Jubileo,6,4,Jubileense,W,P,M,,Cultural Aurora de Jubileo,True,generated,,,first,men,SIN-C-440,,,,natural
+SIN-M-447,AFC Halcones de Álamos,Álamos,6,4,Jubileense,W,M,M,,AFC Halcones de Álamos,True,generated,,,first,men,SIN-C-441,,,,natural
+SIN-M-448,Unión Unión de Jubileo,Jubileo,6,4,Jubileense,W,S,M,,Unión Unión de Jubileo,True,generated,,,first,men,SIN-C-442,,,,natural
+SIN-M-449,Gimnástica Centenario de Álamos,Álamos,6,4,Jubileense,W,S,M,,Gimnástica Centenario de Álamos,True,generated,,,first,men,SIN-C-443,,,,natural
+SIN-M-450,AFC Granito de Álamos,Álamos,6,4,Jubileense,W,M,M,,AFC Granito de Álamos,True,generated,,,first,men,SIN-C-444,,,,natural
+SIN-M-451,Racing Victoria de Jubileo,Jubileo,6,4,Jubileense,W,S,M,,Racing Victoria de Jubileo,True,generated,,,first,men,SIN-C-445,,,,natural
+SIN-M-452,Sporting Pioneros de Canal,Canal,6,5,Canalense,W,P,M,,Sporting Pioneros de Canal,True,generated,,,first,men,SIN-C-446,,,,natural
+SIN-M-453,UD Cometa de Hojaverde,Hojaverde,6,5,Canalense,W,P,M,,UD Cometa de Hojaverde,True,generated,,,first,men,SIN-C-447,,,,natural
+SIN-M-454,Unión Amanecer de Arena,Arena,6,5,Canalense,W,P,M,,Unión Amanecer de Arena,True,generated,,,first,men,SIN-C-448,,,,natural
+SIN-M-455,Deportivo Amanecer de Canal,Canal,6,5,Canalense,W,P,M,,Deportivo Amanecer de Canal,True,generated,,,first,men,SIN-C-449,,,,natural
+SIN-M-456,AS Centenario de Arena,Arena,6,5,Canalense,W,P,M,,AS Centenario de Arena,True,generated,,,first,men,SIN-C-450,,,,natural
+SIN-M-457,UD Mirador de Hojaverde,Hojaverde,6,5,Canalense,W,S,M,,UD Mirador de Hojaverde,True,generated,,,first,men,SIN-C-451,,,,natural
+SIN-M-458,Deportivo Central de Hojaverde,Hojaverde,6,5,Canalense,W,S,M,,Deportivo Central de Hojaverde,True,generated,,,first,men,SIN-C-452,,,,natural
+SIN-M-459,Sporting Mar de Arena,Arena,6,5,Canalense,W,M,M,,Sporting Mar de Arena,True,generated,,,first,men,SIN-C-453,,,,natural
+SIN-M-460,AFC Lago de Hojaverde,Hojaverde,6,5,Canalense,W,M,M,,AFC Lago de Hojaverde,True,generated,,,first,men,SIN-C-454,,,,natural
+SIN-M-461,Atlético Concordia de Hojaverde,Hojaverde,6,5,Canalense,W,P,M,,Atlético Concordia de Hojaverde,True,generated,,,first,men,SIN-C-455,,,,natural
+SIN-M-462,Cultural Bosque de Hojaverde,Hojaverde,6,5,Canalense,W,S,M,,Cultural Bosque de Hojaverde,True,generated,,,first,men,SIN-C-456,,,,natural
+SIN-M-463,CD Aurora de Hojaverde,Hojaverde,6,5,Canalense,W,M,M,,CD Aurora de Hojaverde,True,generated,,,first,men,SIN-C-457,,,,natural
+SIN-M-464,Sporting Luna de Arena,Arena,6,6,Canalense,W,S,M,,Sporting Luna de Arena,True,generated,,,first,men,SIN-C-458,,,,natural
+SIN-M-465,Cultural Sol de Arena,Arena,6,6,Canalense,W,M,M,,Cultural Sol de Arena,True,generated,,,first,men,SIN-C-459,,,,natural
+SIN-M-466,CD Cometa de Hojaverde,Hojaverde,6,6,Canalense,W,S,M,,CD Cometa de Hojaverde,True,generated,,,first,men,SIN-C-460,,,,natural
+SIN-M-467,Racing Horizonte de Hojaverde,Hojaverde,6,6,Canalense,W,P,M,,Racing Horizonte de Hojaverde,True,generated,,,first,men,SIN-C-461,,,,natural
+SIN-M-468,Unión Mirador de Arena,Arena,6,6,Canalense,W,S,M,,Unión Mirador de Arena,True,generated,,,first,men,SIN-C-462,,,,natural
+SIN-M-469,SD Victoria de Hojaverde,Hojaverde,6,6,Canalense,W,P,M,,SD Victoria de Hojaverde,True,generated,,,first,men,SIN-C-463,,,,natural
+SIN-M-470,Atlético Trébol de Canal,Canal,6,6,Canalense,W,P,M,,Atlético Trébol de Canal,True,generated,,,first,men,SIN-C-464,,,,natural
+SIN-M-471,Atlético Altavista de Canal,Canal,6,6,Canalense,W,P,M,,Atlético Altavista de Canal,True,generated,,,first,men,SIN-C-465,,,,natural
+SIN-M-472,Unión Hércules de Canal,Canal,6,6,Canalense,W,P,M,,Unión Hércules de Canal,True,generated,,,first,men,SIN-C-466,,,,natural
+SIN-M-473,Recreativo Mirador de Canal,Canal,6,6,Canalense,W,S,M,,Recreativo Mirador de Canal,True,generated,,,first,men,SIN-C-467,,,,natural
+SIN-M-474,FC Olimpia de Arena,Arena,6,6,Canalense,W,M,M,,FC Olimpia de Arena,True,generated,,,first,men,SIN-C-468,,,,natural
+SIN-M-475,Gimnástica Cordillera de Arena,Arena,6,6,Canalense,W,S,M,,Gimnástica Cordillera de Arena,True,generated,,,first,men,SIN-C-469,,,,natural
+SIN-M-476,Gimnástica Pioneros de Canal,Canal,6,7,Canalense,W,P,M,,Gimnástica Pioneros de Canal,True,generated,,,first,men,SIN-C-470,,,,natural
+SIN-M-477,Racing Unión de Canal,Canal,6,7,Canalense,W,P,M,,Racing Unión de Canal,True,generated,,,first,men,SIN-C-471,,,,natural
+SIN-M-478,Racing Lago de Arena,Arena,6,7,Canalense,W,S,M,,Racing Lago de Arena,True,generated,,,first,men,SIN-C-472,,,,natural
+SIN-M-479,UD Bravura de Arena,Arena,6,7,Canalense,W,S,M,,UD Bravura de Arena,True,generated,,,first,men,SIN-C-473,,,,natural
+SIN-M-480,Gimnástica Concordia de Arena,Arena,6,7,Canalense,W,P,M,,Gimnástica Concordia de Arena,True,generated,,,first,men,SIN-C-474,,,,natural
+SIN-M-481,Sporting Victoria de Canal,Canal,6,7,Canalense,W,P,M,,Sporting Victoria de Canal,True,generated,,,first,men,SIN-C-475,,,,natural
+SIN-M-482,Recreativo Bravura de Arena,Arena,6,7,Canalense,W,P,M,,Recreativo Bravura de Arena,True,generated,,,first,men,SIN-C-476,,,,natural
+SIN-M-483,SD Águila de Canal,Canal,6,7,Canalense,W,P,M,,SD Águila de Canal,True,generated,,,first,men,SIN-C-477,,,,natural
+SIN-M-484,Sporting Horizonte de Canal,Canal,6,7,Canalense,W,M,M,,Sporting Horizonte de Canal,True,generated,,,first,men,SIN-C-478,,,,natural
+SIN-M-485,Racing Norte de Canal,Canal,6,7,Canalense,W,P,M,,Racing Norte de Canal,True,generated,,,first,men,SIN-C-479,,,,natural
+SIN-M-486,Unión Valle de Canal,Canal,6,7,Canalense,W,P,M,,Unión Valle de Canal,True,generated,,,first,men,SIN-C-480,,,,natural
+SIN-M-487,CD Mar de Canal,Canal,6,7,Canalense,W,P,M,,CD Mar de Canal,True,generated,,,first,men,SIN-C-481,,,,natural
+SIN-M-488,Deportivo Juventud de Arena,Arena,6,8,Canalense,W,M,M,,Deportivo Juventud de Arena,True,generated,,,first,men,SIN-C-482,,,,natural
+SIN-M-489,Recreativo Alborada de Canal,Canal,6,8,Canalense,W,P,M,,Recreativo Alborada de Canal,True,generated,,,first,men,SIN-C-483,,,,natural
+SIN-M-490,FC Amanecer de Canal,Canal,6,8,Canalense,W,P,M,,FC Amanecer de Canal,True,generated,,,first,men,SIN-C-484,,,,natural
+SIN-M-491,Gimnástica Horizonte de Canal,Canal,6,8,Canalense,W,S,M,,Gimnástica Horizonte de Canal,True,generated,,,first,men,SIN-C-485,,,,natural
+SIN-M-492,UD Mar de Hojaverde,Hojaverde,6,8,Canalense,W,S,M,,UD Mar de Hojaverde,True,generated,,,first,men,SIN-C-486,,,,natural
+SIN-M-493,SD Central de Hojaverde,Hojaverde,6,8,Canalense,W,S,M,,SD Central de Hojaverde,True,generated,,,first,men,SIN-C-487,,,,natural
+SIN-M-494,Cultural Sol de Hojaverde,Hojaverde,6,8,Canalense,W,S,M,,Cultural Sol de Hojaverde,True,generated,,,first,men,SIN-C-488,,,,natural
+SIN-M-495,AS Montaña de Arena,Arena,6,8,Canalense,W,P,M,,AS Montaña de Arena,True,generated,,,first,men,SIN-C-489,,,,natural
+SIN-M-496,Sporting Bravura de Hojaverde,Hojaverde,6,8,Canalense,W,S,M,,Sporting Bravura de Hojaverde,True,generated,,,first,men,SIN-C-490,,,,natural
+SIN-M-497,AS Cometa de Canal,Canal,6,8,Canalense,W,P,M,,AS Cometa de Canal,True,generated,,,first,men,SIN-C-491,,,,natural
+SIN-M-498,Unión Montaña de Arena,Arena,6,8,Canalense,W,P,M,,Unión Montaña de Arena,True,generated,,,first,men,SIN-C-492,,,,natural
+SIN-M-499,AFC Aurora de Canal,Canal,6,8,Canalense,W,M,M,,AFC Aurora de Canal,True,generated,,,first,men,SIN-C-493,,,,natural
+SIN-M-500,Racing Pioneros de Aromaflor,Aromaflor,6,9,Vetustense,W,P,M,,Racing Pioneros de Aromaflor,True,generated,,,first,men,SIN-C-494,,,,natural
+SIN-M-501,Cultural Cometa de Vetusta,Vetusta,6,9,Vetustense,W,S,M,,Cultural Cometa de Vetusta,True,generated,,,first,men,SIN-C-495,,,,natural
+SIN-M-502,Atlético Horizonte de Aromaflor,Aromaflor,6,9,Vetustense,W,S,M,,Atlético Horizonte de Aromaflor,True,generated,,,first,men,SIN-C-496,,,,natural
+SIN-M-503,Sporting Mirador de Aromaflor,Aromaflor,6,9,Vetustense,W,S,M,,Sporting Mirador de Aromaflor,True,generated,,,first,men,SIN-C-497,,,,natural
+SIN-M-504,Sporting Pioneros de Vetusta,Vetusta,6,9,Vetustense,W,S,M,,Sporting Pioneros de Vetusta,True,generated,,,first,men,SIN-C-498,,,,natural
+SIN-M-505,FC Aurora de Vetusta,Vetusta,6,9,Vetustense,W,P,M,,FC Aurora de Vetusta,True,generated,,,first,men,SIN-C-499,,,,natural
+SIN-M-506,UD Pioneros de Aromaflor,Aromaflor,6,9,Vetustense,W,P,M,,UD Pioneros de Aromaflor,True,generated,,,first,men,SIN-C-500,,,,natural
+SIN-M-507,Racing Renacer de Vetusta,Vetusta,6,9,Vetustense,W,P,M,,Racing Renacer de Vetusta,True,generated,,,first,men,SIN-C-501,,,,natural
+SIN-M-508,Racing Norte de Pirita,Pirita,6,9,Vetustense,W,M,M,,Racing Norte de Pirita,True,generated,,,first,men,SIN-C-502,,,,natural
+SIN-M-509,Deportivo Luna de Aromaflor,Aromaflor,6,9,Vetustense,W,S,M,,Deportivo Luna de Aromaflor,True,generated,,,first,men,SIN-C-503,,,,natural
+SIN-M-510,FC Halcones de Vetusta,Vetusta,6,9,Vetustense,W,P,M,,FC Halcones de Vetusta,True,generated,,,first,men,SIN-C-504,,,,natural
+SIN-M-511,Sporting Olímpico de Pirita,Pirita,6,9,Vetustense,W,P,M,,Sporting Olímpico de Pirita,True,generated,,,first,men,SIN-C-505,,,,natural
+SIN-M-512,CD Halcones de Aromaflor,Aromaflor,6,10,Vetustense,W,P,M,,CD Halcones de Aromaflor,True,generated,,,first,men,SIN-C-506,,,,natural
+SIN-M-513,AFC Cordillera de Vetusta,Vetusta,6,10,Vetustense,W,P,M,,AFC Cordillera de Vetusta,True,generated,,,first,men,SIN-C-507,,,,natural
+SIN-M-514,Unión Río de Vetusta,Vetusta,6,10,Vetustense,W,P,M,,Unión Río de Vetusta,True,generated,,,first,men,SIN-C-508,,,,natural
+SIN-M-515,Atlético Torre de Aromaflor,Aromaflor,6,10,Vetustense,W,S,M,,Atlético Torre de Aromaflor,True,generated,,,first,men,SIN-C-509,,,,natural
+SIN-M-516,UD Real de Aromaflor,Aromaflor,6,10,Vetustense,W,S,M,,UD Real de Aromaflor,True,generated,,,first,men,SIN-C-510,,,,natural
+SIN-M-517,Deportivo Central de Aromaflor,Aromaflor,6,10,Vetustense,W,P,M,,Deportivo Central de Aromaflor,True,generated,,,first,men,SIN-C-511,,,,natural
+SIN-M-518,Deportivo Trébol de Pirita,Pirita,6,10,Vetustense,W,M,M,,Deportivo Trébol de Pirita,True,generated,,,first,men,SIN-C-512,,,,natural
+SIN-M-519,CD Esperanza de Pirita,Pirita,6,10,Vetustense,W,M,M,,CD Esperanza de Pirita,True,generated,,,first,men,SIN-C-513,,,,natural
+SIN-M-520,Cultural Real de Aromaflor,Aromaflor,6,10,Vetustense,W,P,M,,Cultural Real de Aromaflor,True,generated,,,first,men,SIN-C-514,,,,natural
+SIN-M-521,Unión Juventud de Aromaflor,Aromaflor,6,10,Vetustense,W,P,M,,Unión Juventud de Aromaflor,True,generated,,,first,men,SIN-C-515,,,,natural
+SIN-M-522,Recreativo Mar de Aromaflor,Aromaflor,6,10,Vetustense,W,P,M,,Recreativo Mar de Aromaflor,True,generated,,,first,men,SIN-C-516,,,,natural
+SIN-M-523,Recreativo Torre de Aromaflor,Aromaflor,6,10,Vetustense,W,M,M,,Recreativo Torre de Aromaflor,True,generated,,,first,men,SIN-C-517,,,,natural
+SIN-M-524,Racing Concordia de Aromaflor,Aromaflor,6,11,Vetustense,W,M,M,,Racing Concordia de Aromaflor,True,generated,,,first,men,SIN-C-518,,,,natural
+SIN-M-525,AS Olimpia de Pirita,Pirita,6,11,Vetustense,W,P,M,,AS Olimpia de Pirita,True,generated,,,first,men,SIN-C-519,,,,natural
+SIN-M-526,Deportivo Norte de Vetusta,Vetusta,6,11,Vetustense,W,S,M,,Deportivo Norte de Vetusta,True,generated,,,first,men,SIN-C-520,,,,natural
+SIN-M-527,Racing Sol de Aromaflor,Aromaflor,6,11,Vetustense,W,M,M,,Racing Sol de Aromaflor,True,generated,,,first,men,SIN-C-521,,,,natural
+SIN-M-528,AFC Río de Pirita,Pirita,6,11,Vetustense,W,P,M,,AFC Río de Pirita,True,generated,,,first,men,SIN-C-522,,,,natural
+SIN-M-529,Racing Fénix de Aromaflor,Aromaflor,6,11,Vetustense,W,P,M,,Racing Fénix de Aromaflor,True,generated,,,first,men,SIN-C-523,,,,natural
+SIN-M-530,CD Pioneros de Pirita,Pirita,6,11,Vetustense,W,P,M,,CD Pioneros de Pirita,True,generated,,,first,men,SIN-C-524,,,,natural
+SIN-M-531,UD Amanecer de Aromaflor,Aromaflor,6,11,Vetustense,W,P,M,,UD Amanecer de Aromaflor,True,generated,,,first,men,SIN-C-525,,,,natural
+SIN-M-532,AFC Amanecer de Pirita,Pirita,6,11,Vetustense,W,M,M,,AFC Amanecer de Pirita,True,generated,,,first,men,SIN-C-526,,,,natural
+SIN-M-533,Atlético Esperanza de Pirita,Pirita,6,11,Vetustense,W,P,M,,Atlético Esperanza de Pirita,True,generated,,,first,men,SIN-C-527,,,,natural
+SIN-M-534,FC Bosque de Vetusta,Vetusta,6,11,Vetustense,W,S,M,,FC Bosque de Vetusta,True,generated,,,first,men,SIN-C-528,,,,natural
+SIN-M-535,Sporting Viento de Aromaflor,Aromaflor,6,11,Vetustense,W,M,M,,Sporting Viento de Aromaflor,True,generated,,,first,men,SIN-C-529,,,,natural
+SIN-M-536,Gimnástica Esperanza de Pirita,Pirita,6,12,Vetustense,W,P,M,,Gimnástica Esperanza de Pirita,True,generated,,,first,men,SIN-C-530,,,,natural
+SIN-M-537,Deportivo Bosque de Pirita,Pirita,6,12,Vetustense,W,M,M,,Deportivo Bosque de Pirita,True,generated,,,first,men,SIN-C-531,,,,natural
+SIN-M-538,Unión Altavista de Aromaflor,Aromaflor,6,12,Vetustense,W,M,M,,Unión Altavista de Aromaflor,True,generated,,,first,men,SIN-C-532,,,,natural
+SIN-M-539,Atlético Centenario de Aromaflor,Aromaflor,6,12,Vetustense,W,S,M,,Atlético Centenario de Aromaflor,True,generated,,,first,men,SIN-C-533,,,,natural
+SIN-M-540,Sporting Bosque de Pirita,Pirita,6,12,Vetustense,W,P,M,,Sporting Bosque de Pirita,True,generated,,,first,men,SIN-C-534,,,,natural
+SIN-M-541,Deportivo Fénix de Vetusta,Vetusta,6,12,Vetustense,W,P,M,,Deportivo Fénix de Vetusta,True,generated,,,first,men,SIN-C-535,,,,natural
+SIN-M-542,Cultural Fénix de Aromaflor,Aromaflor,6,12,Vetustense,W,M,M,,Cultural Fénix de Aromaflor,True,generated,,,first,men,SIN-C-536,,,,natural
+SIN-M-543,Atlético Olimpia de Vetusta,Vetusta,6,12,Vetustense,W,S,M,,Atlético Olimpia de Vetusta,True,generated,,,first,men,SIN-C-537,,,,natural
+SIN-M-544,UD Montaña de Pirita,Pirita,6,12,Vetustense,W,S,M,,UD Montaña de Pirita,True,generated,,,first,men,SIN-C-538,,,,natural
+SIN-M-545,AS Halcones de Aromaflor,Aromaflor,6,12,Vetustense,W,S,M,,AS Halcones de Aromaflor,True,generated,,,first,men,SIN-C-539,,,,natural
+SIN-M-546,UD Olímpico de Pirita,Pirita,6,12,Vetustense,W,P,M,,UD Olímpico de Pirita,True,generated,,,first,men,SIN-C-540,,,,natural
+SIN-M-547,Cultural Victoria de Pirita,Pirita,6,12,Vetustense,W,P,M,,Cultural Victoria de Pirita,True,generated,,,first,men,SIN-C-541,,,,natural
+SIN-M-548,SD Cometa de Zona Sobrevivir,Zona Sobrevivir,6,13,Septentrional e Insular,W,P,M,,SD Cometa de Zona Sobrevivir,True,generated,,,first,men,SIN-C-542,,,,natural
+SIN-M-549,SD Águila de Nenúfar,Nenúfar,6,13,Septentrional e Insular,W,M,M,,SD Águila de Nenúfar,True,generated,,,first,men,SIN-C-543,,,,natural
+SIN-M-550,AFC Aurora de Zona Descanso,Zona Descanso,6,13,Septentrional e Insular,W,P,M,,AFC Aurora de Zona Descanso,True,generated,,,first,men,SIN-C-544,,,,natural
+SIN-M-551,Gimnástica Hércules de Chocovine,Chocovine,6,13,Septentrional e Insular,W,M,M,,Gimnástica Hércules de Chocovine,True,generated,,,first,men,SIN-C-545,,,,natural
+SIN-M-552,Atlético Pioneros de Estación Verde,Estación Verde,6,13,Septentrional e Insular,W,P,M,,Atlético Pioneros de Estación Verde,True,generated,,,first,men,SIN-C-546,,,,natural
+SIN-M-553,Recreativo Norte de Zona Combate,Zona Combate,6,13,Septentrional e Insular,W,P,M,,Recreativo Norte de Zona Combate,True,generated,,,first,men,SIN-C-547,,,,natural
+SIN-M-554,Atlético Pioneros de Chocovine,Chocovine,6,13,Septentrional e Insular,W,S,M,,Atlético Pioneros de Chocovine,True,generated,,,first,men,SIN-C-548,,,,natural
+SIN-M-555,AFC Bosque de Nenúfar,Nenúfar,6,13,Septentrional e Insular,W,P,M,,AFC Bosque de Nenúfar,True,generated,,,first,men,SIN-C-549,,,,natural
+SIN-M-556,Unión Halcones de Zona Combate,Zona Combate,6,13,Septentrional e Insular,W,S,M,,Unión Halcones de Zona Combate,True,generated,,,first,men,SIN-C-550,,,,natural
+SIN-M-557,AFC Lago de Zona Descanso,Zona Descanso,6,13,Septentrional e Insular,W,P,M,,AFC Lago de Zona Descanso,True,generated,,,first,men,SIN-C-551,,,,natural
+SIN-M-558,SD Aurora de Zona Sobrevivir,Zona Sobrevivir,6,13,Septentrional e Insular,W,P,M,,SD Aurora de Zona Sobrevivir,True,generated,,,first,men,SIN-C-552,,,,natural
+SIN-M-559,Recreativo Mirador de Nenúfar,Nenúfar,6,13,Septentrional e Insular,W,S,M,,Recreativo Mirador de Nenúfar,True,generated,,,first,men,SIN-C-553,,,,natural
+SIN-M-560,Sporting Victoria de Zona Descanso,Zona Descanso,6,14,Septentrional e Insular,W,P,M,,Sporting Victoria de Zona Descanso,True,generated,,,first,men,SIN-C-554,,,,natural
+SIN-M-561,UD Mirador de Refugio,Refugio,6,14,Septentrional e Insular,W,M,M,,UD Mirador de Refugio,True,generated,,,first,men,SIN-C-555,,,,natural
+SIN-M-562,Sporting Altavista de Chocovine,Chocovine,6,14,Septentrional e Insular,W,S,M,,Sporting Altavista de Chocovine,True,generated,,,first,men,SIN-C-556,,,,natural
+SIN-M-563,Deportivo Montaña de Zona Descanso,Zona Descanso,6,14,Septentrional e Insular,W,S,M,,Deportivo Montaña de Zona Descanso,True,generated,,,first,men,SIN-C-557,,,,natural
+SIN-M-564,SD Viento de Chocovine,Chocovine,6,14,Septentrional e Insular,W,P,M,,SD Viento de Chocovine,True,generated,,,first,men,SIN-C-558,,,,natural
+SIN-M-565,Gimnástica Olimpia de Puntaneva,Puntaneva,6,14,Septentrional e Insular,W,M,M,,Gimnástica Olimpia de Puntaneva,True,generated,,,first,men,SIN-C-559,,,,artificial
+SIN-M-566,SD Águila de Zona Sobrevivir,Zona Sobrevivir,6,14,Septentrional e Insular,W,P,M,,SD Águila de Zona Sobrevivir,True,generated,,,first,men,SIN-C-560,,,,natural
+SIN-M-567,FC Aurora de Zona Sobrevivir,Zona Sobrevivir,6,14,Septentrional e Insular,W,P,M,,FC Aurora de Zona Sobrevivir,True,generated,,,first,men,SIN-C-561,,,,natural
+SIN-M-568,AS Mar de Zona Descanso,Zona Descanso,6,14,Septentrional e Insular,W,P,M,,AS Mar de Zona Descanso,True,generated,,,first,men,SIN-C-562,,,,natural
+SIN-M-569,Recreativo Lago de Chocovine,Chocovine,6,14,Septentrional e Insular,W,S,M,,Recreativo Lago de Chocovine,True,generated,,,first,men,SIN-C-563,,,,natural
+SIN-M-570,Gimnástica Olimpia de Zona Descanso,Zona Descanso,6,14,Septentrional e Insular,W,P,M,,Gimnástica Olimpia de Zona Descanso,True,generated,,,first,men,SIN-C-564,,,,natural
+SIN-M-571,Sporting Granito de Zona Sobrevivir,Zona Sobrevivir,6,14,Septentrional e Insular,W,P,M,,Sporting Granito de Zona Sobrevivir,True,generated,,,first,men,SIN-C-565,,,,natural
+SIN-M-572,SD Real de Estación Verde,Estación Verde,6,15,Septentrional e Insular,W,P,M,,SD Real de Estación Verde,True,generated,,,first,men,SIN-C-566,,,,natural
+SIN-M-573,Racing Concordia de Refugio,Refugio,6,15,Septentrional e Insular,W,M,M,,Racing Concordia de Refugio,True,generated,,,first,men,SIN-C-567,,,,natural
+SIN-M-574,Unión Águila de Zona Descanso,Zona Descanso,6,15,Septentrional e Insular,W,P,M,,Unión Águila de Zona Descanso,True,generated,,,first,men,SIN-C-568,,,,natural
+SIN-M-575,CD Halcones de Zona Descanso,Zona Descanso,6,15,Septentrional e Insular,W,P,M,,CD Halcones de Zona Descanso,True,generated,,,first,men,SIN-C-569,,,,natural
+SIN-M-576,SD Águila de Refugio,Refugio,6,15,Septentrional e Insular,W,P,M,,SD Águila de Refugio,True,generated,,,first,men,SIN-C-570,,,,natural
+SIN-M-577,Atlético Real de Puntaneva,Puntaneva,6,15,Septentrional e Insular,W,M,M,,Atlético Real de Puntaneva,True,generated,,,first,men,SIN-C-571,,,,artificial
+SIN-M-578,CD Hércules de Refugio,Refugio,6,15,Septentrional e Insular,W,P,M,,CD Hércules de Refugio,True,generated,,,first,men,SIN-C-572,,,,natural
+SIN-M-579,FC Norte de Zona Descanso,Zona Descanso,6,15,Septentrional e Insular,W,M,M,,FC Norte de Zona Descanso,True,generated,,,first,men,SIN-C-573,,,,natural
+SIN-M-580,Unión Cometa de Nenúfar,Nenúfar,6,15,Septentrional e Insular,W,P,M,,Unión Cometa de Nenúfar,True,generated,,,first,men,SIN-C-574,,,,natural
+SIN-M-581,Racing Cometa de Puntaneva,Puntaneva,6,15,Septentrional e Insular,W,M,M,,Racing Cometa de Puntaneva,True,generated,,,first,men,SIN-C-575,,,,artificial
+SIN-M-582,Gimnástica Real de Zona Descanso,Zona Descanso,6,15,Septentrional e Insular,W,P,M,,Gimnástica Real de Zona Descanso,True,generated,,,first,men,SIN-C-576,,,,natural
+SIN-M-583,CD Estrella de Puntaneva,Puntaneva,6,15,Septentrional e Insular,W,P,M,,CD Estrella de Puntaneva,True,generated,,,first,men,SIN-C-577,,,,artificial
+SIN-M-584,AFC Renacer de Zona Sobrevivir,Zona Sobrevivir,6,16,Septentrional e Insular,W,P,M,,AFC Renacer de Zona Sobrevivir,True,generated,,,first,men,SIN-C-578,,,,natural
+SIN-M-585,Unión Valle de Zona Combate,Zona Combate,6,16,Septentrional e Insular,W,S,M,,Unión Valle de Zona Combate,True,generated,,,first,men,SIN-C-579,,,,natural
+SIN-M-586,Deportivo Unión de Nenúfar,Nenúfar,6,16,Septentrional e Insular,W,M,M,,Deportivo Unión de Nenúfar,True,generated,,,first,men,SIN-C-580,,,,natural
+SIN-M-587,Atlético Valle de Nenúfar,Nenúfar,6,16,Septentrional e Insular,W,P,M,,Atlético Valle de Nenúfar,True,generated,,,first,men,SIN-C-581,,,,natural
+SIN-M-588,Cultural Pioneros de Nenúfar,Nenúfar,6,16,Septentrional e Insular,W,S,M,,Cultural Pioneros de Nenúfar,True,generated,,,first,men,SIN-C-582,,,,natural
+SIN-M-589,Atlético Hércules de Nenúfar,Nenúfar,6,16,Septentrional e Insular,W,M,M,,Atlético Hércules de Nenúfar,True,generated,,,first,men,SIN-C-583,,,,natural
+SIN-M-590,Gimnástica Valle de Chocovine,Chocovine,6,16,Septentrional e Insular,W,P,M,,Gimnástica Valle de Chocovine,True,generated,,,first,men,SIN-C-584,,,,natural
+SIN-M-591,AFC Esperanza de Chocovine,Chocovine,6,16,Septentrional e Insular,W,S,M,,AFC Esperanza de Chocovine,True,generated,,,first,men,SIN-C-585,,,,natural
+SIN-M-592,Atlético Centenario de Zona Descanso,Zona Descanso,6,16,Septentrional e Insular,W,S,M,,Atlético Centenario de Zona Descanso,True,generated,,,first,men,SIN-C-586,,,,natural
+SIN-M-593,AFC Bosque de Chocovine,Chocovine,6,16,Septentrional e Insular,W,M,M,,AFC Bosque de Chocovine,True,generated,,,first,men,SIN-C-587,,,,natural
+SIN-M-594,Atlético Montaña de Zona Sobrevivir,Zona Sobrevivir,6,16,Septentrional e Insular,W,P,M,,Atlético Montaña de Zona Sobrevivir,True,generated,,,first,men,SIN-C-588,,,,natural
+SIN-M-595,Cultural Central de Estación Verde,Estación Verde,6,16,Septentrional e Insular,W,P,M,,Cultural Central de Estación Verde,True,generated,,,first,men,SIN-C-589,,,,natural
+SIN-M-596,SD Aurora de Corazón,Corazón,6,17,Corazonense,E,M,M,,SD Aurora de Corazón,True,generated,,,first,men,SIN-C-590,,,,natural
+SIN-M-597,Sporting Esperanza de Corazón,Corazón,6,17,Corazonense,E,S,M,,Sporting Esperanza de Corazón,True,generated,,,first,men,SIN-C-591,,,,natural
+SIN-M-598,Sporting Río de Corazón,Corazón,6,17,Corazonense,E,M,M,,Sporting Río de Corazón,True,generated,,,first,men,SIN-C-592,,,,natural
+SIN-M-599,Atlético Hércules de Majolica,Majolica,6,17,Corazonense,E,S,M,,Atlético Hércules de Majolica,True,generated,,,first,men,SIN-C-593,,,,natural
+SIN-M-600,FC Horizonte de Cueva Esmeralda,Cueva Esmeralda,6,17,Corazonense,E,M,M,,FC Horizonte de Cueva Esmeralda,True,generated,,,first,men,SIN-C-594,,,,natural
+SIN-M-601,Racing Valle de Majolica,Majolica,6,17,Corazonense,E,S,M,,Racing Valle de Majolica,True,generated,,,first,men,SIN-C-595,,,,natural
+SIN-M-602,Recreativo Lago de Cueva Esmeralda,Cueva Esmeralda,6,17,Corazonense,E,M,M,,Recreativo Lago de Cueva Esmeralda,True,generated,,,first,men,SIN-C-596,,,,natural
+SIN-M-603,Unión Águila de Corazón,Corazón,6,17,Corazonense,E,M,M,,Unión Águila de Corazón,True,generated,,,first,men,SIN-C-597,,,,natural
+SIN-M-604,Recreativo Cometa de Cueva Esmeralda,Cueva Esmeralda,6,17,Corazonense,E,S,M,,Recreativo Cometa de Cueva Esmeralda,True,generated,,,first,men,SIN-C-598,,,,natural
+SIN-M-605,Racing Lago de Cueva Esmeralda,Cueva Esmeralda,6,17,Corazonense,E,S,M,,Racing Lago de Cueva Esmeralda,True,generated,,,first,men,SIN-C-599,,,,natural
+SIN-M-606,Atlético Central de Cueva Esmeralda,Cueva Esmeralda,6,17,Corazonense,E,P,M,,Atlético Central de Cueva Esmeralda,True,generated,,,first,men,SIN-C-600,,,,natural
+SIN-M-607,Gimnástica Granito de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,S,M,,Gimnástica Granito de Cueva Esmeralda,True,generated,,,first,men,SIN-C-601,,,,natural
+SIN-M-608,AS Sol de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,P,M,,AS Sol de Cueva Esmeralda,True,generated,,,first,men,SIN-C-602,,,,natural
+SIN-M-609,Deportivo Mirador de Corazón,Corazón,6,18,Corazonense,E,P,M,,Deportivo Mirador de Corazón,True,generated,,,first,men,SIN-C-603,,,,natural
+SIN-M-610,Deportivo Trébol de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,M,M,,Deportivo Trébol de Cueva Esmeralda,True,generated,,,first,men,SIN-C-604,,,,natural
+SIN-M-611,CD Viento de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,P,M,,CD Viento de Cueva Esmeralda,True,generated,,,first,men,SIN-C-605,,,,natural
+SIN-M-612,FC Viento de Corazón,Corazón,6,18,Corazonense,E,M,M,,FC Viento de Corazón,True,generated,,,first,men,SIN-C-606,,,,natural
+SIN-M-613,Deportivo Centenario de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,S,M,,Deportivo Centenario de Cueva Esmeralda,True,generated,,,first,men,SIN-C-607,,,,natural
+SIN-M-614,UD Bosque de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,M,M,,UD Bosque de Cueva Esmeralda,True,generated,,,first,men,SIN-C-608,,,,natural
+SIN-M-615,Racing Hércules de Corazón,Corazón,6,18,Corazonense,E,S,M,,Racing Hércules de Corazón,True,generated,,,first,men,SIN-C-609,,,,natural
+SIN-M-616,Sporting Montaña de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,P,M,,Sporting Montaña de Cueva Esmeralda,True,generated,,,first,men,SIN-C-610,,,,natural
+SIN-M-617,Sporting Luna de Majolica,Majolica,6,18,Corazonense,E,P,M,,Sporting Luna de Majolica,True,generated,,,first,men,SIN-C-611,,,,natural
+SIN-M-618,FC Mar de Cueva Esmeralda,Cueva Esmeralda,6,18,Corazonense,E,M,M,,FC Mar de Cueva Esmeralda,True,generated,,,first,men,SIN-C-612,,,,natural
+SIN-M-619,FC Luna de Corazón,Corazón,6,19,Corazonense,E,M,M,,FC Luna de Corazón,True,generated,,,first,men,SIN-C-613,,,,natural
+SIN-M-620,Unión Renacer de Cueva Esmeralda,Cueva Esmeralda,6,19,Corazonense,E,P,M,,Unión Renacer de Cueva Esmeralda,True,generated,,,first,men,SIN-C-614,,,,natural
+SIN-M-621,Unión Fénix de Corazón,Corazón,6,19,Corazonense,E,S,M,,Unión Fénix de Corazón,True,generated,,,first,men,SIN-C-615,,,,natural
+SIN-M-622,UD Victoria de Majolica,Majolica,6,19,Corazonense,E,S,M,,UD Victoria de Majolica,True,generated,,,first,men,SIN-C-616,,,,natural
+SIN-M-623,AFC Fénix de Majolica,Majolica,6,19,Corazonense,E,P,M,,AFC Fénix de Majolica,True,generated,,,first,men,SIN-C-617,,,,natural
+SIN-M-624,CD Victoria de Cueva Esmeralda,Cueva Esmeralda,6,19,Corazonense,E,P,M,,CD Victoria de Cueva Esmeralda,True,generated,,,first,men,SIN-C-618,,,,natural
+SIN-M-625,AFC Olimpia de Majolica,Majolica,6,19,Corazonense,E,S,M,,AFC Olimpia de Majolica,True,generated,,,first,men,SIN-C-619,,,,natural
+SIN-M-626,FC Torre de Corazón,Corazón,6,19,Corazonense,E,P,M,,FC Torre de Corazón,True,generated,,,first,men,SIN-C-620,,,,natural
+SIN-M-627,Cultural Esperanza de Majolica,Majolica,6,19,Corazonense,E,M,M,,Cultural Esperanza de Majolica,True,generated,,,first,men,SIN-C-621,,,,natural
+SIN-M-628,Sporting Torre de Cueva Esmeralda,Cueva Esmeralda,6,19,Corazonense,E,P,M,,Sporting Torre de Cueva Esmeralda,True,generated,,,first,men,SIN-C-622,,,,natural
+SIN-M-629,Racing Luna de Cueva Esmeralda,Cueva Esmeralda,6,19,Corazonense,E,M,M,,Racing Luna de Cueva Esmeralda,True,generated,,,first,men,SIN-C-623,,,,natural
+SIN-M-630,Recreativo Cometa de Majolica,Majolica,6,19,Corazonense,E,P,M,,Recreativo Cometa de Majolica,True,generated,,,first,men,SIN-C-624,,,,natural
+SIN-M-631,CD Montaña de Majolica,Majolica,6,20,Corazonense,E,P,M,,CD Montaña de Majolica,True,generated,,,first,men,SIN-C-625,,,,natural
+SIN-M-632,AS Fénix de Corazón,Corazón,6,20,Corazonense,E,S,M,,AS Fénix de Corazón,True,generated,,,first,men,SIN-C-626,,,,natural
+SIN-M-633,UD Águila de Corazón,Corazón,6,20,Corazonense,E,M,M,,UD Águila de Corazón,True,generated,,,first,men,SIN-C-627,,,,natural
+SIN-M-634,Gimnástica Concordia de Corazón,Corazón,6,20,Corazonense,E,S,M,,Gimnástica Concordia de Corazón,True,generated,,,first,men,SIN-C-628,,,,natural
+SIN-M-635,Atlético Valle de Majolica,Majolica,6,20,Corazonense,E,S,M,,Atlético Valle de Majolica,True,generated,,,first,men,SIN-C-629,,,,natural
+SIN-M-636,Atlético Bosque de Cueva Esmeralda,Cueva Esmeralda,6,20,Corazonense,E,S,M,,Atlético Bosque de Cueva Esmeralda,True,generated,,,first,men,SIN-C-630,,,,natural
+SIN-M-637,CD Mirador de Majolica,Majolica,6,20,Corazonense,E,P,M,,CD Mirador de Majolica,True,generated,,,first,men,SIN-C-631,,,,natural
+SIN-M-638,Racing Lago de Corazón,Corazón,6,20,Corazonense,E,P,M,,Racing Lago de Corazón,True,generated,,,first,men,SIN-C-632,,,,natural
+SIN-M-639,Gimnástica Cordillera de Cueva Esmeralda,Cueva Esmeralda,6,20,Corazonense,E,M,M,,Gimnástica Cordillera de Cueva Esmeralda,True,generated,,,first,men,SIN-C-633,,,,natural
+SIN-M-640,Gimnástica Juventud de Cueva Esmeralda,Cueva Esmeralda,6,20,Corazonense,E,P,M,,Gimnástica Juventud de Cueva Esmeralda,True,generated,,,first,men,SIN-C-634,,,,natural
+SIN-M-641,Racing Aurora de Corazón,Corazón,6,20,Corazonense,E,P,M,,Racing Aurora de Corazón,True,generated,,,first,men,SIN-C-635,,,,natural
+SIN-M-642,Recreativo Horizonte de Corazón,Corazón,6,20,Corazonense,E,P,M,,Recreativo Horizonte de Corazón,True,generated,,,first,men,SIN-C-636,,,,natural
+SIN-M-643,FC Mar de Sosiego,Sosiego,6,21,Rocavelense,E,S,M,,FC Mar de Sosiego,True,generated,,,first,men,SIN-C-637,,,,natural
+SIN-M-644,Deportivo Real de Sosiego,Sosiego,6,21,Rocavelense,E,M,M,,Deportivo Real de Sosiego,True,generated,,,first,men,SIN-C-638,,,,natural
+SIN-M-645,AFC Bravura de Caelestis,Caelestis,6,21,Rocavelense,E,S,M,,AFC Bravura de Caelestis,True,generated,,,first,men,SIN-C-639,,,,natural
+SIN-M-646,Cultural Torre de Caelestis,Caelestis,6,21,Rocavelense,E,P,M,,Cultural Torre de Caelestis,True,generated,,,first,men,SIN-C-640,,,,natural
+SIN-M-647,SD Granito de Rocavelo,Rocavelo,6,21,Rocavelense,E,M,M,,SD Granito de Rocavelo,True,generated,,,first,men,SIN-C-641,,,,natural
+SIN-M-648,Cultural Cordillera de Sosiego,Sosiego,6,21,Rocavelense,E,P,M,,Cultural Cordillera de Sosiego,True,generated,,,first,men,SIN-C-642,,,,natural
+SIN-M-649,Unión Montaña de Rocavelo,Rocavelo,6,21,Rocavelense,E,M,M,,Unión Montaña de Rocavelo,True,generated,,,first,men,SIN-C-643,,,,natural
+SIN-M-650,CD Cometa de Sosiego,Sosiego,6,21,Rocavelense,E,P,M,,CD Cometa de Sosiego,True,generated,,,first,men,SIN-C-644,,,,natural
+SIN-M-651,Cultural Victoria de Caelestis,Caelestis,6,21,Rocavelense,E,P,M,,Cultural Victoria de Caelestis,True,generated,,,first,men,SIN-C-645,,,,natural
+SIN-M-652,Recreativo Trébol de Rocavelo,Rocavelo,6,21,Rocavelense,E,S,M,,Recreativo Trébol de Rocavelo,True,generated,,,first,men,SIN-C-646,,,,natural
+SIN-M-653,AFC Águila de Sosiego,Sosiego,6,21,Rocavelense,E,S,M,,AFC Águila de Sosiego,True,generated,,,first,men,SIN-C-647,,,,natural
+SIN-M-654,Racing Mar de Sosiego,Sosiego,6,21,Rocavelense,E,S,M,,Racing Mar de Sosiego,True,generated,,,first,men,SIN-C-648,,,,natural
+SIN-M-655,Recreativo Sol de Caelestis,Caelestis,6,22,Rocavelense,E,P,M,,Recreativo Sol de Caelestis,True,generated,,,first,men,SIN-C-649,,,,natural
+SIN-M-656,AS Renacer de Rocavelo,Rocavelo,6,22,Rocavelense,E,S,M,,AS Renacer de Rocavelo,True,generated,,,first,men,SIN-C-650,,,,natural
+SIN-M-657,Deportivo Bravura de Sosiego,Sosiego,6,22,Rocavelense,E,P,M,,Deportivo Bravura de Sosiego,True,generated,,,first,men,SIN-C-651,,,,natural
+SIN-M-658,Cultural Altavista de Caelestis,Caelestis,6,22,Rocavelense,E,M,M,,Cultural Altavista de Caelestis,True,generated,,,first,men,SIN-C-652,,,,natural
+SIN-M-659,Atlético Aurora de Rocavelo,Rocavelo,6,22,Rocavelense,E,P,M,,Atlético Aurora de Rocavelo,True,generated,,,first,men,SIN-C-653,,,,natural
+SIN-M-660,Racing Halcones de Rocavelo,Rocavelo,6,22,Rocavelense,E,S,M,,Racing Halcones de Rocavelo,True,generated,,,first,men,SIN-C-654,,,,natural
+SIN-M-661,Racing Hércules de Rocavelo,Rocavelo,6,22,Rocavelense,E,P,M,,Racing Hércules de Rocavelo,True,generated,,,first,men,SIN-C-655,,,,natural
+SIN-M-662,AFC Bravura de Sosiego,Sosiego,6,22,Rocavelense,E,P,M,,AFC Bravura de Sosiego,True,generated,,,first,men,SIN-C-656,,,,natural
+SIN-M-663,AS Unión de Sosiego,Sosiego,6,22,Rocavelense,E,M,M,,AS Unión de Sosiego,True,generated,,,first,men,SIN-C-657,,,,natural
+SIN-M-664,SD Olímpico de Caelestis,Caelestis,6,22,Rocavelense,E,P,M,,SD Olímpico de Caelestis,True,generated,,,first,men,SIN-C-658,,,,natural
+SIN-M-665,UD Estrella de Rocavelo,Rocavelo,6,22,Rocavelense,E,S,M,,UD Estrella de Rocavelo,True,generated,,,first,men,SIN-C-659,,,,natural
+SIN-M-666,Deportivo Aurora de Caelestis,Caelestis,6,22,Rocavelense,E,P,M,,Deportivo Aurora de Caelestis,True,generated,,,first,men,SIN-C-660,,,,natural
+SIN-M-667,SD Alborada de Rocavelo,Rocavelo,6,23,Rocavelense,E,P,M,,SD Alborada de Rocavelo,True,generated,,,first,men,SIN-C-661,,,,natural
+SIN-M-668,AFC Pioneros de Rocavelo,Rocavelo,6,23,Rocavelense,E,P,M,,AFC Pioneros de Rocavelo,True,generated,,,first,men,SIN-C-662,,,,natural
+SIN-M-669,Racing Fénix de Sosiego,Sosiego,6,23,Rocavelense,E,P,M,,Racing Fénix de Sosiego,True,generated,,,first,men,SIN-C-663,,,,natural
+SIN-M-670,Racing Renacer de Sosiego,Sosiego,6,23,Rocavelense,E,S,M,,Racing Renacer de Sosiego,True,generated,,,first,men,SIN-C-664,,,,natural
+SIN-M-671,Sporting Mirador de Caelestis,Caelestis,6,23,Rocavelense,E,P,M,,Sporting Mirador de Caelestis,True,generated,,,first,men,SIN-C-665,,,,natural
+SIN-M-672,Atlético Fénix de Caelestis,Caelestis,6,23,Rocavelense,E,P,M,,Atlético Fénix de Caelestis,True,generated,,,first,men,SIN-C-666,,,,natural
+SIN-M-673,AS Cometa de Sosiego,Sosiego,6,23,Rocavelense,E,S,M,,AS Cometa de Sosiego,True,generated,,,first,men,SIN-C-667,,,,natural
+SIN-M-674,Racing Olimpia de Sosiego,Sosiego,6,23,Rocavelense,E,S,M,,Racing Olimpia de Sosiego,True,generated,,,first,men,SIN-C-668,,,,natural
+SIN-M-675,Gimnástica Amanecer de Sosiego,Sosiego,6,23,Rocavelense,E,P,M,,Gimnástica Amanecer de Sosiego,True,generated,,,first,men,SIN-C-669,,,,natural
+SIN-M-676,Recreativo Unión de Sosiego,Sosiego,6,23,Rocavelense,E,S,M,,Recreativo Unión de Sosiego,True,generated,,,first,men,SIN-C-670,,,,natural
+SIN-M-677,CD Centenario de Caelestis,Caelestis,6,23,Rocavelense,E,P,M,,CD Centenario de Caelestis,True,generated,,,first,men,SIN-C-671,,,,natural
+SIN-M-678,Racing Esperanza de Sosiego,Sosiego,6,23,Rocavelense,E,S,M,,Racing Esperanza de Sosiego,True,generated,,,first,men,SIN-C-672,,,,natural
+SIN-M-679,Unión Águila de Rocavelo,Rocavelo,6,24,Rocavelense,E,P,M,,Unión Águila de Rocavelo,True,generated,,,first,men,SIN-C-673,,,,natural
+SIN-M-680,Cultural Aurora de Rocavelo,Rocavelo,6,24,Rocavelense,E,S,M,,Cultural Aurora de Rocavelo,True,generated,,,first,men,SIN-C-674,,,,natural
+SIN-M-681,UD Cordillera de Sosiego,Sosiego,6,24,Rocavelense,E,P,M,,UD Cordillera de Sosiego,True,generated,,,first,men,SIN-C-675,,,,natural
+SIN-M-682,AS Alborada de Rocavelo,Rocavelo,6,24,Rocavelense,E,P,M,,AS Alborada de Rocavelo,True,generated,,,first,men,SIN-C-676,,,,natural
+SIN-M-683,Recreativo Central de Sosiego,Sosiego,6,24,Rocavelense,E,P,M,,Recreativo Central de Sosiego,True,generated,,,first,men,SIN-C-677,,,,natural
+SIN-M-684,CD Halcones de Sosiego,Sosiego,6,24,Rocavelense,E,M,M,,CD Halcones de Sosiego,True,generated,,,first,men,SIN-C-678,,,,natural
+SIN-M-685,Deportivo Olímpico de Rocavelo,Rocavelo,6,24,Rocavelense,E,P,M,,Deportivo Olímpico de Rocavelo,True,generated,,,first,men,SIN-C-679,,,,natural
+SIN-M-686,CD Olimpia de Sosiego,Sosiego,6,24,Rocavelense,E,P,M,,CD Olimpia de Sosiego,True,generated,,,first,men,SIN-C-680,,,,natural
+SIN-M-687,Recreativo Unión de Caelestis,Caelestis,6,24,Rocavelense,E,P,M,,Recreativo Unión de Caelestis,True,generated,,,first,men,SIN-C-681,,,,natural
+SIN-M-688,AFC Unión de Rocavelo,Rocavelo,6,24,Rocavelense,E,P,M,,AFC Unión de Rocavelo,True,generated,,,first,men,SIN-C-682,,,,natural
+SIN-M-689,Sporting Fénix de Rocavelo,Rocavelo,6,24,Rocavelense,E,S,M,,Sporting Fénix de Rocavelo,True,generated,,,first,men,SIN-C-683,,,,natural
+SIN-M-690,AFC Concordia de Sosiego,Sosiego,6,24,Rocavelense,E,P,M,,AFC Concordia de Sosiego,True,generated,,,first,men,SIN-C-684,,,,natural
+SIN-M-691,CD Renacer de Pradera,Pradera,6,25,Praderense,E,P,M,,CD Renacer de Pradera,True,generated,,,first,men,SIN-C-685,,,,natural
+SIN-M-692,FC Central de Pradera,Pradera,6,25,Praderense,E,M,M,,FC Central de Pradera,True,generated,,,first,men,SIN-C-686,,,,natural
+SIN-M-693,Recreativo Concordia de Pradera,Pradera,6,25,Praderense,E,S,M,,Recreativo Concordia de Pradera,True,generated,,,first,men,SIN-C-687,,,,natural
+SIN-M-694,CD Torre de Pradera,Pradera,6,25,Praderense,E,P,M,,CD Torre de Pradera,True,generated,,,first,men,SIN-C-688,,,,natural
+SIN-M-695,Racing Mar de Pradera,Pradera,6,25,Praderense,E,P,M,,Racing Mar de Pradera,True,generated,,,first,men,SIN-C-689,,,,natural
+SIN-M-696,FC Norte de Pradera,Pradera,6,25,Praderense,E,P,M,,FC Norte de Pradera,True,generated,,,first,men,SIN-C-690,,,,natural
+SIN-M-697,SD Torre de Pradera,Pradera,6,25,Praderense,E,P,M,,SD Torre de Pradera,True,generated,,,first,men,SIN-C-691,,,,natural
+SIN-M-698,AS Centenario de Pradera,Pradera,6,25,Praderense,E,M,M,,AS Centenario de Pradera,True,generated,,,first,men,SIN-C-692,,,,natural
+SIN-M-699,Atlético Valle de Pradera,Pradera,6,25,Praderense,E,M,M,,Atlético Valle de Pradera,True,generated,,,first,men,SIN-C-693,,,,natural
+SIN-M-700,FC Victoria de Pradera,Pradera,6,25,Praderense,E,P,M,,FC Victoria de Pradera,True,generated,,,first,men,SIN-C-694,,,,natural
+SIN-M-701,Sporting Lago de Pradera,Pradera,6,25,Praderense,E,M,M,,Sporting Lago de Pradera,True,generated,,,first,men,SIN-C-695,,,,natural
+SIN-M-702,Unión Olímpico de Pradera,Pradera,6,25,Praderense,E,S,M,,Unión Olímpico de Pradera,True,generated,,,first,men,SIN-C-696,,,,natural
+SIN-M-703,Cultural Bosque de Pradera,Pradera,6,26,Praderense,E,P,M,,Cultural Bosque de Pradera,True,generated,,,first,men,SIN-C-697,,,,natural
+SIN-M-704,Gimnástica Concordia de Pradera,Pradera,6,26,Praderense,E,P,M,,Gimnástica Concordia de Pradera,True,generated,,,first,men,SIN-C-698,,,,natural
+SIN-M-705,CD Alborada de Pradera,Pradera,6,26,Praderense,E,S,M,,CD Alborada de Pradera,True,generated,,,first,men,SIN-C-699,,,,natural
+SIN-M-706,Racing Concordia de Pradera,Pradera,6,26,Praderense,E,P,M,,Racing Concordia de Pradera,True,generated,,,first,men,SIN-C-700,,,,natural
+SIN-M-707,Sporting Hércules de Pradera,Pradera,6,26,Praderense,E,P,M,,Sporting Hércules de Pradera,True,generated,,,first,men,SIN-C-701,,,,natural
+SIN-M-708,UD Luna de Pradera,Pradera,6,26,Praderense,E,P,M,,UD Luna de Pradera,True,generated,,,first,men,SIN-C-702,,,,natural
+SIN-M-709,UD Real de Pradera,Pradera,6,26,Praderense,E,P,M,,UD Real de Pradera,True,generated,,,first,men,SIN-C-703,,,,natural
+SIN-M-710,Recreativo Amanecer de Pradera,Pradera,6,26,Praderense,E,S,M,,Recreativo Amanecer de Pradera,True,generated,,,first,men,SIN-C-704,,,,natural
+SIN-M-711,Racing Luna de Pradera,Pradera,6,26,Praderense,E,P,M,,Racing Luna de Pradera,True,generated,,,first,men,SIN-C-705,,,,natural
+SIN-M-712,AFC Pioneros de Pradera,Pradera,6,26,Praderense,E,M,M,,AFC Pioneros de Pradera,True,generated,,,first,men,SIN-C-706,,,,natural
+SIN-M-713,Racing Sol de Pradera,Pradera,6,26,Praderense,E,P,M,,Racing Sol de Pradera,True,generated,,,first,men,SIN-C-707,,,,natural
+SIN-M-714,Sporting Cometa de Pradera,Pradera,6,26,Praderense,E,P,M,,Sporting Cometa de Pradera,True,generated,,,first,men,SIN-C-708,,,,natural
+SIN-M-715,Racing Olímpico de Pradera,Pradera,6,27,Praderense,E,M,M,,Racing Olímpico de Pradera,True,generated,,,first,men,SIN-C-709,,,,natural
+SIN-M-716,Gimnástica Real de Pradera,Pradera,6,27,Praderense,E,S,M,,Gimnástica Real de Pradera,True,generated,,,first,men,SIN-C-710,,,,natural
+SIN-M-717,AFC Alborada de Pradera,Pradera,6,27,Praderense,E,M,M,,AFC Alborada de Pradera,True,generated,,,first,men,SIN-C-711,,,,natural
+SIN-M-718,CD Sol de Pradera,Pradera,6,27,Praderense,E,P,M,,CD Sol de Pradera,True,generated,,,first,men,SIN-C-712,,,,natural
+SIN-M-719,Deportivo Luna de Pradera,Pradera,6,27,Praderense,E,S,M,,Deportivo Luna de Pradera,True,generated,,,first,men,SIN-C-713,,,,natural
+SIN-M-720,CD Concordia de Pradera,Pradera,6,27,Praderense,E,P,M,,CD Concordia de Pradera,True,generated,,,first,men,SIN-C-714,,,,natural
+SIN-M-721,Racing Amanecer de Pradera,Pradera,6,27,Praderense,E,P,M,,Racing Amanecer de Pradera,True,generated,,,first,men,SIN-C-715,,,,natural
+SIN-M-722,UD Halcones de Pradera,Pradera,6,27,Praderense,E,S,M,,UD Halcones de Pradera,True,generated,,,first,men,SIN-C-716,,,,natural
+SIN-M-723,Gimnástica Montaña de Pradera,Pradera,6,27,Praderense,E,M,M,,Gimnástica Montaña de Pradera,True,generated,,,first,men,SIN-C-717,,,,natural
+SIN-M-724,Recreativo Viento de Pradera,Pradera,6,27,Praderense,E,P,M,,Recreativo Viento de Pradera,True,generated,,,first,men,SIN-C-718,,,,natural
+SIN-M-725,Atlético Mirador de Pradera,Pradera,6,27,Praderense,E,P,M,,Atlético Mirador de Pradera,True,generated,,,first,men,SIN-C-719,,,,natural
+SIN-M-726,Unión Olimpia de Pradera,Pradera,6,27,Praderense,E,P,M,,Unión Olimpia de Pradera,True,generated,,,first,men,SIN-C-720,,,,natural
+SIN-M-727,Atlético Esperanza de Pradera,Pradera,6,28,Praderense,E,P,M,,Atlético Esperanza de Pradera,True,generated,,,first,men,SIN-C-721,,,,natural
+SIN-M-728,Atlético Águila de Pradera,Pradera,6,28,Praderense,E,P,M,,Atlético Águila de Pradera,True,generated,,,first,men,SIN-C-722,,,,natural
+SIN-M-729,Unión Cordillera de Pradera,Pradera,6,28,Praderense,E,P,M,,Unión Cordillera de Pradera,True,generated,,,first,men,SIN-C-723,,,,natural
+SIN-M-730,Gimnástica Cordillera de Pradera,Pradera,6,28,Praderense,E,S,M,,Gimnástica Cordillera de Pradera,True,generated,,,first,men,SIN-C-724,,,,natural
+SIN-M-731,SD Halcones de Pradera,Pradera,6,28,Praderense,E,P,M,,SD Halcones de Pradera,True,generated,,,first,men,SIN-C-725,,,,natural
+SIN-M-732,AS Río de Pradera,Pradera,6,28,Praderense,E,P,M,,AS Río de Pradera,True,generated,,,first,men,SIN-C-726,,,,natural
+SIN-M-733,SD Valle de Pradera,Pradera,6,28,Praderense,E,P,M,,SD Valle de Pradera,True,generated,,,first,men,SIN-C-727,,,,natural
+SIN-M-734,Gimnástica Torre de Pradera,Pradera,6,28,Praderense,E,P,M,,Gimnástica Torre de Pradera,True,generated,,,first,men,SIN-C-728,,,,natural
+SIN-M-735,FC Olimpia de Pradera,Pradera,6,28,Praderense,E,M,M,,FC Olimpia de Pradera,True,generated,,,first,men,SIN-C-729,,,,natural
+SIN-M-736,FC Olímpico de Pradera,Pradera,6,28,Praderense,E,P,M,,FC Olímpico de Pradera,True,generated,,,first,men,SIN-C-730,,,,natural
+SIN-M-737,AS Bosque de Pradera,Pradera,6,28,Praderense,E,M,M,,AS Bosque de Pradera,True,generated,,,first,men,SIN-C-731,,,,natural
+SIN-M-738,Sporting Estrella de Pradera,Pradera,6,28,Praderense,E,P,M,,Sporting Estrella de Pradera,True,generated,,,first,men,SIN-C-732,,,,natural
+SIN-M-739,Gimnástica Trébol de Marina,Marina,6,29,Marinense,E,M,M,,Gimnástica Trébol de Marina,True,generated,,,first,men,SIN-C-733,,,,natural
+SIN-M-740,AS Real de Amanecer,Amanecer,6,29,Marinense,E,P,M,,AS Real de Amanecer,True,generated,,,first,men,SIN-C-734,,,,natural
+SIN-M-741,FC Fénix de Camelia,Camelia,6,29,Marinense,E,P,M,,FC Fénix de Camelia,True,generated,,,first,men,SIN-C-735,,,,natural
+SIN-M-742,SD Mirador de Amanecer,Amanecer,6,29,Marinense,E,M,M,,SD Mirador de Amanecer,True,generated,,,first,men,SIN-C-736,,,,natural
+SIN-M-743,Cultural Altavista de Camelia,Camelia,6,29,Marinense,E,P,M,,Cultural Altavista de Camelia,True,generated,,,first,men,SIN-C-737,,,,natural
+SIN-M-744,AFC Cometa de Amanecer,Amanecer,6,29,Marinense,E,P,M,,AFC Cometa de Amanecer,True,generated,,,first,men,SIN-C-738,,,,natural
+SIN-M-745,AFC Pioneros de Marina,Marina,6,29,Marinense,E,P,M,,AFC Pioneros de Marina,True,generated,,,first,men,SIN-C-739,,,,natural
+SIN-M-746,UD Alborada de Marina,Marina,6,29,Marinense,E,S,M,,UD Alborada de Marina,True,generated,,,first,men,SIN-C-740,,,,natural
+SIN-M-747,Recreativo Luna de Camelia,Camelia,6,29,Marinense,E,S,M,,Recreativo Luna de Camelia,True,generated,,,first,men,SIN-C-741,,,,natural
+SIN-M-748,AFC Centenario de Amanecer,Amanecer,6,29,Marinense,E,S,M,,AFC Centenario de Amanecer,True,generated,,,first,men,SIN-C-742,,,,natural
+SIN-M-749,CD Granito de Marina,Marina,6,29,Marinense,E,P,M,,CD Granito de Marina,True,generated,,,first,men,SIN-C-743,,,,natural
+SIN-M-750,Sporting Juventud de Amanecer,Amanecer,6,29,Marinense,E,P,M,,Sporting Juventud de Amanecer,True,generated,,,first,men,SIN-C-744,,,,natural
+SIN-M-751,SD Viento de Amanecer,Amanecer,6,30,Marinense,E,M,M,,SD Viento de Amanecer,True,generated,,,first,men,SIN-C-745,,,,natural
+SIN-M-752,Sporting Montaña de Marina,Marina,6,30,Marinense,E,S,M,,Sporting Montaña de Marina,True,generated,,,first,men,SIN-C-746,,,,natural
+SIN-M-753,Recreativo Olimpia de Camelia,Camelia,6,30,Marinense,E,S,M,,Recreativo Olimpia de Camelia,True,generated,,,first,men,SIN-C-747,,,,natural
+SIN-M-754,Racing Aurora de Marina,Marina,6,30,Marinense,E,P,M,,Racing Aurora de Marina,True,generated,,,first,men,SIN-C-748,,,,natural
+SIN-M-755,Gimnástica Concordia de Amanecer,Amanecer,6,30,Marinense,E,P,M,,Gimnástica Concordia de Amanecer,True,generated,,,first,men,SIN-C-749,,,,natural
+SIN-M-756,UD Altavista de Camelia,Camelia,6,30,Marinense,E,P,M,,UD Altavista de Camelia,True,generated,,,first,men,SIN-C-750,,,,natural
+SIN-M-757,AFC Águila de Amanecer,Amanecer,6,30,Marinense,E,P,M,,AFC Águila de Amanecer,True,generated,,,first,men,SIN-C-751,,,,natural
+SIN-M-758,SD Pioneros de Marina,Marina,6,30,Marinense,E,P,M,,SD Pioneros de Marina,True,generated,,,first,men,SIN-C-752,,,,natural
+SIN-M-759,Atlético Valle de Amanecer,Amanecer,6,30,Marinense,E,S,M,,Atlético Valle de Amanecer,True,generated,,,first,men,SIN-C-753,,,,natural
+SIN-M-760,CD Trébol de Amanecer,Amanecer,6,30,Marinense,E,S,M,,CD Trébol de Amanecer,True,generated,,,first,men,SIN-C-754,,,,natural
+SIN-M-761,Unión Halcones de Marina,Marina,6,30,Marinense,E,P,M,,Unión Halcones de Marina,True,generated,,,first,men,SIN-C-755,,,,natural
+SIN-M-762,Sporting Trébol de Marina,Marina,6,30,Marinense,E,P,M,,Sporting Trébol de Marina,True,generated,,,first,men,SIN-C-756,,,,natural
+SIN-M-763,FC Cometa de Amanecer,Amanecer,6,31,Marinense,E,S,M,,FC Cometa de Amanecer,True,generated,,,first,men,SIN-C-757,,,,natural
+SIN-M-764,Cultural Luna de Amanecer,Amanecer,6,31,Marinense,E,S,M,,Cultural Luna de Amanecer,True,generated,,,first,men,SIN-C-758,,,,natural
+SIN-M-765,UD Torre de Camelia,Camelia,6,31,Marinense,E,P,M,,UD Torre de Camelia,True,generated,,,first,men,SIN-C-759,,,,natural
+SIN-M-766,SD Olimpia de Camelia,Camelia,6,31,Marinense,E,S,M,,SD Olimpia de Camelia,True,generated,,,first,men,SIN-C-760,,,,natural
+SIN-M-767,AS Victoria de Camelia,Camelia,6,31,Marinense,E,P,M,,AS Victoria de Camelia,True,generated,,,first,men,SIN-C-761,,,,natural
+SIN-M-768,Atlético Central de Amanecer,Amanecer,6,31,Marinense,E,P,M,,Atlético Central de Amanecer,True,generated,,,first,men,SIN-C-762,,,,natural
+SIN-M-769,AFC Lago de Camelia,Camelia,6,31,Marinense,E,M,M,,AFC Lago de Camelia,True,generated,,,first,men,SIN-C-763,,,,natural
+SIN-M-770,UD Alborada de Amanecer,Amanecer,6,31,Marinense,E,P,M,,UD Alborada de Amanecer,True,generated,,,first,men,SIN-C-764,,,,natural
+SIN-M-771,Gimnástica Norte de Amanecer,Amanecer,6,31,Marinense,E,S,M,,Gimnástica Norte de Amanecer,True,generated,,,first,men,SIN-C-765,,,,natural
+SIN-M-772,FC Juventud de Amanecer,Amanecer,6,31,Marinense,E,P,M,,FC Juventud de Amanecer,True,generated,,,first,men,SIN-C-766,,,,natural
+SIN-M-773,Gimnástica Centenario de Marina,Marina,6,31,Marinense,E,P,M,,Gimnástica Centenario de Marina,True,generated,,,first,men,SIN-C-767,,,,natural
+SIN-M-774,Cultural Hércules de Amanecer,Amanecer,6,31,Marinense,E,S,M,,Cultural Hércules de Amanecer,True,generated,,,first,men,SIN-C-768,,,,natural
+SIN-M-775,Racing Renacer de Amanecer,Amanecer,6,32,Marinense,E,P,M,,Racing Renacer de Amanecer,True,generated,,,first,men,SIN-C-769,,,,natural
+SIN-M-776,AFC Esperanza de Amanecer,Amanecer,6,32,Marinense,E,S,M,,AFC Esperanza de Amanecer,True,generated,,,first,men,SIN-C-770,,,,natural
+SIN-M-777,Deportivo Olimpia de Amanecer,Amanecer,6,32,Marinense,E,M,M,,Deportivo Olimpia de Amanecer,True,generated,,,first,men,SIN-C-771,,,,natural
+SIN-M-778,Unión Unión de Camelia,Camelia,6,32,Marinense,E,M,M,,Unión Unión de Camelia,True,generated,,,first,men,SIN-C-772,,,,natural
+SIN-M-779,FC Valle de Marina,Marina,6,32,Marinense,E,S,M,,FC Valle de Marina,True,generated,,,first,men,SIN-C-773,,,,natural
+SIN-M-780,CD Cordillera de Amanecer,Amanecer,6,32,Marinense,E,P,M,,CD Cordillera de Amanecer,True,generated,,,first,men,SIN-C-774,,,,natural
+SIN-M-781,Cultural Valle de Amanecer,Amanecer,6,32,Marinense,E,P,M,,Cultural Valle de Amanecer,True,generated,,,first,men,SIN-C-775,,,,natural
+SIN-M-782,UD Pioneros de Marina,Marina,6,32,Marinense,E,S,M,,UD Pioneros de Marina,True,generated,,,first,men,SIN-C-776,,,,natural
+SIN-M-783,AFC Renacer de Marina,Marina,6,32,Marinense,E,S,M,,AFC Renacer de Marina,True,generated,,,first,men,SIN-C-777,,,,natural
+SIN-M-784,SD Bosque de Marina,Marina,6,32,Marinense,E,P,M,,SD Bosque de Marina,True,generated,,,first,men,SIN-C-778,,,,natural
+SIN-M-785,Gimnástica Unión de Camelia,Camelia,6,32,Marinense,E,P,M,,Gimnástica Unión de Camelia,True,generated,,,first,men,SIN-C-779,,,,natural
+SIN-M-786,Sporting Torre de Amanecer,Amanecer,6,32,Marinense,E,P,M,,Sporting Torre de Amanecer,True,generated,,,first,men,SIN-C-780,,,,natural
+SIN-F-015,Gimnástica Águila de Nenúfar Femenino,Nenúfar,2,1,Septentrional e Insular,W,S,F,,Gimnástica Águila de Nenúfar Femenino,True,generated,,,first,women,SIN-C-781,,,,natural
+SIN-F-016,Sporting Olímpico de Arena Femenino,Arena,2,1,Canalense,W,M,F,,Sporting Olímpico de Arena Femenino,True,generated,,,first,women,SIN-C-782,,,,natural
+SIN-F-017,Cultural Bosque de Aromaflor Femenino,Aromaflor,2,1,Vetustense,W,M,F,,Cultural Bosque de Aromaflor Femenino,True,generated,,,first,women,SIN-C-783,,,,natural
+SIN-F-018,SD Alborada de Vetusta Femenino,Vetusta,2,1,Vetustense,W,M,F,,SD Alborada de Vetusta Femenino,True,generated,,,first,women,SIN-C-784,,,,natural
+SIN-F-019,UD Hércules de Jubileo Femenino,Jubileo,2,1,Jubileense,W,S,F,,UD Hércules de Jubileo Femenino,True,generated,,,first,women,SIN-C-785,,,,natural
+SIN-F-020,Gimnástica Torre de Canal Femenino,Canal,2,1,Canalense,W,S,F,,Gimnástica Torre de Canal Femenino,True,generated,,,first,women,SIN-C-786,,,,natural
+SIN-F-021,AS Victoria de Hojaverde Femenino,Hojaverde,2,1,Canalense,W,S,F,,AS Victoria de Hojaverde Femenino,True,generated,,,first,women,SIN-C-787,,,,natural
+SIN-F-022,UD Sol de Hojaverde Femenino,Hojaverde,2,1,Canalense,W,M,F,,UD Sol de Hojaverde Femenino,True,generated,,,first,women,SIN-C-788,,,,natural
+SIN-F-023,Deportivo Mar de Jubileo Femenino,Jubileo,2,1,Jubileense,W,S,F,,Deportivo Mar de Jubileo Femenino,True,generated,,,first,women,SIN-C-789,,,,natural
+SIN-F-024,Unión Sol de Zona Combate Femenino,Zona Combate,2,1,Septentrional e Insular,W,M,F,,Unión Sol de Zona Combate Femenino,True,generated,,,first,women,SIN-C-790,,,,natural
+SIN-F-025,Racing Lago de Zona Descanso Femenino,Zona Descanso,2,1,Septentrional e Insular,W,S,F,,Racing Lago de Zona Descanso Femenino,True,generated,,,first,women,SIN-C-791,,,,natural
+SIN-F-026,Unión Horizonte de Nenúfar Femenino,Nenúfar,2,1,Septentrional e Insular,W,S,F,,Unión Horizonte de Nenúfar Femenino,True,generated,,,first,women,SIN-C-792,,,,natural
+SIN-F-027,Sporting Cometa de Rocavelo Femenino,Rocavelo,2,2,Rocavelense,E,M,F,,Sporting Cometa de Rocavelo Femenino,True,generated,,,first,women,SIN-C-793,,,,natural
+SIN-F-028,Recreativo Unión de Corazón Femenino,Corazón,2,2,Corazonense,E,S,F,,Recreativo Unión de Corazón Femenino,True,generated,,,first,women,SIN-C-794,,,,natural
+SIN-F-029,UD Luna de Pradera Femenino,Pradera,2,2,Praderense,E,S,F,,UD Luna de Pradera Femenino,True,generated,,,first,women,SIN-C-795,,,,natural
+SIN-F-030,Sporting Real de Cueva Esmeralda Femenino,Cueva Esmeralda,2,2,Corazonense,E,M,F,,Sporting Real de Cueva Esmeralda Femenino,True,generated,,,first,women,SIN-C-796,,,,natural
+SIN-F-031,Gimnástica Cordillera de Sosiego Femenino,Sosiego,2,2,Rocavelense,E,S,F,,Gimnástica Cordillera de Sosiego Femenino,True,generated,,,first,women,SIN-C-797,,,,natural
+SIN-F-032,Unión Valle de Rocavelo Femenino,Rocavelo,2,2,Rocavelense,E,S,F,,Unión Valle de Rocavelo Femenino,True,generated,,,first,women,SIN-C-798,,,,natural
+SIN-F-033,Gimnástica Centenario de Caelestis Femenino,Caelestis,2,2,Rocavelense,E,S,F,,Gimnástica Centenario de Caelestis Femenino,True,generated,,,first,women,SIN-C-799,,,,natural
+SIN-F-034,Recreativo Pioneros de Caelestis Femenino,Caelestis,2,2,Rocavelense,E,S,F,,Recreativo Pioneros de Caelestis Femenino,True,generated,,,first,women,SIN-C-800,,,,natural
+SIN-F-035,AS Amanecer de Rocavelo Femenino,Rocavelo,2,2,Rocavelense,E,M,F,,AS Amanecer de Rocavelo Femenino,True,generated,,,first,women,SIN-C-801,,,,natural
+SIN-F-036,Cultural Amanecer de Marina Femenino,Marina,2,2,Marinense,E,S,F,,Cultural Amanecer de Marina Femenino,True,generated,,,first,women,SIN-C-802,,,,natural
+SIN-F-037,Unión Victoria de Amanecer Femenino,Amanecer,2,2,Marinense,E,S,F,,Unión Victoria de Amanecer Femenino,True,generated,,,first,women,SIN-C-803,,,,natural
+SIN-F-038,FC Montaña de Cueva Esmeralda Femenino,Cueva Esmeralda,2,2,Corazonense,E,M,F,,FC Montaña de Cueva Esmeralda Femenino,True,generated,,,first,women,SIN-C-804,,,,natural
+SIN-F-039,Gimnástica Mar de Jubileo Femenino,Jubileo,3,1,Jubileense,W,M,F,,Gimnástica Mar de Jubileo Femenino,True,generated,,,first,women,SIN-C-805,,,,natural
+SIN-F-040,FC Cometa de Arena Femenino,Arena,3,1,Canalense,W,S,F,,FC Cometa de Arena Femenino,True,generated,,,first,women,SIN-C-806,,,,natural
+SIN-F-041,AFC Bravura de Canal Femenino,Canal,3,1,Canalense,W,S,F,,AFC Bravura de Canal Femenino,True,generated,,,first,women,SIN-C-807,,,,natural
+SIN-F-042,AS Fénix de Hojaverde Femenino,Hojaverde,3,1,Canalense,W,M,F,,AS Fénix de Hojaverde Femenino,True,generated,,,first,women,SIN-C-808,,,,natural
+SIN-F-043,Cultural Esperanza de Canal Femenino,Canal,3,1,Canalense,W,S,F,,Cultural Esperanza de Canal Femenino,True,generated,,,first,women,SIN-C-809,,,,natural
+SIN-F-044,Unión Hércules de Arena Femenino,Arena,3,1,Canalense,W,M,F,,Unión Hércules de Arena Femenino,True,generated,,,first,women,SIN-C-810,,,,natural
+SIN-F-045,UD Lago de Arena Femenino,Arena,3,1,Canalense,W,S,F,,UD Lago de Arena Femenino,True,generated,,,first,women,SIN-C-811,,,,natural
+SIN-F-046,AS Valle de Hojaverde Femenino,Hojaverde,3,1,Canalense,W,M,F,,AS Valle de Hojaverde Femenino,True,generated,,,first,women,SIN-C-812,,,,natural
+SIN-F-047,Recreativo Victoria de Jubileo Femenino,Jubileo,3,1,Jubileense,W,M,F,,Recreativo Victoria de Jubileo Femenino,True,generated,,,first,women,SIN-C-813,,,,natural
+SIN-F-048,Racing Halcones de Jubileo Femenino,Jubileo,3,1,Jubileense,W,S,F,,Racing Halcones de Jubileo Femenino,True,generated,,,first,women,SIN-C-814,,,,natural
+SIN-F-049,CD Unión de Vetusta Femenino,Vetusta,3,2,Vetustense,W,M,F,,CD Unión de Vetusta Femenino,True,generated,,,first,women,SIN-C-815,,,,natural
+SIN-F-050,Unión Real de Puntaneva Femenino,Puntaneva,3,2,Septentrional e Insular,W,S,F,,Unión Real de Puntaneva Femenino,True,generated,,,first,women,SIN-C-816,,,,artificial
+SIN-F-051,Unión Aurora de Pirita Femenino,Pirita,3,2,Vetustense,W,S,F,,Unión Aurora de Pirita Femenino,True,generated,,,first,women,SIN-C-817,,,,natural
+SIN-F-052,Atlético Mirador de Estación Verde Femenino,Estación Verde,3,2,Septentrional e Insular,W,M,F,,Atlético Mirador de Estación Verde Femenino,True,generated,,,first,women,SIN-C-818,,,,natural
+SIN-F-053,AFC Mirador de Nenúfar Femenino,Nenúfar,3,2,Septentrional e Insular,W,M,F,,AFC Mirador de Nenúfar Femenino,True,generated,,,first,women,SIN-C-819,,,,natural
+SIN-F-054,Deportivo Cometa de Nenúfar Femenino,Nenúfar,3,2,Septentrional e Insular,W,S,F,,Deportivo Cometa de Nenúfar Femenino,True,generated,,,first,women,SIN-C-820,,,,natural
+SIN-F-055,Recreativo Centenario de Refugio Femenino,Refugio,3,2,Septentrional e Insular,W,S,F,,Recreativo Centenario de Refugio Femenino,True,generated,,,first,women,SIN-C-821,,,,natural
+SIN-F-056,Recreativo Viento de Chocovine Femenino,Chocovine,3,2,Septentrional e Insular,W,S,F,,Recreativo Viento de Chocovine Femenino,True,generated,,,first,women,SIN-C-822,,,,natural
+SIN-F-057,Cultural Norte de Aromaflor Femenino,Aromaflor,3,2,Vetustense,W,S,F,,Cultural Norte de Aromaflor Femenino,True,generated,,,first,women,SIN-C-823,,,,natural
+SIN-F-058,Gimnástica Torre de Puntaneva Femenino,Puntaneva,3,2,Septentrional e Insular,W,S,F,,Gimnástica Torre de Puntaneva Femenino,True,generated,,,first,women,SIN-C-824,,,,artificial
+SIN-F-059,Deportivo Río de Corazón Femenino,Corazón,3,3,Corazonense,E,S,F,,Deportivo Río de Corazón Femenino,True,generated,,,first,women,SIN-C-825,,,,natural
+SIN-F-060,Racing Victoria de Caelestis Femenino,Caelestis,3,3,Rocavelense,E,M,F,,Racing Victoria de Caelestis Femenino,True,generated,,,first,women,SIN-C-826,,,,natural
+SIN-F-061,FC Alborada de Caelestis Femenino,Caelestis,3,3,Rocavelense,E,M,F,,FC Alborada de Caelestis Femenino,True,generated,,,first,women,SIN-C-827,,,,natural
+SIN-F-062,AFC Halcones de Cueva Esmeralda Femenino,Cueva Esmeralda,3,3,Corazonense,E,M,F,,AFC Halcones de Cueva Esmeralda Femenino,True,generated,,,first,women,SIN-C-828,,,,natural
+SIN-F-063,AS Mar de Caelestis Femenino,Caelestis,3,3,Rocavelense,E,S,F,,AS Mar de Caelestis Femenino,True,generated,,,first,women,SIN-C-829,,,,natural
+SIN-F-064,Racing Alborada de Caelestis Femenino,Caelestis,3,3,Rocavelense,E,M,F,,Racing Alborada de Caelestis Femenino,True,generated,,,first,women,SIN-C-830,,,,natural
+SIN-F-065,CD Juventud de Majolica Femenino,Majolica,3,3,Corazonense,E,M,F,,CD Juventud de Majolica Femenino,True,generated,,,first,women,SIN-C-831,,,,natural
+SIN-F-066,AS Unión de Caelestis Femenino,Caelestis,3,3,Rocavelense,E,S,F,,AS Unión de Caelestis Femenino,True,generated,,,first,women,SIN-C-832,,,,natural
+SIN-F-067,Racing Esperanza de Corazón Femenino,Corazón,3,3,Corazonense,E,S,F,,Racing Esperanza de Corazón Femenino,True,generated,,,first,women,SIN-C-833,,,,natural
+SIN-F-068,AS Norte de Rocavelo Femenino,Rocavelo,3,3,Rocavelense,E,M,F,,AS Norte de Rocavelo Femenino,True,generated,,,first,women,SIN-C-834,,,,natural
+SIN-F-069,CD Granito de Pradera Femenino,Pradera,3,4,Praderense,E,M,F,,CD Granito de Pradera Femenino,True,generated,,,first,women,SIN-C-835,,,,natural
+SIN-F-070,Cultural Olimpia de Pradera Femenino,Pradera,3,4,Praderense,E,S,F,,Cultural Olimpia de Pradera Femenino,True,generated,,,first,women,SIN-C-836,,,,natural
+SIN-F-071,UD Victoria de Camelia Femenino,Camelia,3,4,Marinense,E,M,F,,UD Victoria de Camelia Femenino,True,generated,,,first,women,SIN-C-837,,,,natural
+SIN-F-072,Recreativo Altavista de Amanecer Femenino,Amanecer,3,4,Marinense,E,S,F,,Recreativo Altavista de Amanecer Femenino,True,generated,,,first,women,SIN-C-838,,,,natural
+SIN-F-073,Recreativo Aurora de Marina Femenino,Marina,3,4,Marinense,E,S,F,,Recreativo Aurora de Marina Femenino,True,generated,,,first,women,SIN-C-839,,,,natural
+SIN-F-074,Racing Fénix de Camelia Femenino,Camelia,3,4,Marinense,E,S,F,,Racing Fénix de Camelia Femenino,True,generated,,,first,women,SIN-C-840,,,,natural
+SIN-F-075,Deportivo Olímpico de Pradera Femenino,Pradera,3,4,Praderense,E,S,F,,Deportivo Olímpico de Pradera Femenino,True,generated,,,first,women,SIN-C-841,,,,natural
+SIN-F-076,AFC Cordillera de Marina Femenino,Marina,3,4,Marinense,E,S,F,,AFC Cordillera de Marina Femenino,True,generated,,,first,women,SIN-C-842,,,,natural
+SIN-F-077,CD Pioneros de Amanecer Femenino,Amanecer,3,4,Marinense,E,S,F,,CD Pioneros de Amanecer Femenino,True,generated,,,first,women,SIN-C-843,,,,natural
+SIN-F-078,Cultural Norte de Amanecer Femenino,Amanecer,3,4,Marinense,E,S,F,,Cultural Norte de Amanecer Femenino,True,generated,,,first,women,SIN-C-844,,,,natural

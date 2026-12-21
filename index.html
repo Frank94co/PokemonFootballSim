@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liga Johto</title>
+<style>
+:root {
+  --bg:      #090b0f;
+  --surface: #111418;
+  --card:    #161b22;
+  --border:  #1e2530;
+  --yellow:  #f5c518;
+  --yellow2: #e6a800;
+  --green:   #2ecc71;
+  --red:     #e74c3c;
+  --blue:    #3498db;
+  --text:    #e8edf3;
+  --muted:   #6b7585;
+  --font-c:  'Barlow Condensed', sans-serif;
+  --font-b:  'Barlow', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-b);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── SCANLINE OVERLAY ─────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.04) 2px, rgba(0,0,0,.04) 4px);
+}
+
+/* ── HEADER ───────────────────── */
+header {
+  background: var(--surface);
+  border-bottom: 2px solid var(--yellow);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px; position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-family: var(--font-c);
+  font-weight: 900; font-size: 1.5rem; letter-spacing: .12em;
+  color: var(--yellow); text-transform: uppercase;
+}
+.logo span { color: var(--text); }
+nav { display: flex; gap: .25rem; }
+nav button {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font-c); font-weight: 700; font-size: .85rem;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding: .4rem .9rem;
+  border-bottom: 2px solid transparent; transition: all .15s;
+}
+nav button:hover { color: var(--text); }
+nav button.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+
+/* ── LAYOUT ───────────────────── */
+.app { display: flex; flex: 1; }
+.sidebar {
+  width: 220px; min-height: calc(100vh - 56px);
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 1.25rem 0; flex-shrink: 0;
+}
+.sidebar-section { margin-bottom: 1.5rem; }
+.sidebar-label {
+  font-family: var(--font-c); font-size: .7rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  padding: 0 1.1rem .5rem;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .5rem 1.1rem; cursor: pointer;
+  font-size: .88rem; color: var(--muted); transition: all .12s;
+  border-left: 3px solid transparent;
+}
+.sidebar-item:hover { color: var(--text); background: rgba(245,197,24,.04); }
+.sidebar-item.active { color: var(--yellow); border-left-color: var(--yellow); background: rgba(245,197,24,.07); }
+.sidebar-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+.main { flex: 1; padding: 2rem; overflow: auto; }
+
+/* ── SECTION TITLE ────────────── */
+.section-title {
+  font-family: var(--font-c); font-weight: 900; font-size: 2rem;
+  letter-spacing: .06em; text-transform: uppercase;
+  border-left: 4px solid var(--yellow); padding-left: .75rem;
+  margin-bottom: 1.5rem; line-height: 1;
+}
+.section-sub { font-size: 1rem; color: var(--muted); font-weight: 400; margin-top: .2rem; }
+
+/* ── CONTROLS ─────────────────── */
+.controls { display: flex; gap: .75rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+select, input[type=number] {
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text); padding: .45rem .8rem; border-radius: 4px;
+  font-family: var(--font-c); font-size: .9rem; font-weight: 600;
+  letter-spacing: .04em; cursor: pointer; appearance: none;
+  outline: none; transition: border-color .15s;
+}
+select:focus, input:focus { border-color: var(--yellow); }
+.btn {
+  background: var(--yellow); color: #000; border: none; cursor: pointer;
+  font-family: var(--font-c); font-weight: 900; font-size: .85rem;
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: .45rem 1.1rem; border-radius: 4px; transition: all .15s;
+}
+.btn:hover { background: var(--yellow2); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.btn.secondary:hover { border-color: var(--yellow); color: var(--yellow); }
+.btn.danger { background: var(--red); color: #fff; }
+.btn.danger:hover { background: #c0392b; }
+
+/* ── TABLES ───────────────────── */
+.table-wrap { overflow-x: auto; margin-bottom: 2rem; }
+.standings-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.standings-table th {
+  font-family: var(--font-c); font-size: .72rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  text-align: right; padding: .5rem .75rem; border-bottom: 1px solid var(--border);
+}
+.standings-table th:nth-child(2) { text-align: left; }
+.standings-table td { padding: .55rem .75rem; text-align: right; border-bottom: 1px solid rgba(30,37,48,.6); }
+.standings-table td:nth-child(2) { text-align: left; font-weight: 500; }
+.standings-table tr:hover td { background: rgba(245,197,24,.04); }
+.pos-badge {
+  display: inline-block; width: 22px; height: 22px; border-radius: 3px;
+  font-family: var(--font-c); font-size: .8rem; font-weight: 900;
+  line-height: 22px; text-align: center; background: var(--border); color: var(--muted);
+}
+.pos-1 { background: var(--yellow); color: #000; }
+.pos-2 { background: #888; color: #000; }
+.pos-3 { background: #6d4c2a; color: #fff; }
+.pos-up { border-left: 3px solid var(--green); }
+.pos-down { border-left: 3px solid var(--red); }
+
+/* Forma */
+.form-pill {
+  display: inline-flex; gap: 2px;
+}
+.form-w, .form-d, .form-l {
+  width: 14px; height: 14px; border-radius: 2px;
+  font-size: .6rem; font-weight: 700; line-height: 14px; text-align: center;
+}
+.form-w { background: var(--green); color: #000; }
+.form-d { background: #888; color: #000; }
+.form-l { background: var(--red); color: #fff; }
+
+/* ── GRUPO HEADER ─────────────── */
+.group-header {
+  font-family: var(--font-c); font-weight: 800; font-size: 1rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--yellow);
+  padding: .5rem 0; margin: 1.25rem 0 .5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: .5rem;
+}
+.group-header::before { content: ''; width: 3px; height: 1em; background: var(--yellow); display: inline-block; }
+
+/* ── MATCH CARDS ──────────────── */
+.matches-grid { display: flex; flex-direction: column; gap: .4rem; }
+.match-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+  padding: .65rem 1rem; display: grid;
+  grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+  cursor: pointer; transition: all .15s; position: relative;
+}
+.match-card:hover { border-color: var(--yellow); background: rgba(245,197,24,.03); }
+.match-card.finished { opacity: .9; }
+.match-team { font-family: var(--font-c); font-weight: 700; font-size: .95rem; letter-spacing: .02em; }
+.match-team.home { text-align: right; }
+.match-team.away { text-align: left; }
+.match-score {
+  font-family: var(--font-c); font-weight: 900; font-size: 1.4rem;
+  letter-spacing: .05em; text-align: center; white-space: nowrap;
+  min-width: 60px;
+}
+.match-score .vs { color: var(--muted); font-size: .9rem; }
+.match-md {
+  position: absolute; top: .3rem; right: .6rem;
+  font-size: .65rem; color: var(--muted); font-family: var(--font-c); letter-spacing: .06em;
+}
+.match-group {
+  position: absolute; top: .3rem; left: .6rem;
+  font-size: .65rem; color: var(--muted); font-family: var(--font-c); letter-spacing: .06em;
+}
+
+/* Jornada label */
+.jornada-label {
+  font-family: var(--font-c); font-size: .75rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  padding: .75rem 0 .25rem; display: flex; align-items: center; gap: .5rem;
+}
+.jornada-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── MODAL ────────────────────── */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.8);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card); border: 1px solid var(--border);
+  border-top: 3px solid var(--yellow); border-radius: 8px;
+  padding: 1.5rem; min-width: 400px; max-width: 560px; width: 90%;
+  transform: translateY(20px); transition: transform .2s;
+}
+.modal-backdrop.open .modal { transform: translateY(0); }
+.modal-title {
+  font-family: var(--font-c); font-weight: 900; font-size: 1.3rem;
+  letter-spacing: .06em; text-transform: uppercase; margin-bottom: 1rem;
+}
+.modal-scoreboard {
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  margin: 1rem 0; font-family: var(--font-c);
+}
+.modal-team { font-size: 1.1rem; font-weight: 700; text-align: center; max-width: 150px; }
+.modal-final { font-size: 3rem; font-weight: 900; color: var(--yellow); letter-spacing: .08em; }
+.modal-close { float: right; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.2rem; }
+.event-list { margin-top: 1rem; display: flex; flex-direction: column; gap: .35rem; }
+.event-row {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: .83rem; padding: .25rem 0; border-bottom: 1px solid var(--border);
+}
+.event-min { font-family: var(--font-c); font-weight: 700; color: var(--yellow); min-width: 30px; }
+.event-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .7rem; flex-shrink: 0; }
+.ev-goal { background: var(--green); }
+.ev-own  { background: var(--red); }
+.ev-pen  { background: var(--blue); }
+.ev-yel  { background: var(--yellow); }
+.ev-red  { background: var(--red); }
+
+/* ── COPA BRACKET ─────────────── */
+.copa-rounds { display: flex; flex-direction: column; gap: 2rem; }
+.copa-round-title {
+  font-family: var(--font-c); font-weight: 800; font-size: 1.1rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--yellow);
+  margin-bottom: .75rem;
+}
+.copa-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .4rem; }
+.copa-match {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 5px;
+  padding: .5rem .75rem; display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; font-size: .85rem; cursor: pointer; transition: border-color .15s;
+}
+.copa-match:hover { border-color: var(--yellow); }
+.copa-team { font-family: var(--font-c); font-weight: 600; }
+.copa-score { font-family: var(--font-c); font-weight: 900; font-size: 1.1rem;
+  color: var(--yellow); white-space: nowrap; }
+.champion-banner {
+  background: linear-gradient(135deg, #1a1400, #2a2000);
+  border: 2px solid var(--yellow); border-radius: 8px;
+  padding: 1.5rem 2rem; text-align: center; margin-bottom: 2rem;
+}
+.champion-label {
+  font-family: var(--font-c); font-size: .8rem; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--yellow2);
+}
+.champion-name {
+  font-family: var(--font-c); font-size: 2.4rem; font-weight: 900;
+  color: var(--yellow); letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* ── EQUIPO PERFIL ────────────── */
+.team-header {
+  display: flex; gap: 1.5rem; align-items: flex-start;
+  margin-bottom: 2rem; flex-wrap: wrap;
+}
+.team-name-big {
+  font-family: var(--font-c); font-weight: 900; font-size: 2.5rem;
+  letter-spacing: .04em; text-transform: uppercase; line-height: 1;
+}
+.rating-bars { display: flex; flex-direction: column; gap: .4rem; margin-top: .75rem; }
+.rating-row { display: flex; align-items: center; gap: .75rem; font-size: .8rem; }
+.rating-label { font-family: var(--font-c); font-weight: 700; font-size: .7rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--muted); width: 55px; }
+.rating-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; max-width: 160px; }
+.rating-fill { height: 100%; border-radius: 3px; background: var(--yellow); }
+.rating-val { font-family: var(--font-c); font-weight: 700; font-size: .85rem; color: var(--yellow); }
+
+.players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .5rem; margin-top: .75rem; }
+.player-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: .6rem .85rem;
+}
+.player-name { font-weight: 500; font-size: .88rem; }
+.player-pos {
+  font-family: var(--font-c); font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted);
+}
+.player-ovr { font-family: var(--font-c); font-size: 1.3rem; font-weight: 900; color: var(--yellow); float: right; }
+
+/* ── HISTORY TABLE ────────────── */
+.history-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.history-table th {
+  font-family: var(--font-c); font-size: .7rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); text-align: left;
+  padding: .4rem .6rem; border-bottom: 1px solid var(--border);
+}
+.history-table td { padding: .45rem .6rem; border-bottom: 1px solid rgba(30,37,48,.5); }
+.div-badge {
+  display: inline-block; padding: .15rem .4rem; border-radius: 3px;
+  font-family: var(--font-c); font-size: .75rem; font-weight: 700;
+  background: var(--border); color: var(--muted);
+}
+.div-1 { background: var(--yellow); color: #000; }
+.div-2 { background: #444; color: #fff; }
+
+/* ── GOLEADORES ───────────────── */
+.scorers-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.scorers-table th {
+  font-family: var(--font-c); font-size: .72rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); text-align: left;
+  padding: .5rem .75rem; border-bottom: 1px solid var(--border);
+}
+.scorers-table th:last-child { text-align: right; }
+.scorers-table td { padding: .55rem .75rem; border-bottom: 1px solid rgba(30,37,48,.6); }
+.scorers-table td:last-child { text-align: right; font-family: var(--font-c); font-weight: 900; font-size: 1.1rem; color: var(--yellow); }
+.scorers-table tr:hover td { background: rgba(245,197,24,.04); }
+.rank-num { font-family: var(--font-c); font-weight: 700; color: var(--muted); }
+
+/* ── MOVIMIENTOS ──────────────── */
+.movements-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.movements-col-title {
+  font-family: var(--font-c); font-weight: 800; font-size: 1rem;
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: .75rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.arrow-up { color: var(--green); }
+.arrow-down { color: var(--red); }
+.movement-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--card); border: 1px solid var(--border); border-radius: 5px;
+  padding: .5rem .85rem; margin-bottom: .35rem; font-size: .85rem;
+}
+.movement-team { font-weight: 500; }
+.movement-badge {
+  font-family: var(--font-c); font-size: .75rem; font-weight: 700;
+  padding: .15rem .5rem; border-radius: 3px;
+}
+.badge-up { background: rgba(46,204,113,.15); color: var(--green); }
+.badge-down { background: rgba(231,76,60,.15); color: var(--red); }
+
+/* ── ACCIÓN / SIMULAR ─────────── */
+.action-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 1.5rem; margin-bottom: 1.5rem; max-width: 560px;
+}
+.action-title {
+  font-family: var(--font-c); font-weight: 800; font-size: 1.1rem;
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem; color: var(--yellow);
+}
+.log-box {
+  background: #060809; border: 1px solid var(--border); border-radius: 4px;
+  padding: .75rem 1rem; font-family: 'Courier New', monospace; font-size: .8rem;
+  color: #7ec8a0; max-height: 200px; overflow-y: auto; line-height: 1.6;
+  margin-top: .75rem; white-space: pre-wrap;
+}
+.log-box .log-err { color: var(--red); }
+
+/* ── STATS CARDS ──────────────── */
+.stats-row { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+  padding: .85rem 1.2rem; min-width: 130px;
+}
+.stat-val {
+  font-family: var(--font-c); font-size: 2rem; font-weight: 900;
+  color: var(--yellow); line-height: 1;
+}
+.stat-label {
+  font-family: var(--font-c); font-size: .7rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: .2rem;
+}
+
+/* ── SPINNER ──────────────────── */
+.spinner {
+  display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border);
+  border-top-color: var(--yellow); border-radius: 50%; animation: spin .6s linear infinite;
+  vertical-align: middle; margin-right: .4rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TOAST ────────────────────── */
+.toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000;
+  background: var(--card); border: 1px solid var(--yellow); border-radius: 6px;
+  padding: .75rem 1.25rem; font-size: .88rem; font-weight: 500;
+  transform: translateX(120%); transition: transform .25s;
+  max-width: 320px;
+}
+.toast.show { transform: translateX(0); }
+
+/* ── EMPTY ────────────────────── */
+.empty {
+  color: var(--muted); font-style: italic; font-size: .9rem;
+  padding: 2rem 0; text-align: center;
+}
+
+/* ── TABS ─────────────────────── */
+.tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+.tab {
+  font-family: var(--font-c); font-weight: 700; font-size: .85rem;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  padding: .6rem 1.1rem; cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .15s; background: none; border-top: none; border-left: none; border-right: none;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .movements-grid { grid-template-columns: 1fr; }
+}
+.johto-profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:.75rem;margin:1rem 0 1.5rem}.johto-profile>div{padding:.75rem;border:1px solid rgba(150,150,150,.25);border-radius:.4rem}.johto-profile small{color:var(--muted);font-weight:700}.johto-profile p{margin:.35rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<link rel="stylesheet" href="/assets/match-center.css"><script src="/assets/match-center.js?v=1.9.7"></script><link rel="stylesheet" href="/assets/federation.css?v=1.9.7"><script src="/assets/league-ui.js?v=1.9.7"></script></head>
+<body>
+
+FEDERATION_HEADER
+
+<div class="app">
+  <div class="stats" id="johto-stats" hidden></div>
+  <div class="controls" id="sidebar"></div>
+  <nav id="main-nav">
+    <button data-view="catalog">Clubes de Johto</button>
+    <button data-view="standings" class="active">Clasificación</button>
+    <button data-view="matches">Partidos</button>
+    <button data-view="playoffs">Playoffs</button>
+    <button data-view="copa">Copa</button>
+    <button data-view="supercopa">Supercopa</button>
+    <button data-view="scorers">Goleadores</button>
+    <button data-view="movements">Movimientos</button>
+    <button data-view="simulate">Gestión</button>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<!-- Modal de partido -->
+<div class="modal-backdrop" id="match-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-scoreboard" id="modal-scoreboard"></div>
+    <div class="event-list" id="modal-events"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+const state = {
+  view:   'standings',
+  year:   null,
+  div:    1,
+  gender: 'M',   // 'M' = masculino, 'F' = femenino
+  years:  [],
+  simulLog: '',
+  simulRunning: false,
+  simulPoll: null,
+};
+
+// ─────────────────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────────────────
+const api = async (path, opts) => {
+  const r = await fetch('/api' + path, opts);
+  if (!r.ok) { const e = await r.json().catch(() => ({detail: r.statusText})); throw new Error(e.detail || r.statusText); }
+  return r.json();
+};
+
+const toast = (msg, dur = 3000) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+};
+
+const genderBadge = () => state.gender === 'F'
+  ? '<span style="font-family:var(--font-c);font-size:.7rem;font-weight:700;letter-spacing:.1em;background:rgba(233,30,140,.15);color:#a72161;padding:.1rem .4rem;border-radius:3px;margin-left:.5rem">FEM</span>'
+  : '';
+
+const formPill = (form) => {
+  if (!form) return '—';
+  return '<span class="form-pill">' +
+    [...form].map(c => `<span class="form-${c.toLowerCase()}">${c}</span>`).join('') +
+    '</span>';
+};
+
+const divColor = (d) => d === 1 ? 'div-1' : d === 2 ? 'div-2' : '';
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const data = await api('/status');
+    updateJohtoStats(data);
+    state.years = data.years;
+    state.year  = state.years[state.years.length - 1] || 2025;
+    buildSidebar();
+    document.querySelectorAll('#main-nav button').forEach(b => {
+      b.addEventListener('click', () => { setView(b.dataset.view); });
+    });
+    if (!data.seeded) {
+      showWelcome();
+    } else {
+      renderView();
+    }
+  } catch(e) {
+    document.getElementById('main').innerHTML =
+      `<div class="empty">⚠ No se pudo conectar con la API.<br>${e.message}</div>`;
+  }
+}
+
+function showWelcome() {
+  document.getElementById('main').innerHTML = `
+    <div style="max-width:520px;margin:4rem auto;text-align:center">
+      <div style="font-family:var(--font-c);font-size:3.5rem;font-weight:900;color:var(--yellow);letter-spacing:.06em;line-height:1">LIGA<br>JOHTO</div>
+      <div style="color:var(--muted);margin:1rem 0 2.5rem;font-size:.95rem">
+        La base de datos está vacía. Inicializa la liga para comenzar.
+      </div>
+      <button class="btn" style="font-size:1rem;padding:.75rem 2rem" onclick="doSeedWelcome()">
+        ⚡ Inicializar Liga Johto
+      </button>
+      <div class="log-box" id="welcome-log" style="display:none;margin-top:1.5rem;text-align:left"></div>
+    </div>`;
+}
+
+async function doSeedWelcome() {
+  const logBox = document.getElementById('welcome-log');
+  logBox.style.display = 'block';
+  logBox.textContent = 'Inicializando 292 equipos...';
+  try {
+    const r = await api('/seed', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ year: 2025, reset: false }) });
+    logBox.textContent = r.message;
+    const data = await api('/status');
+    updateJohtoStats(data);
+    state.years = data.years;
+    state.year  = state.years[state.years.length - 1] || 2025;
+    buildSidebar();
+    setTimeout(() => { toast('✓ Liga inicializada'); renderView(); }, 800);
+  } catch(e) { logBox.textContent = 'Error: ' + e.message; }
+}
+
+function setView(v) {
+  state.view = v;
+  document.querySelectorAll('#main-nav button').forEach(b =>
+    b.classList.toggle('active', b.dataset.view === v));
+  if (!v.startsWith('team_')) renderView();
+}
+
+function buildSidebar() {
+  const divs=state.gender==='M'?[1,2,3,4,5,6]:[1];
+  document.getElementById('sidebar').innerHTML =
+    `<label>Competición<select id="johto-gender" onchange="setGender(this.value)"><option value="M" ${state.gender==='M'?'selected':''}>Masculina</option><option value="F" ${state.gender==='F'?'selected':''}>Femenina</option></select></label>
+    <label>Temporada<select id="johto-year" onchange="setYear(+this.value)">${(state.years.length?state.years:[2025]).map(y=>`<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('')}</select></label>
+    <label>División<select id="johto-division" onchange="setDiv(+this.value)">${divs.map(d=>`<option value="${d}" ${d===state.div?'selected':''}>División ${d}</option>`).join('')}</select></label>` + (state.gender==='M'&&state.reform?.start_year? `<div class="muted" style="padding:.6rem 0">Reforma de Johto: ${state.year<state.reform.start_year?'estructura anterior':state.year>=state.reform.start_year+5?'estructura definitiva':'transición '+(state.year-state.reform.start_year+1)+'/5'} · desde ${state.reform.start_year}<br><small>Equipos D1–D6: ${state.reform.counts[Math.max(0,Math.min(5,state.year-state.reform.start_year))].join(' / ')}</small>${state.reform.earliest_start<=state.reform.start_year?'<br><button class="btn" onclick="rescheduleReform()">Cambiar inicio</button>':''}</div>`:'');
+}
+async function rescheduleReform(){
+ const y=prompt('Primer curso de la reforma (sin partidos jugados)',state.reform.start_year);
+ if(y===null||!/^\d{4}$/.test(y))return;
+ try{state.reform=await api('/reform',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year:+y})});buildSidebar();renderView();}
+ catch(e){toast(e.message);}
+}
+function updateJohtoStats(data){
+    state.reform=data.reform;
+    const el=document.getElementById('johto-stats');
+    el.hidden=!data.seeded;
+    el.innerHTML=[['Equipos masculinos',data.teams_m],['Equipos femeninos',data.teams_f],['Filiales masculinos',data.reserves_m]].map(([label,value])=>`<div class="stat"><span class="muted">${label}</span><strong>${value??'—'}</strong></div>`).join('');
+}
+function setGender(g) {
+  state.gender = g;
+  state.div    = 1;
+  buildSidebar();
+  renderView();
+}
+function setYear(y) { state.year = y; buildSidebar(); renderView(); }
+function setDiv(d)  { state.div  = d; buildSidebar(); renderView(); }
+
+function renderView() {
+  const views = { catalog, standings, matches, playoffs, copa, scorers, movements, supercopa, simulate };
+  (views[state.view] || standings)();
+}
+
+// ─────────────────────────────────────────────────────────────
+// STANDINGS
+// ─────────────────────────────────────────────────────────────
+async function standings() {
+  const m = document.getElementById('main');
+  m.innerHTML = `<div class="section-title">Tablas <div class="section-sub">División ${state.div} · ${state.year}</div></div><div class="empty"><span class="spinner"></span> Cargando…</div>`;
+  try {
+    const data = await api(`/standings/${state.year}/${state.div}?gender=${state.gender}`);
+    if (data.empty || !data.groups.length) {
+      m.innerHTML = `<div class="section-title">Tablas <div class="section-sub">División ${state.div} · ${state.year}</div></div>
+        <div class="empty">Sin datos para esta temporada. Simula primero desde la sección <strong>Simular</strong>.</div>`;
+      return;
+    }
+    let html = `<div class="section-title">Clasificación${genderBadge()} <div class="section-sub">División ${state.div} · ${state.year} · ${data.finished?'Finalizada':'En curso'}</div></div>`;
+    html += LeagueUI.legend(data.groups.flatMap(g=>g.standings),data.classification);
+    for(const g of data.groups){
+      html += '<div class="group-header">'+cupText(g.label)+'</div>'+LeagueUI.standings(g.standings,data.classification,{link:true,legend:false});
+    }
+    m.innerHTML=html;
+    LeagueUI.bind(m,openTeam);
+  } catch(e) { m.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+// ─────────────────────────────────────────────────────────────
+// MATCHES — selector de grupo + navegador de jornada
+// ─────────────────────────────────────────────────────────────
+const matchesState = { allMatches: [], group: 'all', jornada: null };
+
+async function matches() {
+  const m = document.getElementById('main');
+  m.innerHTML = `<div class="section-title">Partidos <div class="section-sub">División ${state.div} · ${state.year}</div></div><div class="empty"><span class="spinner"></span> Cargando…</div>`;
+  try {
+    const data = await api(`/matches/${state.year}/${state.div}?gender=${state.gender}`);
+    const ms = data.matches;
+    if (!ms.length) {
+      m.innerHTML = `<div class="section-title">Partidos <div class="section-sub">División ${state.div} · ${state.year}</div></div><div class="empty">Sin partidos registrados</div>`;
+      return;
+    }
+    matchesState.allMatches = ms;
+    matchesState.group      = 'all';
+    matchesState.jornada    = null;
+    renderMatchesView();
+  } catch(e) { m.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+function renderMatchesView() {
+  const m        = document.getElementById('main');
+  const ms       = matchesState.allMatches;
+  const groupSet = [...new Set(ms.map(x => x.group).filter(Boolean))].sort();
+  const hasGroups = groupSet.length > 1;
+
+  // Filtrar por grupo activo
+  const filtered = matchesState.group === 'all'
+    ? ms
+    : ms.filter(x => x.group === matchesState.group);
+
+  // Jornadas disponibles
+  const jornadasDisp = [...new Set(filtered.map(x => x.matchday))].sort((a,b)=>a-b);
+  if (!matchesState.jornada || !jornadasDisp.includes(matchesState.jornada))
+    matchesState.jornada = jornadasDisp[jornadasDisp.length - 1] || 1;
+
+  const jornadaMs = filtered.filter(x => x.matchday === matchesState.jornada);
+  const idx       = jornadasDisp.indexOf(matchesState.jornada);
+  const prevJ     = idx > 0 ? jornadasDisp[idx - 1] : null;
+  const nextJ     = idx < jornadasDisp.length - 1 ? jornadasDisp[idx + 1] : null;
+
+  let html = `<div class="section-title">Partidos <div class="section-sub">División ${state.div} · ${state.year}</div></div>`;
+
+  // Tabs de grupo
+  if (hasGroups) {
+    html += `<div class="tabs">
+      <button class="tab${matchesState.group==='all'?' active':''}" onclick="setMatchGroup('all')">Todos</button>`;
+    for (const g of groupSet) {
+      const label  = g.replace(/div\d+_/,'').replace('grupo','Grupo ');
+      const active = matchesState.group === g ? ' active' : '';
+      html += `<button class="tab${active}" onclick="setMatchGroup('${g}')">${label}</button>`;
+    }
+    html += `</div>`;
+  }
+
+  // Navegador de jornada
+  html += `<div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem">
+    <button class="btn secondary" style="padding:.35rem .8rem;font-size:1rem;line-height:1"
+      onclick="setMatchJornada(${prevJ})" ${prevJ===null?'disabled':''}>‹</button>
+    <span style="font-family:var(--font-c);font-weight:800;font-size:1.05rem;letter-spacing:.06em">
+      Jornada ${matchesState.jornada}
+      <span style="font-weight:400;color:var(--muted);font-size:.75rem;margin-left:.4rem">${idx+1} / ${jornadasDisp.length}</span>
+    </span>
+    <button class="btn secondary" style="padding:.35rem .8rem;font-size:1rem;line-height:1"
+      onclick="setMatchJornada(${nextJ})" ${nextJ===null?'disabled':''}>›</button>
+    <span style="margin-left:auto;color:var(--muted);font-size:.8rem">${jornadaMs.length} partidos</span>
+  </div>`;
+
+  // Tarjetas
+  html += '<div class="matches-grid">';
+  for (const match of jornadaMs) {
+    const score = match.status === 'finished'
+      ? `${match.home_score} - ${match.away_score}`
+      : `<span class="vs">vs</span>`;
+    const grpLabel = hasGroups
+      ? (match.group||'').replace(/div\d+_/,'').replace('grupo','G') : '';
+    html += LeagueUI.matchRow(cupText(match.home),cupText(match.away),match.status==='finished'?match.home_score+' – '+match.away_score:'vs',{id:match.id,handler:'openMatch',meta:[grpLabel,match.rivalry].filter(Boolean).join(" · ")});
+  }
+  if (!jornadaMs.length) html += '<div class="empty">Sin partidos en esta jornada</div>';
+  html += '</div>';
+  m.innerHTML = html;
+}
+
+function setMatchGroup(g) {
+  matchesState.group   = g;
+  matchesState.jornada = null;
+  renderMatchesView();
+}
+
+function setMatchJornada(j) {
+  if (j === null || j === undefined) return;
+  matchesState.jornada = j;
+  renderMatchesView();
+}
+
+
+// ─────────────────────────────────────────────────────────────
+// COPA
+// ─────────────────────────────────────────────────────────────
+function cupText(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cupCategory(x){return '<small class="opponent-context">'+cupText(x||'Categoría no registrada')+'</small>'}
+async function copa() {
+  const m = document.getElementById('main');
+  m.innerHTML = `<div class="section-title">Copa Johto <div class="section-sub">${state.year}</div></div><div class="empty"><span class="spinner"></span> Cargando…</div>`;
+  try {
+    const data = await api(`/copa/${state.year}?gender=${state.gender}`);
+    const copaName = state.gender === 'F' ? 'Copa Johto Femenina' : 'Copa Johto';
+    let html = `<div class="section-title">${copaName}${genderBadge()} <div class="section-sub">${state.year}</div></div>`;
+    if (data.champion) {
+      html += LeagueUI.champion(data.champion,(state.gender==='F'?'Campeona':'Campeón')+' · '+copaName+' '+state.year);
+    }
+    if (!data.rounds.length) { html += '<div class="empty">Copa no iniciada o sin datos</div>'; }
+    for(const round of data.rounds){
+      const final=/^Gran Final$|^Final$/i.test(round.round);
+      html+='<details class="'+(final?'cup-final':'cup-round')+'" '+(final?'open':'')+'><summary>'+cupText(round.round)+' · '+round.matches.length+' partidos</summary>';
+      for(const cm of round.matches){
+        html+=LeagueUI.matchRow(cupText(cm.home)+cupCategory(cm.home_category),cupText(cm.away)+cupCategory(cm.away_category),cm.status==='finished'?cm.home_score+' – '+cm.away_score:'vs',{id:cm.id,handler:'openMatch',meta:cm.rivalry,penalties:cm.penalties?'Pen. '+cm.penalties.home+'–'+cm.penalties.away:''});
+      }
+      html+='</details>';
+    }
+    m.innerHTML = html;
+  } catch(e) { m.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+// ─────────────────────────────────────────────────────────────
+// GOLEADORES
+// ─────────────────────────────────────────────────────────────
+async function scorers() {
+  const m = document.getElementById('main');
+  m.innerHTML = `<div class="section-title">Goleadores <div class="section-sub">División ${state.div} · ${state.year}</div></div><div class="empty"><span class="spinner"></span> Cargando…</div>`;
+  try {
+    const data = await api(`/scorers/${state.year}/${state.div}?gender=${state.gender}`);
+    if (!data.scorers.length) { m.innerHTML += '<div class="empty">Sin datos de goleadores</div>'; return; }
+    let html = `<div class="section-title">Goleadores <div class="section-sub">División ${state.div} · ${state.year}</div></div>`;
+    html += LeagueUI.plainTable(['Pos','Jugador','Equipo','Posición','Goles'],data.scorers.map(s=>[s.rank,s.name,s.team,s.position,s.goals]));
+    m.innerHTML = html;
+    m.querySelectorAll("tbody tr").forEach((row,i)=>{row.style.cursor="pointer";row.onclick=()=>openTeam(data.scorers[i].team_id)});
+  } catch(e) { m.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+// ─────────────────────────────────────────────────────────────
+// MOVIMIENTOS
+// ─────────────────────────────────────────────────────────────
+async function movements() {
+  const m = document.getElementById('main');
+  m.innerHTML = `<div class="section-title">Ascensos y Descensos <div class="section-sub">${state.year}</div></div><div class="empty"><span class="spinner"></span> Cargando…</div>`;
+  try {
+    const data = await api(`/movements/${state.year}?gender=${state.gender}`);
+    let html = `<div class="section-title">Ascensos y Descensos <div class="section-sub">Al cierre de ${state.year}</div></div>
+    <div class="movements-grid">
+      <div>
+        <div class="movements-col-title"><span class="arrow-up">▲</span> Ascensos (${data.promoted.length})</div>`;
+    for (const mv of data.promoted) {
+      html += `<div class="movement-item">
+        <span class="movement-team">${mv.team}</span>
+        <span class="movement-badge badge-up">Div ${mv.from_div} → ${mv.to_div}</span>
+      </div>`;
+    }
+    if (!data.promoted.length) html += '<div class="empty">Sin ascensos registrados</div>';
+    html += `</div><div>
+      <div class="movements-col-title"><span class="arrow-down">▼</span> Descensos (${data.relegated.length})</div>`;
+    for (const mv of data.relegated) {
+      html += `<div class="movement-item">
+        <span class="movement-team">${mv.team}</span>
+        <span class="movement-badge badge-down">Div ${mv.from_div} → ${mv.to_div}</span>
+      </div>`;
+    }
+    if (!data.relegated.length) html += '<div class="empty">Sin descensos registrados</div>';
+    html += '</div></div>';
+    if(data.withdrawn?.length||data.arrivals?.length){
+      html+='<div class="group-header">Bajas administrativas y nuevas inscripciones</div>';
+      for(const t of data.withdrawn||[])html+='<div class="movement-item">'+cupText(t.name)+' <small>Filial disuelto</small></div>';
+      for(const t of data.arrivals||[])html+='<div class="movement-item"><button class="league-team-link" onclick="openTeam('+Number(t.id)+')">'+cupText(t.name)+'</button> <small>Nuevo en Sexta</small></div>';
+    }
+    m.innerHTML = html;
+  } catch(e) { m.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+// ─────────────────────────────────────────────────────────────
+// SUPERCOPA
+// ─────────────────────────────────────────────────────────────
+async function supercopa() {
+  const m = document.getElementById('main');
+  const gLabel = state.gender === 'F' ? ' Femenina' : '';
+  m.innerHTML = `<div class="section-title">Supercopa de Johto${gLabel}${genderBadge()} <div class="section-sub">${state.year}</div></div><div class="empty"><span class="spinner"></span> Cargando…</div>`;
+  try {
+    const data = await api(`/supercopa/${state.year}?gender=${state.gender}`);
+
+    let html = `<div class="section-title">Supercopa de Johto${gLabel}${genderBadge()} <div class="section-sub">${state.year}</div></div>`;
+
+    if (data.pending) {
+      if (data.participants) {
+        const p = data.participants;
+        html += `
+          <div style="background:var(--card);border:1px solid var(--border);border-top:3px solid var(--yellow);border-radius:8px;padding:1.5rem 2rem;max-width:520px;margin-bottom:1.5rem">
+            <div style="font-family:var(--font-c);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Enfrentamiento previsto</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">${p.note}</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:1.5rem;font-family:var(--font-c)">
+              <div style="font-weight:700;font-size:1.1rem;text-align:center">${p.home}</div>
+              <div style="font-size:1.3rem;font-weight:900;color:var(--yellow)">vs</div>
+              <div style="font-weight:700;font-size:1.1rem;text-align:center">${p.away}</div>
+            </div>
+            <div style="margin-top:1.25rem">
+              <button class="btn" onclick="doSimSupercopa(${state.year}, '${state.gender}')">▶ Simular Supercopa ${state.year}</button>
+            </div>
+          </div>`;
+      } else {
+        html += `<div class="empty">${data.reason || 'Simula la temporada anterior primero'}</div>`;
+        html += `<button class="btn" style="margin-top:1rem" onclick="doSimSupercopa(${state.year}, '${state.gender}')">▶ Intentar simular Supercopa ${state.year}</button>`;
+      }
+    } else {
+      const match = data.match;
+      if (!match) { html += '<div class="empty">Sin datos</div>'; }
+      else {
+        const winner=match.status==='finished'?(match.home_score>match.away_score?match.home:match.away_score>match.home_score?match.away:match.penalties?(match.penalties.home>match.penalties.away?match.home:match.away):null):null;
+        if(winner)html+=LeagueUI.champion(winner);
+        html+='<details class="cup-final" open><summary>Final · '+cupText(match.note||'Supercopa de Johto')+'</summary>'+LeagueUI.matchRow(cupText(match.home)+cupCategory(match.home_category),cupText(match.away)+cupCategory(match.away_category),match.status==='finished'?match.home_score+' – '+match.away_score:'vs',{handler:'openMatch',id:match.id,penalties:match.penalties?'Pen. '+match.penalties.home+'–'+match.penalties.away:'',winner:winner===match.home?'home':winner===match.away?'away':''})+'</details>';
+      }
+    }
+
+    // Historial de supercopas pasadas
+    html += await _supercopaHistory(state.gender);
+    m.innerHTML = html;
+  } catch(e) { m.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+async function _supercopaHistory(gender) {
+  // Buscar todas las supercopas disponibles de años anteriores al actual
+  let html = '';
+  const years = state.years.filter(y => y < state.year);
+  if (!years.length) return '';
+  const rows = [];
+  for (const y of years.reverse()) {
+    try {
+      const d = await api(`/supercopa/${y}?gender=${gender}`);
+      if (!d.pending && d.match && d.match.status === 'finished') {
+        const w = d.match.home_score > d.match.away_score ? d.match.home
+          : d.match.away_score > d.match.home_score ? d.match.away
+          : (d.match.penalties ? (d.match.penalties.home > d.match.penalties.away ? d.match.home : d.match.away) : '—');
+        rows.push(`<tr>
+          <td style="font-family:var(--font-c);font-weight:700;padding:.4rem .6rem">${y}</td>
+          <td style="padding:.4rem .6rem">${d.match.home}</td>
+          <td style="font-family:var(--font-c);font-weight:900;text-align:center;color:var(--yellow);padding:.4rem .6rem">${d.match.home_score}–${d.match.away_score}</td>
+          <td style="padding:.4rem .6rem">${d.match.away}</td>
+          <td style="padding:.4rem .6rem;color:var(--green);font-weight:500">${w}</td>
+        </tr>`);
+      }
+    } catch(e) {}
+  }
+  if (!rows.length) return '';
+  return `<div class="group-header" style="margin-top:2rem">Historial</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem;max-width:600px">
+      <thead><tr>
+        <th style="text-align:left;font-family:var(--font-c);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:.4rem .6rem">Año</th>
+        <th style="padding:.4rem .6rem"></th>
+        <th style="text-align:center;padding:.4rem .6rem"></th>
+        <th style="padding:.4rem .6rem"></th>
+        <th style="font-family:var(--font-c);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:.4rem .6rem">Campeón</th>
+      </tr></thead><tbody>${rows.join('')}</tbody>
+    </table>`;
+}
+
+async function doSimSupercopa(year, gender) {
+  try {
+    const r = await api('/supercopa/simulate', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ year, gender })
+    });
+    toast(`🏆 ${r.winner} gana la Supercopa ${year} (${r.score})`);
+    supercopa();
+  } catch(e) { toast('Error: ' + e.message); }
+}
+
+// ─────────────────────────────────────────────────────────────
+// SIMULAR
+// ─────────────────────────────────────────────────────────────
+function simulate() {
+  const yearOpts = state.years.map(y => `<option value="${y}">${y}</option>`).join('');
+  document.getElementById('main').innerHTML = `
+    <div class="section-title">Simular</div>
+
+    <div class="action-card">
+      <div class="action-title">⚡ Inicializar liga masculina</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Borra la BD y crea una temporada nueva con 292 equipos.</p>
+      <div class="controls">
+        <select id="seed-year">${yearOpts}<option value="2025" selected>2025</option></select>
+        <button class="btn danger" onclick="doSeed()">Inicializar</button>
+      </div>
+    </div>
+
+    <div class="action-card" style="border-color:rgba(233,30,140,.3)">
+      <div class="action-title" style="color:#a72161">🌸 Inicializar liga femenina</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Crea la Liga Johto Femenina con 8 equipos (requiere liga masculina ya inicializada).</p>
+      <div class="controls">
+        <select id="seed-year-f">${yearOpts}<option value="2025" selected>2025</option></select>
+        <button class="btn" style="background:#a72161;color:#fff" onclick="doSeedFemenino()">Inicializar</button>
+      </div>
+      <div class="log-box" id="seed-f-log" style="display:none"></div>
+    </div>
+
+    <div class="action-card">
+      <div class="action-title">▶ Simular temporada</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Simula todas las ligas + Copa del año seleccionado.</p>
+      <div class="controls">
+        <select id="sim-year">${yearOpts}</select>
+        <select id="sim-gender">
+          <option value="M">Masculina</option>
+          <option value="F">Femenina</option>
+        </select>
+        <button class="btn" onclick="doSimulate()">Simular todo</button>
+      </div>
+      <div class="log-box" id="sim-log" style="display:none"></div>
+    </div>
+
+    <div class="action-card">
+      <div class="action-title">🔄 Cerrar temporada</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Calcula ascensos, descensos y playoffs al finalizar una temporada.</p>
+      <div class="controls">
+        <select id="res-year">${yearOpts}</select>
+        <span style="color:var(--muted);font-size:.9rem">→</span>
+        <input type="number" id="res-next" value="${(state.years[state.years.length-1]||2025)+1}" min="2025" max="2100" style="width:80px">
+        <button class="btn secondary" onclick="doResolve()">Cerrar temporada</button>
+      </div>
+      <div class="log-box" id="res-log" style="display:none"></div>
+    </div>
+  `;
+  // Set default year selects
+  document.getElementById('sim-year').value = state.year;
+  document.getElementById('res-year').value = state.year;
+}
+
+async function doSeed() {
+  if (!confirm('¿Inicializar Johto? Si ya existe, se conservarán sus datos.')) return;
+  try {
+    toast('Inicializando…');
+    const r = await api('/seed', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ year: +document.getElementById('seed-year').value, reset: false }) });
+    toast('✓ ' + r.message);
+    const data = await api('/status');
+    updateJohtoStats(data);
+    state.years = data.years;
+    state.year  = state.years[state.years.length - 1] || 2025;
+    buildSidebar();
+  } catch(e) { toast('Error: ' + e.message); }
+}
+
+async function doSimulate() {
+  const year   = +document.getElementById('sim-year').value;
+  const gender = document.getElementById('sim-gender').value;
+  const logBox = document.getElementById('sim-log');
+  logBox.style.display = 'block'; logBox.textContent = '';
+  try {
+    await api('/simulate', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ year, gender }) });
+    // Poll
+    const poll = setInterval(async () => {
+      const s = await api('/simulate/status');
+      logBox.textContent = s.log.join('\n');
+      logBox.scrollTop = logBox.scrollHeight;
+      if (!s.running) {
+        clearInterval(poll);
+        toast('Simulación completada ✓');
+        const data = await api('/years');
+        updateJohtoStats(data); state.years = data.years; buildSidebar();
+      }
+    }, 800);
+  } catch(e) { logBox.textContent = 'Error: ' + e.message; }
+}
+
+async function doSeedFemenino() {
+  const year   = +document.getElementById('seed-year-f').value;
+  const logBox = document.getElementById('seed-f-log');
+  logBox.style.display = 'block'; logBox.textContent = 'Inicializando liga femenina...';
+  try {
+    const r = await api('/seed_femenino', { method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ year, reset: false }) });
+    logBox.textContent = r.message;
+    toast('✓ Liga femenina inicializada');
+    const data = await api('/status');
+    if (data.seeded_f) { updateJohtoStats(data); buildSidebar(); }
+  } catch(e) { logBox.textContent = 'Error: ' + e.message; }
+}
+
+async function doResolve() {
+  const year      = +document.getElementById('res-year').value;
+  const next_year = +document.getElementById('res-next').value;
+  const logBox    = document.getElementById('res-log');
+  logBox.style.display = 'block'; logBox.textContent = 'Procesando…';
+  try {
+    const r = await api('/resolve', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ year, next_year }) });
+    let out = `Ascensos: ${r.promoted.length} | Descensos: ${r.relegated.length}\n\n`;
+    if (r.playoffs.length) {
+      out += 'PLAYOFFS:\n';
+      r.playoffs.forEach(p => { out += `  [${p.label}] Clasifica: ${p.winner}\n`; p.legs.forEach(l => out += `    ${l}\n`); });
+      out += '\n';
+    }
+    out += 'ASCENSOS:\n';
+    r.promoted.forEach(m => out += `  ↑ ${m.team}  Div${m.from}→Div${m.to}  (${m.via})\n`);
+    out += '\nDESCENSOS:\n';
+    r.relegated.forEach(m => out += `  ↓ ${m.team}  Div${m.from}→Div${m.to}  (${m.via})\n`);
+    logBox.textContent = out;
+    toast('Temporada cerrada ✓');
+    const data = await api('/status');
+    updateJohtoStats(data);
+    state.years = data.years; buildSidebar();
+  } catch(e) { logBox.textContent = 'Error: ' + e.message; }
+}
+
+// ─────────────────────────────────────────────────────────────
+// MODAL PARTIDO
+// ─────────────────────────────────────────────────────────────
+async function openMatch(id) {
+  try { MatchCenter.open(await api('/match/'+id),openMatch); }
+  catch(e){toast('Error: '+e.message);}
+}
+async function playoffs(){
+  const y=state.year,g=state.gender,main=document.getElementById('main');
+  main.textContent='Cargando playoffs…';
+  try{const ties=await api('/playoff-ties/'+y+'?gender='+g);if(state.view==='playoffs'&&state.year===y&&state.gender===g)MatchCenter.playoffs(main,ties,y,openMatch);}
+  catch(e){toast('Error: '+e.message);}
+}
+
+function closeModal() {
+  document.getElementById('match-modal').classList.remove('open');
+}
+document.getElementById('match-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// ─────────────────────────────────────────────────────────────
+// PALMARÉS
+// ─────────────────────────────────────────────────────────────
+function renderPalmares(p) {
+  if (!p) return '';
+  const total = p.ligas.length + p.copas.length + p.supercopas.length;
+  if (total === 0) return '';
+
+  const trophy = (items, icon, label) => {
+    if (!items.length) return '';
+    return `<div style="margin-bottom:1rem">
+      <div style="font-family:var(--font-c);font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem">${icon} ${label} (${items.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+        ${items.map(i => `<span style="background:var(--border);border-radius:4px;padding:.2rem .55rem;font-family:var(--font-c);font-size:.8rem;font-weight:700;color:var(--yellow)">${i.year}</span>`).join('')}
+      </div>
+    </div>`;
+  };
+
+  return `<div class="group-header">Palmarés <span style="font-size:.8rem;font-weight:400;color:var(--muted)">${total} título${total!==1?'s':''}</span></div>
+    <div style="padding:.5rem 0">
+      ${trophy(p.ligas,     '🏆', 'Liga')}
+      ${trophy(p.copas,     '🥇', 'Copa')}
+      ${trophy(p.supercopas,'⭐', 'Supercopa')}
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// PERFIL EQUIPO
+// ─────────────────────────────────────────────────────────────
+async function catalog(){
+ const m=document.getElementById('main');
+ m.innerHTML='<div class="empty">Cargando catálogo…</div>';
+ try{
+   const data=await api('/johto/catalog');
+   m.innerHTML='<div class="section-title">Clubes de Johto</div><label>Buscar por nombre, localidad o Pokémon <input id="catalog-filter" style="width:100%;padding:.6rem;margin:.5rem 0 1rem" placeholder="Ej. Malva, Entei, Trigal"></label><div id="catalog-list"></div>';
+   const render=()=>{
+     const q=document.getElementById('catalog-filter').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+     const rows=data.teams.filter(t=>[t.name,t.city,t.inspiration,t.project].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q));
+     document.getElementById('catalog-list').innerHTML='<p class="muted">'+rows.length+' equipos</p><div class="table-wrap"><table class="league-table"><thead><tr><th>Club</th><th>Localidad</th><th>Identidad</th></tr></thead><tbody>'+rows.map(t=>'<tr><td><button class="league-team-link" onclick="openTeam('+Number(t.id)+')">'+cupText(t.name)+'</button></td><td>'+cupText(t.city||'—')+'</td><td>'+cupText([t.reserve?'Filial':'', t.active?'':'Inactivo',t.inspiration,t.project].filter(Boolean).join(' · '))+'</td></tr>').join('')+'</tbody></table></div>';
+   };
+   document.getElementById('catalog-filter').addEventListener('input',render);render();
+ }catch(e){m.innerHTML='<div class="empty">Error: '+cupText(e.message)+'</div>';}
+}
+function catalogProfile(c){
+ if(!c)return '';
+ const fields=[['Localidad',c.city],['Colores',c.colors],['Inspiración',c.inspiration],['Historia',c.history],['Identidad',c.historical_role],['Situación',c.situation],['Observaciones',c.notes],['Cantera',c.academy?'Malva: tradición de formación de futbolistas':null],['Fundación',c.founded],['Estadio',c.stadium],['Aforo',c.capacity],['Palmarés anterior al simulador',c.honours]].filter(x=>x[1]);
+ const link=t=>'<button class="league-team-link" onclick="openTeam('+Number(t.id)+')">'+cupText(t.name)+'</button>';
+ return '<div class="group-header">Identidad e historia del club</div><div class="johto-profile">'+fields.map(([a,b])=>'<div><small>'+cupText(a)+'</small><p>'+cupText(b)+'</p></div>').join('')+(c.parent_team?'<div><small>Primer equipo</small><p>'+link(c.parent_team)+'</p></div>':'')+(c.reserves?.length?'<div><small>Filiales</small><p>'+c.reserves.map(t=>link(t)+(t.active?'':' (inactivo)')).join(' · ')+'</p></div>':'')+(c.rivalries?.length?'<div><small>Rivalidades</small>'+c.rivalries.map(t=>'<p>'+link(t)+' · '+cupText(t.label)+'</p>').join('')+'</div>':'')+'</div>';
+}
+async function openTeam(id) {
+  const m = document.getElementById('main');
+  m.innerHTML = `<div class="empty"><span class="spinner"></span> Cargando equipo…</div>`;
+  setView('team_' + id);
+  try {
+    const t = await api(`/team/${id}`);
+
+    const bar = (val) =>
+      `<div class="rating-bar"><div class="rating-fill" style="width:${val}%"></div></div>
+       <span class="rating-val">${val}</span>`;
+
+    const posColors = {GK:'#f5a623',DEF:'#4a90d9',MID:'#7ed321',FWD:'#e74c3c'};
+    const renderSquad = (players, label) => {
+      if (!players.length) return '';
+      const sorted = [...players].sort((a,b) =>
+        ({GK:0,DEF:1,MID:2,FWD:3}[a.position]||9) - ({GK:0,DEF:1,MID:2,FWD:3}[b.position]||9)
+        || (a.dorsal||99) - (b.dorsal||99)
+      );
+      const hasSta = players.some(p => p.stamina != null);
+      let h = `<div class="group-header" style="margin-top:1.25rem">${label} <span style="font-size:.8rem;font-weight:400;color:var(--muted)">(${players.length})</span></div>
+        <table style="width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:.5rem">
+        <thead><tr>
+          <th style="text-align:left;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">#</th>
+          <th style="text-align:left;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">Jugador</th>
+          <th style="text-align:center;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">POS</th>
+          <th style="text-align:center;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">OVR</th>
+          <th style="text-align:center;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">GOL</th>
+          <th style="text-align:center;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">DEF</th>
+          <th style="text-align:center;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">VEL</th>
+          ${hasSta ? '<th style="text-align:center;color:var(--muted);font-family:var(--font-c);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .5rem">STA</th>' : ''}
+        </tr></thead><tbody>`;
+      for (const p of sorted) {
+        const ovrColor = p.overall>=80?'var(--yellow)':p.overall>=65?'#ccc':'var(--muted)';
+        h += `<tr style="border-bottom:1px solid rgba(255,255,255,.04);cursor:default">
+          <td style="padding:.28rem .5rem;color:var(--muted);font-family:var(--font-c);font-weight:700;font-size:.8rem">${p.dorsal??'—'}</td>
+          <td style="padding:.28rem .5rem;font-weight:500">${p.name}</td>
+          <td style="padding:.28rem .5rem;text-align:center">
+            <span style="background:${posColors[p.position]||'#555'};color:#000;border-radius:3px;padding:.08rem .3rem;font-family:var(--font-c);font-size:.65rem;font-weight:800">${p.position}</span>
+          </td>
+          <td style="padding:.28rem .5rem;text-align:center;font-family:var(--font-c);font-weight:800;color:${ovrColor}">${p.overall}</td>
+          <td style="padding:.28rem .5rem;text-align:center;color:var(--muted);font-size:.8rem">${p.shooting??'—'}</td>
+          <td style="padding:.28rem .5rem;text-align:center;color:var(--muted);font-size:.8rem">${p.defending??'—'}</td>
+          <td style="padding:.28rem .5rem;text-align:center;color:var(--muted);font-size:.8rem">${p.pace??'—'}</td>
+          ${hasSta ? `<td style="padding:.28rem .5rem;text-align:center;color:var(--muted);font-size:.8rem">${p.stamina??'—'}</td>` : ''}
+        </tr>`;
+      }
+      h += '</tbody></table>';
+      return h;
+    };
+
+    const titulares = t.players.filter(p => p.is_titular !== false);
+    const suplentes = t.players.filter(p => p.is_titular === false);
+    const playersHtml = renderSquad(titulares, '👕 Once titular') +
+                        renderSquad(suplentes, '🪑 Suplentes');
+
+    // Historial
+    let histHtml = '<table class="history-table"><thead><tr><th>Año</th><th>División</th><th>Estado</th></tr></thead><tbody>';
+    for (const h of t.history) {
+      const badge = `<span class="div-badge div-${h.division}">Div ${h.division}</span>`;
+      const estado = h.promoted ? '▲ Ascendió' : h.relegated ? '▼ Descendió' : '—';
+      histHtml += `<tr><td>${h.year}</td><td>${badge}</td><td>${estado}</td></tr>`;
+    }
+    histHtml += '</tbody></table>';
+
+    m.innerHTML = `
+      <button class="btn secondary" style="margin-bottom:1.5rem" onclick="setView(state.view.startsWith('team_') ? 'standings' : state.view); renderView()">← Volver</button>
+      <div class="section-title">${cupText(t.name)}</div>
+      <p><a href="/gestion?team=${Number(id)}">Economía, cantera y mercado</a></p>
+      <div class="team-header">
+        <div>
+          <div class="rating-bars">
+            <div class="rating-row"><div class="rating-label">Ataque</div>${bar(t.attack)}</div>
+            <div class="rating-row"><div class="rating-label">Defensa</div>${bar(t.defense)}</div>
+            <div class="rating-row"><div class="rating-label">Moral</div>${bar(t.morale)}</div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div class="group-header">Historial</div>
+          ${histHtml}
+        </div>
+      </div>
+      ${catalogProfile(t.catalog)}
+      ${playersHtml}
+      ${renderPalmares(t.palmares)}
+    `;
+  } catch(e) { m.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+// ─────────────────────────────────────────────────────────────
+// START
+// ─────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+/* Common federation design system. All colours are local; no fonts or assets fetched from the Internet. */
+body[data-federation]{
+ --page:#f3f5f8;--page:color-mix(in srgb,var(--brand) 3%,#f6f7fa);--white:#fff;--ink:#202a39;--muted:#606d7b;--line:#dce2e9;
+ --tint:color-mix(in srgb,var(--brand) 7%,white);
+ --brand-border:color-mix(in srgb,var(--brand) 22%,white);
+ --paper:var(--page);--sand:var(--page);--bg:var(--page);--surface:#fff;--card:#fff;
+ --border:var(--line);--text:var(--ink);--accent:var(--brand);--yellow:var(--brand);--yellow2:var(--brand-deep);--teal:var(--brand);
+ --green:#227145;--red:#b6303b;--blue:#2864a0;--gold:#9b6b21;
+ --font-b:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--font-c:var(--font-b);
+ margin:0;display:block;min-width:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--font-b);
+}
+body[data-federation]::before{display:none}
+body[data-federation] [hidden]{display:none!important}
+body[data-federation] *,body[data-federation] *::before,body[data-federation] *::after{box-sizing:border-box}
+body[data-federation] button,body[data-federation] select,body[data-federation] input{font-family:inherit}
+body[data-federation] :focus-visible{outline:3px solid var(--brand-bright);outline-offset:3px}
+body[data-federation] .fed-header{position:relative;top:auto;z-index:auto;height:auto;width:100%;padding:0;display:block;color:#fff;text-align:left;border:0;background:linear-gradient(108deg,var(--brand-deep),var(--brand));box-shadow:0 3px 14px #15233b18}
+.fed-header::after{content:"";height:4px;background:linear-gradient(90deg,var(--brand-bright) 0 50%,var(--brand-secondary) 50% 100%);display:block}
+.fed-top{max-width:1280px;min-height:104px;margin:0 auto;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+body[data-federation] .fed-brand{display:flex;align-items:center;gap:16px;min-width:0;color:#fff;text-decoration:none;padding:0;border:none;line-height:1.25;text-transform:none;letter-spacing:normal}
+.fed-mark{flex:none;width:62px;height:62px;border:1px solid #ffffff6b;border-radius:16px;background:linear-gradient(145deg,var(--brand-bright) 0 50%,var(--brand-secondary) 50%);display:grid;place-items:center;box-shadow:0 3px 10px #0002;overflow:hidden}
+.fed-mark>span{font-size:18px;font-weight:850;color:white;background:var(--brand-deep);border-radius:7px;padding:4px 7px;letter-spacing:.035em;border:1px solid #ffffff55}
+.fed-kicker,.fed-name,.fed-full{display:block}
+.fed-kicker{font-size:11px;color:#ffffffe0;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.fed-name{font-size:30px;font-weight:780;letter-spacing:-.035em;line-height:1.18;margin:2px 0}
+.fed-full{font-size:13px;color:#ffffffe0;max-width:100%;overflow-wrap:break-word}
+body[data-federation] .fed-switch{display:grid;gap:4px;min-width:165px;color:white;font-size:11px;font-weight:600}
+body[data-federation] .fed-switch select{appearance:auto;min-width:165px;max-width:100%;background:#fff;color:var(--brand-deep);border:1px solid #ffffff8c;padding:8px 10px;border-radius:8px;font-weight:650;font-size:14px;letter-spacing:0}
+body[data-federation] .fed-links{max-width:1280px;margin:0 auto;padding:0 24px 0;display:flex;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:2px;overflow-x:auto;border:0;scrollbar-width:thin;scrollbar-color:#ffffff60 transparent}
+body[data-federation] .fed-links a{color:#ffffffe0;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;padding:10px 11px;text-decoration:none;white-space:nowrap;font-size:13px;font-weight:550;display:flex;gap:6px;align-items:center;flex:none}
+body[data-federation] .fed-links a:hover{background:#ffffff14;color:#fff}
+body[data-federation] .fed-links a[aria-current="page"]{background:#ffffff22;border-bottom:3px solid var(--brand-secondary);color:#fff;font-weight:750}
+.fed-dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--dot);border:1px solid #ffffff65}
+body[data-federation] > main,body[data-federation] .app{width:100%;max-width:1280px;margin:0 auto;display:block;padding:24px 24px 48px;min-width:0}
+body[data-federation] .app > main{width:100%;max-width:none;padding:22px;margin:12px 0 0;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-x:auto}
+body[data-federation] .controls,body[data-federation] #sidebar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:0 0 14px}
+body[data-federation] label{font-size:12px;color:var(--muted);font-weight:650;display:grid;gap:5px}
+body[data-federation] select,body[data-federation] input,body[data-federation] button:not(.mc-close):not(.mc-other){letter-spacing:0;text-transform:none}
+body[data-federation] select,body[data-federation] input{appearance:auto;border:1px solid var(--line);background:white;border-radius:8px;color:var(--ink);padding:9px 12px;min-height:40px;font-size:14px;font-weight:500;max-width:100%}
+body[data-federation] button{border-radius:8px;cursor:pointer}
+body[data-federation] button.primary,body[data-federation] .btn:not(.secondary):not(.danger){background:var(--brand);border:1px solid var(--brand);color:#fff;font-weight:650;font-size:14px;padding:10px 14px}
+body[data-federation] button.primary:hover,body[data-federation] .btn:not(.secondary):not(.danger):hover{background:var(--brand-deep)}
+body[data-federation] .btn.secondary{background:#fff;color:var(--brand);border:1px solid var(--brand-border);padding:9px 12px;font-size:14px}
+body[data-federation] button:disabled{cursor:not-allowed;opacity:.5}
+body[data-federation] #nav,body[data-federation] #main-nav,body[data-federation] .section-tabs,body[data-federation="FIFP"] .tabs{
+ display:flex;gap:0;flex-wrap:nowrap;overflow-x:auto;margin:16px 0 0;border:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;border-radius:10px;align-items:stretch;scrollbar-width:thin
+}
+body[data-federation] #nav button,body[data-federation] #main-nav button,body[data-federation] .section-tabs button,body[data-federation="FIFP"] .tabs button{
+ flex:none;white-space:nowrap;background:transparent;border:0;border-radius:0;border-bottom:3px solid transparent;padding:12px 15px;color:var(--muted);font-size:14px;font-weight:550;text-transform:none;line-height:1.5
+}
+body[data-federation] #nav button.active,body[data-federation] #main-nav button.active,body[data-federation] .section-tabs button.active,body[data-federation="FIFP"] .tabs button.active{
+ background:var(--tint);border-bottom-color:var(--brand);color:var(--brand);font-weight:700
+}
+body[data-federation] #nav button:hover,body[data-federation] #main-nav button:hover,body[data-federation] .section-tabs button:hover,body[data-federation="FIFP"] .tabs button:hover{background:var(--tint);color:var(--brand)}
+body[data-federation] .panel,body[data-federation="ALO"] main section,body[data-federation="ALO"] .card,body[data-federation] .stat,body[data-federation] .stat-card,body[data-federation] .action-card{
+ background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 2px 8px #20304405;min-width:0
+}
+body[data-federation] .panel,body[data-federation="ALO"] main section{margin:12px 0;overflow-x:auto}
+body[data-federation="FIFP"] main .panel{overflow:hidden}
+body[data-federation] .stats,body[data-federation] .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+body[data-federation] .stat,body[data-federation="ALO"] .kpis .card{padding:16px 18px;border-top:3px solid var(--brand-bright)}
+body[data-federation] .stat strong,body[data-federation] .kpis strong,body[data-federation] .stat-val{font-size:28px;font-weight:750;line-height:1.25;color:var(--brand-deep);display:block;font-variant-numeric:tabular-nums}
+body[data-federation] .muted{color:var(--muted)}
+body[data-federation] h2,body[data-federation] .section-title{font-size:22px;line-height:1.4;font-weight:750;letter-spacing:-.025em;color:var(--ink);margin:0 0 14px;text-transform:none;border:0;padding:0}
+body[data-federation] .section-sub{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0;margin:3px 0 0}
+body[data-federation] .group-header{color:var(--brand);font-size:14px;letter-spacing:0;text-transform:none;margin:14px 0 8px}
+body[data-federation] table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+body[data-federation] th{background:#f3f5f8;color:var(--muted);font-size:12px;font-weight:650;letter-spacing:0;text-transform:none;padding:10px;border-bottom:1px solid var(--line)}
+body[data-federation] td{padding:11px 10px;border-bottom:1px solid #e8ecf1}
+body[data-federation] tr:hover td{background:var(--tint)}
+body[data-federation] .table-wrap,body[data-federation] .scroll{max-width:100%;overflow-x:auto}
+body[data-federation] .team,body[data-federation] a.team{color:var(--brand);font-weight:650}
+body[data-federation] .team:hover{text-decoration:underline}
+body[data-federation] .tag,body[data-federation] .badge{color:var(--brand);background:var(--tint)}
+body[data-federation] .score:not(.mc-scorebox) button,body[data-federation="ALO"] .match button{background:var(--tint);color:var(--brand);border:1px solid var(--brand-border);min-height:35px;font-weight:750}
+body[data-federation] .score{grid-template-columns:minmax(0,1fr) 85px minmax(0,1fr);overflow-wrap:anywhere}
+body[data-federation] .score span,body[data-federation] .match span{min-width:0;overflow-wrap:anywhere}
+body[data-federation] summary{background:var(--tint);color:var(--brand-deep);border-radius:7px}
+body[data-federation] dialog{margin:auto;max-width:min(94vw,920px);max-height:92vh;overflow:auto}
+body[data-federation] dialog:not(.mc-dialog){background:white;color:var(--ink);border:1px solid var(--line);border-radius:12px}
+body[data-federation] pre,body[data-federation] .log-box{background:#202938;border:0;color:#ecf0f5;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+body[data-federation] .mc-hero{background:linear-gradient(110deg,var(--brand-deep),var(--brand));border-bottom:4px solid var(--brand-secondary)}
+body[data-federation] .mc-competition,body[data-federation] .mc-team-label,body[data-federation] .mc-result{color:#ffffffdf}
+body[data-federation] .mc-other{background:#fff!important;color:var(--brand-deep)!important}
+body[data-federation] .mc-body,body[data-federation] .mc-body h3,body[data-federation] .mc-event strong,body[data-federation] .mc-playoffs,body[data-federation] .mc-playoffs h2,body[data-federation] .mc-tie-title{color:var(--ink)}
+body[data-federation] .mc-penalty,body[data-federation] .mc-event .mc-min{background:var(--tint);border-color:var(--brand-border);color:var(--brand)}
+body[data-federation] .mc-event.mc-goal .mc-min{background:#dcefdc;color:#24643d}
+body[data-federation] .mc-tiegroup,body[data-federation] .mc-tie-agg{color:var(--brand)}
+body[data-federation] .mc-legrow button{background:var(--tint)!important;color:var(--brand)!important;border-color:var(--brand-border)!important}
+body[data-federation] .mc-playoffs{border:0;padding:0}
+body[data-federation="JHT"] .pos-badge{background:#edf0f4;color:var(--ink)}
+body[data-federation="JHT"] .pos-1,body[data-federation="JHT"] .div-1{background:var(--brand);color:white}
+body[data-federation="JHT"] .pos-2{background:#d1d6df;color:#28323f}
+body[data-federation="JHT"] .pos-3{background:#b48252;color:#fff}
+body[data-federation="JHT"] .match-card{background:white;border:0;border-bottom:1px solid var(--line);border-radius:0;grid-template-columns:minmax(0,1fr) 85px minmax(0,1fr);gap:10px;padding:12px 0;opacity:1}
+body[data-federation="JHT"] .match-card:hover{background:var(--tint)}
+body[data-federation="JHT"] .match-team{font-size:14px;font-weight:650;color:var(--brand);overflow-wrap:anywhere}
+body[data-federation="JHT"] .match-score{font-size:16px;color:var(--brand);background:var(--tint);border:1px solid var(--brand-border);border-radius:8px;padding:7px 4px;letter-spacing:0}
+body[data-federation="JHT"] .match-group{top:0;left:0}
+body[data-federation="JHT"] .matches-grid{gap:0}
+body[data-federation="JHT"] .tabs{overflow-x:auto}
+body[data-federation="JHT"] .tab{white-space:nowrap}
+body[data-federation="JHT"] .copa-match,body[data-federation="JHT"] .movement-item{background:#fff;border:1px solid var(--line);border-radius:8px}
+body[data-federation="JHT"] .champion-banner{background:var(--tint);border:1px solid var(--brand-border)}
+body[data-federation="JHT"] .champion-name{font-size:24px;text-transform:none;letter-spacing:0}
+body[data-federation="JHT"] .action-card{max-width:100%}
+body[data-federation="JHT"] .team-name-big{font-size:26px;line-height:1.2;text-transform:none}
+body[data-federation="JHT"] .toast{color:var(--ink);background:#fff}
+@media(max-width:700px){
+ body[data-federation] .fed-top{padding:14px 14px 12px;min-height:88px;gap:10px}
+ .fed-brand{gap:9px!important}.fed-mark{width:46px;height:46px;border-radius:12px}.fed-mark>span{font-size:14px;padding:3px 5px}
+ .fed-name{font-size:23px}.fed-kicker{font-size:9px;letter-spacing:0}.fed-full{font-size:10px}
+ body[data-federation] .fed-switch,body[data-federation] .fed-switch select{min-width:0;width:112px}.fed-switch select{font-size:12px!important}
+ body[data-federation] .fed-links{padding:0 11px}
+ body[data-federation] .fed-links a{padding:8px 9px;font-size:12px}
+ body[data-federation] > main,body[data-federation] .app{padding:14px 12px 32px}
+ body[data-federation] .app > main,body[data-federation] .panel,body[data-federation="ALO"] main section{padding:12px}
+ body[data-federation] .controls,body[data-federation] #sidebar{gap:8px}
+ body[data-federation] .controls label{flex:1 1 125px;min-width:0}
+ body[data-federation] .controls label select{width:100%}
+ body[data-federation] .stats,body[data-federation] .kpis{gap:6px;margin-bottom:12px}
+ body[data-federation] .stat,body[data-federation="ALO"] .kpis .card{padding:8px}
+ body[data-federation] .stat strong,body[data-federation] .kpis strong{font-size:23px}
+ body[data-federation] .stat .muted,body[data-federation] .kpis small{font-size:11px;line-height:1.2;display:block}
+ body[data-federation] #nav button,body[data-federation] #main-nav button,body[data-federation] .section-tabs button,body[data-federation="FIFP"] .tabs button{padding:10px 12px;font-size:13px}
+ body[data-federation] th,body[data-federation] td{padding:9px 8px}
+ body[data-federation] h2,body[data-federation] .section-title{font-size:19px}
+ body[data-federation] .score,body[data-federation="JHT"] .match-card{grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr);gap:6px}
+ body[data-federation="JHT"] .match-team{font-size:12px}
+ body[data-federation="JHT"] .match-score{min-width:0;font-size:14px}
+ body[data-federation="JHT"] .copa-matches{grid-template-columns:1fr}
+ body[data-federation="JHT"] .movements-grid{grid-template-columns:1fr}
+}
+@media(max-width:360px){.fed-kicker{display:none}.fed-full{font-size:9px}.fed-mark{display:none}}
+
+body[data-federation] .stats .stat:nth-child(2),body[data-federation="ALO"] .kpis .card:nth-child(2){border-top-color:var(--brand-secondary)}
+body[data-federation]:not([data-federation="JHT"]) a.team{color:var(--brand)}
+
+/* Opposition context and explicit finals. */
+body[data-federation] .opponent-context{display:block;margin-top:3px;font-size:11px;line-height:1.35;font-weight:500;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
+body[data-federation] .cup-block+.cup-block{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+body[data-federation] .cup-winner{background:var(--tint);padding:12px 15px;border-left:4px solid var(--brand);border-radius:7px;margin:12px 0 20px;color:var(--brand-deep)}
+body[data-federation] .cup-winner small,body[data-federation] .cup-winner strong{display:block}
+body[data-federation] .cup-winner strong{font-size:18px}
+body[data-federation] .cup-final summary{background:var(--brand);color:white;font-weight:750}
+body[data-federation] .cup-final{border:1px solid var(--brand-border);border-radius:8px;padding:0 8px 8px}
+body[data-federation] .cup-final summary{margin:0 -8px 0}
+body[data-federation] .mc-category{display:block;margin-top:5px;color:#ffffffdb;font-size:11px;font-weight:500;line-height:1.3}
+body[data-federation="JHT"] .copa-match{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;text-align:center}
+body[data-federation="JHT"] .copa-team:first-child{text-align:right}
+body[data-federation="JHT"] .copa-team:last-child{text-align:left}
+body[data-federation="JHT"] .copa-team{min-width:0;overflow-wrap:anywhere}
+
+/* Standings, sporting outcomes, and results: semantic palette independent of federation. */
+body[data-federation] {
+ --fate-champion:#8a5b08;--fate-champion-bg:#fff2d1;
+ --fate-cl:#174ea6;--fate-cl-bg:#e6efff;
+ --fate-il:#ad4b13;--fate-il-bg:#ffecd9;
+ --fate-co:#087367;--fate-co-bg:#dff6f0;
+ --fate-up:#19673a;--fate-up-bg:#e3f5e8;
+ --fate-playoff:#7442a3;--fate-playoff-bg:#f1e8fc;
+ --fate-playoff_down:#9a6209;--fate-playoff_down-bg:#fff0d4;
+ --fate-down:#a32c40;--fate-down-bg:#fce5e9;
+}
+.fate-champion{--fate:var(--fate-champion);--fate-bg:var(--fate-champion-bg)}
+.fate-cl{--fate:var(--fate-cl);--fate-bg:var(--fate-cl-bg)}
+.fate-il{--fate:var(--fate-il);--fate-bg:var(--fate-il-bg)}
+.fate-co{--fate:var(--fate-co);--fate-bg:var(--fate-co-bg)}
+.fate-up{--fate:var(--fate-up);--fate-bg:var(--fate-up-bg)}
+.fate-playoff{--fate:var(--fate-playoff);--fate-bg:var(--fate-playoff-bg)}
+.fate-playoff_down{--fate:var(--fate-playoff_down);--fate-bg:var(--fate-playoff_down-bg)}
+.fate-down{--fate:var(--fate-down);--fate-bg:var(--fate-down-bg)}
+body[data-federation] .league-key{margin:0 0 14px}
+body[data-federation] .league-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--ink)}
+body[data-federation] .league-legend-item{display:inline-flex;align-items:center;gap:6px}
+body[data-federation] .league-legend-item i{display:block;width:11px;height:11px;border:1px solid var(--fate);border-radius:3px;background:var(--fate);flex:none}
+body[data-federation] .league-explainer{font-size:12px;color:var(--muted);margin:8px 0;line-height:1.5}
+body[data-federation] .league-scroll{border:1px solid var(--line);border-radius:9px;overflow-x:auto;isolation:isolate;margin:0 0 18px;scrollbar-width:thin}
+body[data-federation] .league-table{border-collapse:separate;border-spacing:0;min-width:680px;table-layout:auto}
+body[data-federation] .league-table th,body[data-federation] .league-table td{text-align:center;vertical-align:middle;white-space:nowrap;padding:10px 8px}
+body[data-federation] .league-table th{background:#f0f3f7;color:#475569;font-weight:700;position:relative}
+body[data-federation] .league-table td{background:white}
+body[data-federation] .league-table tbody tr:last-child td{border-bottom:0}
+body[data-federation] .league-table tbody tr:hover td{background:#f5f7fa}
+body[data-federation] .league-table th:first-child,body[data-federation] .league-table td.league-pos{width:45px;min-width:45px;max-width:45px;position:sticky;left:0;z-index:2}
+body[data-federation] .league-table td.league-pos{font-weight:750;border-left:4px solid transparent}
+body[data-federation] .league-table .league-team-cell{width:260px;min-width:190px;max-width:280px;text-align:left;position:sticky;left:45px;z-index:2;white-space:normal;box-shadow:1px 0 0 var(--line)}
+body[data-federation] .league-table .league-row .league-pos{background:var(--fate-bg);color:var(--fate);border-left-color:var(--fate)}
+body[data-federation] .league-team-link{font-size:14px;line-height:1.35;border:none;padding:0;text-align:left;font-weight:700;background:transparent;color:var(--brand-deep);white-space:normal;overflow-wrap:anywhere}
+body[data-federation] .league-team-link:hover{text-decoration:underline}
+body[data-federation] .league-team-context{display:block;color:var(--muted);font-size:11px;line-height:1.4;margin-top:3px}
+body[data-federation] .league-badges{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:5px;white-space:normal}
+body[data-federation] .league-badge{color:var(--fate);background:var(--fate-bg);border:1px solid color-mix(in srgb,var(--fate) 28%,white);font-size:10px;line-height:1.3;font-weight:700;padding:3px 6px;border-radius:5px;white-space:normal}
+body[data-federation] .league-badge.is-provisional{border-style:dashed}
+body[data-federation] .league-points{font-size:15px;font-weight:800;background:#f6f8fa!important;color:#202a39}
+body[data-federation] .league-form{display:inline-flex;gap:3px}
+body[data-federation] .league-form span{display:grid;place-items:center;border-radius:4px;width:20px;height:20px;font-size:10px;font-weight:700}
+body[data-federation] .form-win{background:#e3f5e8;color:#19673a}
+body[data-federation] .form-draw{background:#e8edf2;color:#415064}
+body[data-federation] .form-loss{background:#fce5e9;color:#a32c40}
+body[data-federation] .league-champion,body[data-federation] .cup-winner,body[data-federation] .champion-banner,body[data-federation] .champion{border:1px solid #e6c57b;border-left:4px solid var(--fate-champion);background:var(--fate-champion-bg);border-radius:8px;color:#694500;padding:14px 16px;margin:10px 0 18px}
+body[data-federation] .league-champion small,body[data-federation] .league-champion strong{display:block}
+body[data-federation] .league-champion small{font-size:12px;font-weight:700}
+body[data-federation] .league-champion strong{font-size:20px;font-weight:800;line-height:1.4}
+body[data-federation] .league-participant{padding:8px 0;border-bottom:1px solid var(--line)}
+/* Common match/knockout list cards, including the legacy Johto selectors. */
+body[data-federation] .cup-round,body[data-federation] .mc-tie,body[data-federation] #content details,body[data-federation] #output details{border:1px solid var(--line);border-radius:9px;padding:10px;margin:10px 0;background:white}
+body[data-federation] .cup-round summary,body[data-federation] #content details summary,body[data-federation] #output details summary{padding:10px 12px;font-size:14px;font-weight:700}
+body[data-federation] .cup-final summary{margin:0;background:var(--brand);color:white}
+body[data-federation] .match,body[data-federation] .score,body[data-federation] .match-card,body[data-federation] .copa-match{font-variant-numeric:tabular-nums}
+body[data-federation] .table-wrap:not(.league-scroll),body[data-federation] .scroll{border:1px solid var(--line);border-radius:8px}
+body[data-federation] .table-wrap table:not(.league-table) th,body[data-federation] .scroll table th{background:#f0f3f7}
+@media(max-width:700px){
+ body[data-federation] .league-table{min-width:640px}
+ body[data-federation] .league-table .league-team-cell{width:170px;min-width:150px;max-width:175px;left:35px}
+ body[data-federation] .league-table th:first-child,body[data-federation] .league-table td.league-pos{width:35px;min-width:35px;max-width:35px}
+ body[data-federation] .league-table th,body[data-federation] .league-table td{padding:8px 6px;font-size:12px}
+ body[data-federation] .league-team-link{font-size:12px}
+ body[data-federation] .league-badge{font-size:10px}
+ body[data-federation] .league-champion strong{font-size:17px}
+}
+body[data-federation] .league-match{display:grid;grid-template-columns:minmax(0,1fr) 86px minmax(0,1fr);align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+body[data-federation] .league-home{text-align:right}
+body[data-federation] .league-away{text-align:left}
+body[data-federation] .league-side{min-width:0;overflow-wrap:anywhere;font-weight:650}
+body[data-federation] .league-winner{color:var(--fate-up);font-weight:800}
+body[data-federation] .league-result{display:grid;place-items:center;gap:2px;background:var(--tint);color:var(--brand-deep);border:1px solid var(--brand-border);padding:8px 4px;border-radius:7px;white-space:nowrap;font-size:15px;font-weight:800;text-align:center;min-height:36px}
+body[data-federation] .league-result small{font-size:10px;color:var(--muted);font-weight:600;white-space:normal}
+body[data-federation] .league-match-meta{grid-column:1/-1;text-align:center;font-size:11px;color:var(--muted)}
+body[data-federation] .league-match:last-child{border-bottom:0}
+body[data-federation] .matches-grid{display:block}
+body[data-federation] .league-generic td,body[data-federation] .league-generic th{text-align:left}
+@media(max-width:700px){body[data-federation] .league-match{grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr);gap:6px;font-size:12px}body[data-federation] .league-result{font-size:13px}}
+
+.league-table tr.split-boundary td {border-top:3px solid var(--accent, #999);}
