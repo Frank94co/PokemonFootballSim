@@ -1,4 +1,4 @@
-# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.13.0 — Crédito, propiedad y control financiero)
+# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.14.0 — Laboratorio de simulación)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.
 
@@ -787,3 +787,49 @@ Actualización compatible con SQLite 1.12.0: se añaden cuatro tablas y tres col
 Son reglas comunes ficticias, sujetas a posterior calibración y adaptación regional. No se incluyen todavía impuestos, construcción plurianual, depósitos, compraventas manuales, control de corrupción ni simulación de bancos como entidades independientes.
 
 Pruebas: `python -m unittest test_financial_control test_institution_loans test_management test_commercial_economy test_contract_market`.
+
+## v1.14.0 — Laboratorio longitudinal FIFP
+
+En **FIFP → Laboratorio de simulación** se pueden iniciar experimentos desde
+2025, sin leer ni modificar la partida principal. El laboratorio usa procesos
+Python independientes y bases SQLite nuevas. Cada repetición usa una semilla
+consecutiva; el motor conserva sus semillas internas deterministas (mercado,
+patrocinios, etc.). Los experimentos regionales incluyen ambas ramas y el
+calendario doméstico; los mundiales ejecutan el coordinador global, incluyendo
+FIFP y las ventanas interregionales.
+
+- Evolución por rama, región y división: balances, ingresos, costes, salarios,
+  traspasos, deuda bancaria, asistencia y aportes.
+- Campeones, movimientos de categoría, cantera, mercado, control federativo,
+  propiedad, refundaciones y clubes destacados.
+- Auditoría de cuentas, partidos pendientes y distribución de taquilla.
+- Descarga de JSON completo y CSV económico, también con resultados parciales.
+
+### Uso desde consola (pruebas largas)
+
+```bash
+python simulation_lab.py --region ALO --seasons 20 --seed 2026 --runs 3
+python simulation_lab.py --region JHT --seasons 50 --seed 2026
+python simulation_lab.py --region ALL --seasons 10 --seed 2026 --keep-db
+```
+
+Máximo CLI: 50 cursos, 10 repeticiones. Resultados en una carpeta única bajo
+`benchmarks/results/`, configurable con `--output`. Las bases son temporales
+salvo `--keep-db` (pueden ser grandes); no se elimina historial dentro de una
+simulación. `--timeout` (segundos, predeterminado 14400) y `--disk-gb` (12 GiB)
+ajustan límites del proceso. Los errores quedan en el informe de consola.
+
+### Si se publica la aplicación
+
+La web limita cada ensayo regional a 20 cursos acumulados y tres
+repeticiones, o dos cursos mundiales sin repeticiones; un proceso a la vez por
+instancia de servidor, una hora de ejecución y 2 GiB de archivos temporales
+por proceso. El límite de almacenamiento se verifica periódicamente, no es
+una cuota de sistema operativo. Los informes web temporales se consultan con
+un identificador privado y caducan en una hora (máximo ocho trabajos).
+Para deshabilitar nuevas pruebas: `FIFP_LAB_ENABLED=0`.
+**Antes de abrir al público:** configurar autenticación y límites de peticiones
+también para las demás APIs de escritura, cuotas de CPU/memoria/disco a nivel
+de contenedor, HTTPS y supervisión. Usar un único worker de Uvicorn para el
+laboratorio; la coordinación de concurrencia no se comparte entre procesos.
+No es un servicio de cómputo distribuido ni un sistema persistente de trabajos.

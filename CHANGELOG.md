@@ -1,5 +1,9 @@
 # Historial de versiones
 
+## 1.14.0 — 2026-12-22
+- Laboratorio FIFP aislado con CLI y pantalla web, progreso, cancelación, repeticiones y exportación.
+- Indicadores deportivos, económicos y auditoría por curso; límites de recursos.
+
 ## 1.13.0 — 2026-12-22
 - Préstamos con amortización, intereses, cuotas vencidas, reserva para servicio de deuda e historial.
 - Cambio de propiedad privado con capital finito y conservación de deuda e identidad.

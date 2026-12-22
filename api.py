@@ -78,7 +78,7 @@ with get_db() as _db:
         latest=johto_reform.latest_male(_db)
         if latest is not None:repair_unplayed_cup(_db,latest)
         _db.commit()
-app = FastAPI(title="Ligas Pokémon — FIFP", version="1.13.0")
+app = FastAPI(title="Ligas Pokémon — FIFP", version="1.14.0")
 
 # ─────────────────────────────────────────────────────────────────
 # HELPERS
@@ -1223,3 +1223,6 @@ app.include_router(router_fifp(engine, sys.modules[__name__]))
 
 from management_api import router_management
 app.include_router(router_management(engine))
+
+from laboratory_api import router_laboratory
+app.include_router(router_laboratory())

@@ -29,3 +29,6 @@ Thumbs.db
 *.zip
 dist/
 build/
+
+# Resultados del laboratorio (no son partidas de producción)
+benchmarks/results/
