@@ -60,7 +60,7 @@ class CommercialTest(unittest.TestCase):
         accounts=s.query(SeasonAccount).filter_by(year=2025).all()
         self.assertEqual(sum(x.gate for x in accounts),gross)
         for x in accounts:
-            self.assertEqual(x.closing,x.opening+x.gate+x.tv+x.sponsors+x.prizes+x.transfers_in+x.owner_funding+x.commercial_income+x.international_income-x.operations-x.wages-x.academy_cost-x.transfers_out-x.debt_interest-x.travel_cost-x.facility_cost-x.capital_expenditure)
+            self.assertEqual(x.closing,x.opening+x.gate+x.tv+x.sponsors+x.prizes+x.transfers_in+x.owner_funding+x.commercial_income+x.international_income-x.operations-x.wages-x.academy_cost-x.transfers_out-x.debt_interest-x.travel_cost-x.facility_cost-x.capital_expenditure+x.bank_draw-x.bank_principal-x.bank_interest)
             self.assertEqual(x.closing,s.get(TeamFinance,x.team_id).balance)
         self.assertGreater(accounts[0].international_income,0)
         fixed={x.team_id:x.annual_fee for x in s.query(Sponsorship)}

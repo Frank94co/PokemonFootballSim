@@ -63,6 +63,8 @@ def run_window(s,year,gender):
     rng=random.Random(f"interregional:{year}:{gender}")
     from institution_management import administration_teams
     administration=administration_teams(s)
+    from financial_control import due_reserves
+    debt_reserve=due_reserves(s,teams,nxt)
     moved=set();transfers=free_signings=0
     def average(tid):return sum(p.overall or 50 for p in rosters[tid])/max(1,len(rosters[tid]))
     def adjust(tid,before):
@@ -87,7 +89,7 @@ def run_window(s,year,gender):
     order=list(teams);rng.shuffle(order);order.sort(key=lambda i:divs[i][1])
     for tid in order:
         t=teams[tid];r,d=divs[tid];base=tier(r,gender,d)
-        if tid in administration or tid in moved or d>3 or finances[tid].balance<base*.25 or (r=="PAL" and t.name.startswith("Athletic Club Hozkailu")):continue
+        if tid in administration or tid in moved or d>3 or finances[tid].balance-debt_reserve.get(tid,0)<base*.25 or (r=="PAL" and t.name.startswith("Athletic Club Hozkailu")):continue
         foreign=sum(p.nationality!=REGION_NAMES[r] for p in rosters[tid])
         if foreign>=5:continue
         weak=min((p for p in rosters[tid] if not p.is_titular and p.id not in recruited),key=lambda p:p.overall or 0,default=None)
@@ -95,7 +97,7 @@ def run_window(s,year,gender):
         before=average(tid);minimum=(weak.overall or 0)+5
         # A free transfer has priority over a paid transfer, provided it improves the team.
         pool=[a for other in regions if other!=r for a in free[weak.position,other][:40] if a.status=="available" and (a.player.overall or 0)>=minimum and (age(a.player,nxt) or 99)<=32]
-        if pool and book.severance(weak,nxt)<=finances[tid].balance-base*.15:
+        if pool and book.severance(weak,nxt)<=finances[tid].balance-debt_reserve.get(tid,0)-base*.15:
             a=max(pool,key=lambda a:a.player.overall or 0);p=a.player
             num=release(tid,weak)
             book.hire(a,p,t,nxt,wage(p,nxt,d,r,gender),num);rosters[tid].append(p)
@@ -105,7 +107,7 @@ def run_window(s,year,gender):
             if seller in moved or p not in rosters[seller] or (p.overall or 0)<minimum or divs[seller][1]<d:continue
             if sum(x.position==p.position for x in rosters[seller])<2:continue
             fee=value(p,nxt);severance=book.severance(weak,nxt)
-            if fee+severance>min(finances[tid].balance-base*.15,base*.30):continue
+            if fee+severance>min(finances[tid].balance-debt_reserve.get(tid,0)-base*.15,base*.30):continue
             old=average(seller);num=release(tid,weak);oldnum=p.dorsal
             rosters[seller].remove(p);p.team=t;p.dorsal=num;p.is_titular=False;rosters[tid].append(p)
             book.end(p,nxt,"transferred");book.sign(p,t,nxt,wage(p,nxt,d,r,gender))

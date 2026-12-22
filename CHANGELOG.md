@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 1.13.0 — 2026-12-22
+- Préstamos con amortización, intereses, cuotas vencidas, reserva para servicio de deuda e historial.
+- Cambio de propiedad privado con capital finito y conservación de deuda e identidad.
+- Control federativo consolidado con advertencias y embargo de incorporaciones.
+- Panel de control, flujo de caja, migración SQLite aditiva y pruebas.
+
 ## 1.12.0 — 2026-12-21
 - Aforo, afición, reputación y asistencia por partido doméstico.
 - Patrocinios multianuales con bono deportivo; comercial, premios FIFP y gastos de viaje.

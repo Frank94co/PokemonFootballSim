@@ -42,6 +42,7 @@ def router_management(engine):
             borrowed=s.query(PlayerContract).filter(PlayerContract.player_id.in_(active_loans),PlayerContract.status=="active").all()
             current={c.player_id:c for c in contracts+borrowed if c.status=="active"}
             allnames={x.id:x.name for x in s.query(Team).filter(Team.id.in_({i for l in loanrows for i in (l.lender_id,l.borrower_id)}))}
+            def asdict(a):return {c.name:getattr(a,c.name) for c in a.__table__.columns if c.name!="id"}
             institution=None
             if t.club:
                 club=t.club
@@ -50,14 +51,24 @@ def router_management(engine):
                 live=[(x,f) for x,f in sections if x.is_active] or sections
                 balance=sum(f.balance for x,f in live if f is not None)+sum(min(0,f.balance) for x,f in sections if (x,f) not in live and f is not None)
                 history=s.query(InstitutionReview).filter_by(club_id=club.id).order_by(InstitutionReview.year.desc()).all()
-                institution={"name":club.name,"owner":finance.owner_name if finance else None,"owner_type":finance.owner_type if finance else None,
+                bankrows=s.query(BankLoan).filter(BankLoan.team_id.in_([x.id for x,f in sections])).order_by(BankLoan.start_year.desc()).all()
+                bnames={x.id:x.name for x,f in sections}
+                paymentrows=s.query(BankPayment).filter(BankPayment.loan_id.in_([x.id for x in bankrows])).order_by(BankPayment.year.desc()).all()
+                controls=s.query(FinancialControl).filter_by(club_id=club.id).order_by(FinancialControl.year.desc()).all()
+                changes=s.query(OwnershipChange).filter_by(club_id=club.id).order_by(OwnershipChange.year.desc()).all()
+                from financial_control import debt_totals
+                bank,arrears=debt_totals(bankrows)
+                institution={"bank_debt":bank,"arrears":arrears,
+                    "bank_loans":[dict(asdict(l),id=l.id,team=bnames.get(l.team_id)) for l in bankrows],
+                    "bank_payments":[asdict(p) for p in paymentrows],
+                    "ownership_changes":[asdict(c) for c in changes],"controls":[asdict(c) for c in controls],
+                    "name":club.name,"owner":finance.owner_name if finance else None,"owner_type":finance.owner_type if finance else None,
                     "reserve":finance.owner_reserve if finance else None,"status":finance.status if finance else None,"deficit_years":finance.deficit_years if finance else 0,
-                    "balance":balance if any(f is not None for x,f in live) else None,"debt":max(0,-balance),
+                    "balance":balance if any(f is not None for x,f in live) else None,"debt":max(0,bank-balance),
                     "predecessor":club.predecessor.name if club.predecessor else None,
                     "sections":[{"id":x.id,"name":x.name,"gender":x.gender,"active":x.is_active,"balance":f.balance if f else None} for x,f in sections],
                     "reviews":[{"year":h.year,"balance":h.balance,"debt":h.debt,"funding":h.owner_funding,"interest":h.interest,"status":h.status,
                      "successor":s.get(Club,h.successor_club_id).name if h.successor_club_id else None} for h in history]}
-            def asdict(a):return {c.name:getattr(a,c.name) for c in a.__table__.columns if c.name!="id"}
             cp=s.get(CommercialProfile,tid)
             commercial=None
             if cp:
@@ -76,6 +87,21 @@ def router_management(engine):
                 "players":[{"id":p.id,"name":p.full_name,"number":p.dorsal,"position":p.position,"age":age(p,year),"overall":p.overall,"nationality":p.nationality,
                             "value":value(p,year),"wage":active_loans[p.id].borrower_wage if p.id in active_loans else current[p.id].annual_wage if p.id in current else wage(p,year,div,region,t.gender),"loan_from":allnames.get(active_loans[p.id].lender_id) if p.id in active_loans else None,"contract":asdict(current[p.id]) if p.id in current else None} for p in sorted(t.players,key=lambda x:x.dorsal or 999) if p.is_active],
                 "contracts":[dict(asdict(c),player_id=c.player_id) for c in contracts],"academy":[asdict(x) for x in prospect],"movements":[dict(asdict(x),origin=names.get(x.from_team_id),destination=names.get(x.to_team_id)) for x in rows]}
+    @r.get("/api/management/financial-control")
+    def control(region:str="",year:int|None=None,status:str="",offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100)):
+        with get_session(engine) as s:
+            from sqlalchemy import func
+            q=s.query(FinancialControl,Club.name,Country.code).join(Club,Club.id==FinancialControl.club_id).join(Country,Country.id==Club.country_id)
+            if year is None:
+                latest=s.query(FinancialControl.club_id,func.max(FinancialControl.year).label("year")).group_by(FinancialControl.club_id).subquery()
+                q=q.join(latest,(latest.c.club_id==FinancialControl.club_id)&(latest.c.year==FinancialControl.year))
+            else:q=q.filter(FinancialControl.year==year)
+            if region:q=q.filter(Country.code==region)
+            counts={k:v for k,v in q.with_entities(FinancialControl.status,func.count(FinancialControl.id)).group_by(FinancialControl.status)}
+            if status:q=q.filter(FinancialControl.status==status)
+            total=q.count()
+            rows=q.order_by(FinancialControl.arrears.desc(),FinancialControl.bank_debt.desc(),FinancialControl.club_id).offset(offset).limit(limit).all()
+            return {"total":total,"counts":counts,"rows":[dict({c.name:getattr(x,c.name) for c in x.__table__.columns if c.name!="id"},club=name,region=code) for x,name,code in rows]}
     @r.get("/api/management/market")
     def market(region:str="",gender:str="M",year:int=2026,offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100)):
         with get_session(engine) as s:

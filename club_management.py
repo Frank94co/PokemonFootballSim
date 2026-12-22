@@ -44,6 +44,8 @@ def process_offseason(s,region,gender,year):
     from commercial_economy import prepare,annual
     from institution_management import administration_teams
     blocked=administration_teams(s)
+    from financial_control import due_reserves
+    debt_reserve=due_reserves(s,ids,year)
     profiles,sponsors,metrics,standings,international=prepare(s,region,gender,year,old,new,teams,tier)
     rng=random.Random(f"management:{region}:{gender}:{year}")
     ledgers={};rosters={};before={}
@@ -98,7 +100,7 @@ def process_offseason(s,region,gender,year):
         ops=int(base*.24) if exists else 0
         youth=int(base*(.07 if t.city=="Malva" else .04)) if tid in new and roster else 0
         commercial=annual(s,t,profiles[tid],sponsors.get(tid),metrics[tid],standings.get(tid),international[tid],
-                          region,gender,year,d,new.get(tid),base,f.balance,wages,youth,ops,tier,tid in blocked) if exists else {
+                          region,gender,year,d,new.get(tid),base,f.balance-debt_reserve.get(tid,0),wages,youth,ops,tier,tid in blocked) if exists else {
             k:0 for k in ("gate","tv","sponsors","prizes","commercial_income","international_income","facility_cost","travel_cost","capital_expenditure")}
         closing=f.balance+sum(commercial[k] for k in ("gate","tv","sponsors","prizes","commercial_income","international_income"))-wages-ops-youth-sum(commercial[k] for k in ("facility_cost","travel_cost","capital_expenditure"))
         ledger=SeasonAccount(team_id=tid,year=year,division=d,opening=f.balance,
@@ -117,7 +119,7 @@ def process_offseason(s,region,gender,year):
             pos,num=weak.position,weak.dorsal
             release(t,weak,"expired")
             free=next((a for a in agents[pos] if a.status=="available" and a.last_team_id!=tid and (a.player.overall or 0)>=(weak.overall or 0) and not (region=="PAL" and t.name.startswith("Athletic Club Hozkailu"))),None)
-            if free and finances[tid].balance>0:
+            if free and finances[tid].balance>debt_reserve.get(tid,0) and tid not in blocked:
                 p=free.player;book.hire(free,p,t,nxt,wage(p,nxt,new[tid],region,gender),num);roster.append(p)
             else:graduate(t,intake(t,nxt-18,pos),num)
         for p in expiring:
@@ -165,13 +167,13 @@ def process_offseason(s,region,gender,year):
     sold=set(); bought=set();max_div=max(new.values())
     for tid in sorted(new,key=lambda i:(new[i],i)):
         t=teams[tid];d=new[tid];f=finances[tid]
-        if tid in blocked or t.parent_team_id is not None or (region=="PAL" and t.name.startswith("Athletic Club Hozkailu")) or f.balance<=tier(region,gender,d)*.2 or not rosters[tid] or tid in sold:continue
+        if tid in blocked or t.parent_team_id is not None or (region=="PAL" and t.name.startswith("Athletic Club Hozkailu")) or f.balance-debt_reserve.get(tid,0)<=tier(region,gender,d)*.2 or not rosters[tid] or tid in sold:continue
         weak=min((p for p in rosters[tid] if not p.is_titular),key=lambda p:p.overall or 0,default=None)
         if weak is None:continue
         for seller,p in sorted((item for div in range(d,max_div+1) for item in offers[weak.position,div][:40]),key=lambda item:-(item[1].overall or 0)):
             if seller==tid or seller in sold or seller in bought or new[seller]<d or p not in rosters[seller] or (p.overall or 0)<(weak.overall or 0)+4:continue
             fee=value(p,nxt)
-            if fee+book.severance(weak,nxt)>min(f.balance-tier(region,gender,d)*.15,tier(region,gender,d)*.30):continue
+            if fee+book.severance(weak,nxt)>min(f.balance-debt_reserve.get(tid,0)-tier(region,gender,d)*.15,tier(region,gender,d)*.30):continue
             # Seller must have >= two players at the position before sale.
             if sum(x.position==p.position for x in rosters[seller])<2:continue
             number=weak.dorsal;release(t,weak,"released")

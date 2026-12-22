@@ -381,7 +381,7 @@ def init_db(engine):
         additions = {"clubs": {"is_active":"BOOLEAN NOT NULL DEFAULT 1","predecessor_club_id":"INTEGER REFERENCES clubs(id)","last_division":"INTEGER","status_note":"VARCHAR(250)"}, "teams": {"club_id": "INTEGER REFERENCES clubs(id)", "parent_team_id": "INTEGER REFERENCES teams(id)",
                       "catalog_key": "VARCHAR(30)", "territory": "VARCHAR(100)", "size": "VARCHAR(1)"},
                      "team_seasons": {"group_number": "INTEGER", "side": "VARCHAR(1)"},
-                     "season_accounts": {"owner_funding":"INTEGER NOT NULL DEFAULT 0","debt_interest":"INTEGER NOT NULL DEFAULT 0",**{k:"INTEGER NOT NULL DEFAULT 0" for k in ("commercial_income","international_income","facility_cost","capital_expenditure","travel_cost")}}}
+                     "season_accounts": {"owner_funding":"INTEGER NOT NULL DEFAULT 0","debt_interest":"INTEGER NOT NULL DEFAULT 0",**{k:"INTEGER NOT NULL DEFAULT 0" for k in ("commercial_income","international_income","facility_cost","capital_expenditure","travel_cost","bank_draw","bank_principal","bank_interest")}}}
         with engine.begin() as conn:
             for table, fields in additions.items():
                 present = {c["name"] for c in inspect(conn).get_columns(table)}
@@ -444,6 +444,9 @@ class SeasonAccount(Base):
     facility_cost=Column(Integer,nullable=False,default=0)
     capital_expenditure=Column(Integer,nullable=False,default=0)
     travel_cost=Column(Integer,nullable=False,default=0)
+    bank_draw=Column(Integer,nullable=False,default=0)
+    bank_principal=Column(Integer,nullable=False,default=0)
+    bank_interest=Column(Integer,nullable=False,default=0)
     __table_args__=(UniqueConstraint("team_id","year"),)
 
 class MarketCycle(Base):
@@ -623,3 +626,64 @@ class FifpClubSettlement(Base):
     account_year=Column(Integer,nullable=False)
     amount=Column(Integer,nullable=False)
     __table_args__=(UniqueConstraint("edition_id","team_id"),)
+
+# Bank financing is separate from negative cash (overdraft). Annual payments
+# are audited independently of the sporting results and ownership.
+class BankLoan(Base):
+    __tablename__="bank_loans"
+    id=Column(Integer,primary_key=True)
+    team_id=Column(Integer,ForeignKey("teams.id"),nullable=False,index=True)
+    start_year=Column(Integer,nullable=False)
+    maturity_year=Column(Integer,nullable=False)
+    principal=Column(Integer,nullable=False)
+    outstanding=Column(Integer,nullable=False)
+    rate_bps=Column(Integer,nullable=False)
+    interest_arrears=Column(Integer,nullable=False,default=0)
+    principal_arrears=Column(Integer,nullable=False,default=0)
+    status=Column(String(20),nullable=False,default="active")
+    __table_args__=(UniqueConstraint("team_id","start_year"),CheckConstraint("principal > 0 AND outstanding >= 0 AND outstanding <= principal"),
+                    CheckConstraint("maturity_year > start_year AND rate_bps >= 0 AND interest_arrears >= 0 AND principal_arrears >= 0"))
+Index("uq_bank_loan_active",BankLoan.team_id,unique=True,sqlite_where=BankLoan.status=="active",postgresql_where=BankLoan.status=="active")
+
+class BankPayment(Base):
+    __tablename__="bank_payments"
+    id=Column(Integer,primary_key=True)
+    loan_id=Column(Integer,ForeignKey("bank_loans.id"),nullable=False,index=True)
+    year=Column(Integer,nullable=False)
+    principal_due=Column(Integer,nullable=False)
+    interest_due=Column(Integer,nullable=False)
+    principal_paid=Column(Integer,nullable=False)
+    interest_paid=Column(Integer,nullable=False)
+    outstanding=Column(Integer,nullable=False)
+    arrears=Column(Integer,nullable=False)
+    __table_args__=(UniqueConstraint("loan_id","year"),)
+
+class OwnershipChange(Base):
+    __tablename__="ownership_changes"
+    id=Column(Integer,primary_key=True)
+    club_id=Column(Integer,ForeignKey("clubs.id"),nullable=False,index=True)
+    year=Column(Integer,nullable=False)
+    previous_owner=Column(String(150),nullable=False)
+    previous_type=Column(String(30),nullable=False)
+    new_owner=Column(String(150),nullable=False)
+    new_type=Column(String(30),nullable=False)
+    new_reserve=Column(Integer,nullable=False)
+    funding=Column(Integer,nullable=False)
+    reason=Column(String(150),nullable=False)
+    __table_args__=(UniqueConstraint("club_id","year"),)
+
+class FinancialControl(Base):
+    __tablename__="financial_controls"
+    id=Column(Integer,primary_key=True)
+    club_id=Column(Integer,ForeignKey("clubs.id"),nullable=False,index=True)
+    year=Column(Integer,nullable=False)
+    revenue=Column(Integer,nullable=False)
+    operating_result=Column(Integer,nullable=False)
+    wages=Column(Integer,nullable=False)
+    wage_ratio=Column(Float,nullable=False)
+    cash=Column(Integer,nullable=False)
+    bank_debt=Column(Integer,nullable=False)
+    arrears=Column(Integer,nullable=False)
+    status=Column(String(20),nullable=False)
+    reason=Column(String(250),nullable=False)
+    __table_args__=(UniqueConstraint("club_id","year"),)

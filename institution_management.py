@@ -50,6 +50,8 @@ def review_institutions(s,region,year,ids):
     nextdiv={g:membership(s,region,g,year+1) for g in ("M","F")}
     olddiv={g:membership(s,region,g,year) for g in ("M","F")}
     active_loans={i for l in s.query(PlayerLoan).filter_by(status="active") for i in (l.lender_id,l.borrower_id)}
+    from financial_control import load_context,finance_club
+    bank_loans,prior_controls,ownership_changes=load_context(s,relevant,byid,year)
     for cid in sorted(relevant-done):
         club=groups[cid][0].club
         if not club.is_active:continue
@@ -81,11 +83,14 @@ def review_institutions(s,region,year,ids):
                 injection=max(0,min(target-f.balance,state.owner_reserve,baseline//2-contribution))
                 f.balance+=injection;a.closing+=injection;a.owner_funding+=injection
                 state.owner_reserve-=injection;contribution+=injection
-        balance=sum(funds[t.id].balance for t in participating)+sum(min(0,funds[t.id].balance) for t in groups[cid] if t not in participating and t.id in funds)
-        debt=max(0,-balance)
-        state.deficit_years=state.deficit_years+1 if debt else 0
-        state.status="administration" if debt and state.deficit_years>=2 else "debt" if debt else "solvent"
-        review=InstitutionReview(club_id=cid,year=year,balance=balance,debt=debt,owner_funding=contribution,interest=interest,status=state.status)
+        refs={t.id:tier(region,t.gender,accounts[t.id].division) for t in participating}
+        balance,bank,arrears,extra,control=finance_club(s,club,state,year,participating,groups[cid],accounts,funds,baseline,refs,bank_loans,prior_controls.get(cid),ownership_changes.get(cid))
+        contribution+=extra
+        debt=max(0,bank-balance)
+        distressed=balance<0 or arrears>0
+        state.deficit_years=state.deficit_years+1 if distressed else 0
+        state.status="administration" if distressed and state.deficit_years>=2 else "debt" if debt else "solvent"
+        review=InstitutionReview(club_id=cid,year=year,balance=balance,debt=debt,owner_funding=contribution,interest=interest+sum(accounts[t.id].bank_interest or 0 for t in participating),status=state.status)
         s.add(review)
         active=[t for t in participating if t.is_active and t.id in nextdiv[t.gender]]
         # Bottom-tier vacancy rule: only a standalone independent club whose
@@ -97,7 +102,11 @@ def review_institutions(s,region,year,ids):
                 if successor:
                     state.status=review.status="liquidated";review.successor_club_id=successor.id
                     review.balance=sum(funds[x.id].balance for x in participating)+sum(min(0,funds[x.id].balance) for x in groups[cid] if x not in participating and x.id in funds)
-                    review.debt=max(0,-review.balance)
+                    review.debt=max(0,bank-review.balance)
+                    control.cash=review.balance
+                    control.status="embargo";control.reason="Institución liquidada; pasivos históricos conservados"
+                    for x in groups[cid]:
+                        if x.id in bank_loans and bank_loans[x.id].status=="active":bank_loans[x.id].status="defaulted"
     s.flush()
 
 def refound(s,club,old,division,year,account,fund):
@@ -151,4 +160,5 @@ def refound(s,club,old,division,year,account,fund):
 
 
 def administration_teams(s):
-    return {tid for tid, in s.query(Team.id).join(InstitutionFinance,Team.club_id==InstitutionFinance.club_id).filter(InstitutionFinance.status.in_(["administration","liquidated"]))}
+    from financial_control import embargoed_teams
+    return embargoed_teams(s) | {tid for tid, in s.query(Team.id).join(InstitutionFinance,Team.club_id==InstitutionFinance.club_id).filter(InstitutionFinance.status.in_(["administration","liquidated"]))}

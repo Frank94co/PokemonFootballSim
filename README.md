@@ -1,4 +1,4 @@
-# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.12.0 — Economía comercial, asistencia e instalaciones)
+# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.13.0 — Crédito, propiedad y control financiero)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.
 
@@ -771,3 +771,19 @@ Actualización aditiva de SQLite. Cierra Uvicorn y conserva una copia de la BD a
 - **Límites:** quedan pendientes el mercado de derechos televisivos negociados, construcción de estadios plurianual, préstamos bancarios con amortización, depósitos, impuestos, valoración patrimonial y presupuestos gestionados manualmente. La aproximación económica de largo plazo requiere calibración con muchas temporadas, y el simulador sigue usando un único escritor SQLite.
 
 Pruebas: `python -m unittest test_commercial_economy test_management test_institution_loans test_contract_market test_match_center`.
+
+
+## v1.13.0 — Endeudamiento, propiedad y control financiero
+
+Actualización compatible con SQLite 1.12.0: se añaden cuatro tablas y tres columnas a cuentas anuales, con cero en registros existentes. El próximo cierre aplica las reglas nuevas, sin recalcular cierres ni cambiar resultados o inscripciones históricas. Antes de actualizar, cierra Uvicorn y respalda tu BD.
+
+- **Financiación:** préstamos bancarios automáticos de hasta tres años, interés fijo ficticio del 7 % anual sobre el capital pendiente y amortización lineal (principal dividido por tres, redondeado). Se conceden solo a primeros equipos activos con déficit temporal de hasta un cuarto de su presupuesto de referencia, ingresos suficientes, resultado operativo razonable y sin mora, embargo previo o problemas reiterados. Límite por institución: mitad del presupuesto de referencia; no se superpone otro préstamo al mismo equipo. El descubierto anterior sigue devengando 5 % sobre saldo inicial negativo.
+- **Cuotas:** se cobran primero intereses pendientes más los del curso, después principal. Si la tesorería no alcanza, se registra lo impagado sin contarlo como pago ni crear dinero. No hay interés compuesto sobre intereses vencidos. Los mercados y proyectos reservan las cuotas previstas; la deuda está separada del resultado operativo y del efectivo. La liquidación conserva créditos impagados como históricos y no los transmite a la refundación.
+- **Propiedad:** si un propietario privado o magnate agota su reserva y el club acumula problemas, puede entrar un grupo inversor local ficticio. Solo si la deuda es manejable (hasta dos presupuestos de referencia) y han pasado cinco cursos desde la última compra. El comprador aporta capital finito (reserva inicial de dos presupuestos, aporte inmediato máximo de medio presupuesto); no cambian la identidad, las plantillas, el historial ni el pasivo. No se venden automáticamente instituciones de socios. No se simula precio de las acciones, corrupción deportiva ni negociación de compraventa.
+- **Control federativo:** revisión anual consolidada al finalizar todas las ramas de una institución. Advertencia por masa salarial superior al 85 % de ingresos, pérdida operativa superior al 20 % del presupuesto de referencia, tesorería negativa, mora o deuda bancaria superior a un presupuesto. Mora, deuda bancaria superior a un presupuesto o reiteración de advertencias por salarios/pérdidas/caja suponen embargo. Los ingresos incluyen premios, pero no venta de jugadores, aportes ni crédito. Se bloquean nuevas incorporaciones externas (fichajes, agentes libres, nuevas cesiones recibidas), no renovaciones ni cantera; las inversiones comerciales también se restringen. El mercado doméstico utiliza la revisión previa; las cesiones y el interregional consultan la última disponible. Se levanta al superar los incumplimientos en una nueva revisión. No hay sanciones deportivas automáticas ni exclusión FIFP.
+- **Insolvencia:** dos cierres consecutivos con caja negativa o mora implican administración; tres y deuda neta suficientemente alta pueden activar la refundación existente, solo en el último escalón y con todas las salvaguardas anteriores (sin cambiar partidos disputados). Las ramas desfasadas no se ajustan retrospectivamente.
+- **Interfaz:** Gestión > Crédito y control muestra préstamos, pagos, mora, cambios de dueño y revisiones. El directorio de Control financiero federativo filtra la última revisión por región y estado, consolidando ramas. Economía muestra flujo de caja con desembolsos, amortización e intereses pagados.
+
+Son reglas comunes ficticias, sujetas a posterior calibración y adaptación regional. No se incluyen todavía impuestos, construcción plurianual, depósitos, compraventas manuales, control de corrupción ni simulación de bancos como entidades independientes.
+
+Pruebas: `python -m unittest test_financial_control test_institution_loans test_management test_commercial_economy test_contract_market`.
