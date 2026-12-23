@@ -48,6 +48,13 @@ class FinancialTest(unittest.TestCase):
         self.assertEqual(loan.status,"repaid")
         self.assertEqual(s.query(BankPayment).count(),3)
         self.assertEqual(debt_totals([loan]),(0,0))
+    def test_viable_positive_cash_bridge(self):
+        b=self.base
+        a,c=self.close(2025,b//50,opening=b//3)
+        self.assertGreater(a.bank_draw,0)
+        self.assertEqual(c.bank_debt,a.bank_draw)
+        self.assertGreaterEqual(a.closing,b//12)
+
     def test_missed_payment_embargo_and_recovery(self):
         s=self.s;b=self.base
         self.close(2025,-b//10)

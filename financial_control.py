@@ -88,10 +88,16 @@ def finance_club(s,club,state,year,participating,sections,accounts,funds,baselin
         for t in sorted(participating,key=lambda t:t.id):
             a,f=accounts[t.id],funds[t.id]
             base=reference[t.id]
-            if (t.parent_team_id or not t.is_active or t.id in loans or f.balance>=0 or
-                -f.balance>base//4 or bank>=baseline//2 or revenue(a)<base//2 or result(a)<-base//10):continue
-            amount=min(-f.balance+base//20,base//3,baseline//2-bank)
-            if amount< -f.balance:continue
+            # Working-capital bridge: the current year's receipts must
+            # cover ordinary costs sufficiently. A narrow positive balance
+            # after a documented operating/capital shock is also eligible.
+            target=base//12
+            shock=(a.capital_expenditure or 0)>base//10 or (a.opening or 0)>f.balance+base//10
+            if (t.parent_team_id or not t.is_active or t.id in loans or f.balance>=target or
+                (f.balance>=0 and not shock) or -f.balance>base//3 or bank>=baseline//2 or
+                revenue(a)<base//2 or result(a)<-base//8):continue
+            amount=min(target-f.balance,base//3,baseline//2-bank)
+            if amount<=0 or amount<max(0,-f.balance):continue
             l=BankLoan(team_id=t.id,start_year=year,maturity_year=year+3,principal=amount,
                        outstanding=amount,rate_bps=700,interest_arrears=0,principal_arrears=0,status='active')
             s.add(l);loans[t.id]=l;club_loans.append(l);bank+=amount

@@ -87,6 +87,11 @@ def prepare(s,region,gender,year,old,new,teams,tier):
         rng=random.Random(f"attendance:{region}:{gender}:{year}:{mid}")
         derby=bool(teams[h].city and teams[h].city==teams[a].city and h!=a)
         demand=(hp.supporters*(.55+.0035*hp.reputation)+ap.supporters*(.18 if neutral else .055))
+        # A relegated giant retains its ground and fans but cannot attract
+        # first-division demand indefinitely. Prestige offsets part of the fall.
+        div=old[h]
+        appeal=max(.48,1-.075*(div-1))
+        demand*=appeal
         demand*= (1.20 if derby else 1)*(1.13 if cup else 1)*rng.uniform(.83,1.16)*(.80+.002*hp.condition)
         attendance=clamp(int(demand),0,capacity)
         price=ticket_price(region,gender,old[h],base)
@@ -133,7 +138,7 @@ def annual(s,t,p,sp,metrics,record,international,region,gender,year,d,next_d,bas
     tv=int(base*(.34+.055*clamp(ppg,0,3)/3))
     prize=int(base*.20*clamp(ppg/2.5,0,1))+metrics["cup_prize"]
     commercial=int(base*(.035+.065*p.reputation/100)*clamp(p.supporters/max(1,reference_capacity(region,gender,d)),.25,2.0))
-    facility=int(max(base*.025,base*.025*(p.training_level+p.academy_level)/5)+p.capacity*.40)
+    facility=int(base*(.025+.009*(p.training_level+p.academy_level))+p.capacity*(1.25+max(0,80-p.condition)*.025))
     travel=min(metrics["travel"],int(base*.12))
     sponsor=sp.annual_fee+bonus
     cash=opening+metrics["gate"]+tv+sponsor+prize+commercial+international-wages-youth-ops-facility-travel
@@ -142,19 +147,22 @@ def annual(s,t,p,sp,metrics,record,international,region,gender,year,d,next_d,bas
     rep_change+=2 if next_d is not None and next_d<d else -1.5 if next_d is not None and next_d>d else 0
     rep_change+=min(2,international/max(1,tier(region,gender,1)) * 4)
     nr=round(clamp(p.reputation+rep_change,5,100),2)
-    growth=clamp(rep_change*.023+.007,-.08,.09);ns=max(25,int(p.supporters*(1+growth)))
+    growth=clamp(rep_change*.023+.007,-.08,.09)
+    target=reference_capacity(region,gender,next_d or d)*SIZE.get(t.size,1.0)*(.75+nr/100)
+    # Loyal supporters change only gradually, while demand reflects division.
+    ns=max(25,int(p.supporters*(1+growth)*.96+target*.04))
     # Wear is slow. One discretionary project per year, only out of free cash.
     cap=p.capacity;condition=max(35,p.condition-3);training=p.training_level;academy=p.academy_level
     investment=None;cost=0
     reserve=max(tier(region,gender,next_d or d)*1.5,wages*.8)
-    if next_d is not None and not blocked and cash-opening>0 and cash>reserve:
-        if condition<75:investment="renovation";cost=max(2000,int(base*.13));condition=min(100,condition+15)
+    if next_d is not None and not blocked and (cash-opening>0 or cash>reserve*2) and cash>reserve:
+        if condition<75:investment="renovation";cost=max(2000,int(base*.13+p.capacity*3));condition=min(100,condition+15)
         elif demand>=.80 and p.supporters>=p.capacity*1.12 and cap<100000:
-            investment="expansion";cost=max(3000,int(base*.28));cap=min(100000,cap+max(25,int(cap*.12/25)*25))
+            investment="expansion";cost=max(3000,int(base*.28+cap*8));cap=min(100000,cap+max(25,int(cap*.12/25)*25))
         elif training<8 and (training<=academy or academy>=8):
-            investment="training";cost=max(2000,int(base*.17));training+=1
+            investment="training";cost=max(2000,int(base*(.15+.035*training)));training+=1
         elif academy<8:
-            investment="academy";cost=max(2000,int(base*.17));academy+=1
+            investment="academy";cost=max(2000,int(base*(.15+.035*academy)));academy+=1
         if cost>cash-reserve:investment=None;cost=0;cap=p.capacity;condition=max(35,p.condition-3);training=p.training_level;academy=p.academy_level
     detail=CommercialSeason(team_id=t.id,year=year,capacity=p.capacity,supporters=p.supporters,reputation=p.reputation,
         home_matches=metrics["home_matches"],attendance=metrics["attendance"],ticket_price=ticket_price(region,gender,d,base),

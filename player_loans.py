@@ -29,6 +29,11 @@ def issue_loans(s,region,gender,nxt,new,teams,rosters,finances,book,tier):
     # Max one incoming or outgoing per team; no fees and 50% wages.
     # Lower-tier recipients, no affiliates, no future contract expiration.
     candidates=defaultdict(list)
+    from models import SeasonBudget
+    from dynamic_budget import commitments
+    plans={p.team_id:p for p in s.query(SeasonBudget).filter(SeasonBudget.team_id.in_(new),SeasonBudget.year==nxt)}
+    from financial_control import due_reserves
+    due=due_reserves(s,new,nxt)
     used=set()
     from institution_management import administration_teams
     blocked=administration_teams(s)
@@ -57,6 +62,9 @@ def issue_loans(s,region,gender,nxt,new,teams,rosters,finances,book,tier):
                 if (p.overall or 0)<(weak.overall or 0)+5:break
                 share=c.annual_wage//2
                 if share>min(finances[tid].balance//4,int(tier(region,gender,d)*.08)):continue
+                plan=plans.get(tid)
+                if plan and (finances[tid].balance-due.get(tid,0)-share<plan.cash_reserve or
+                    commitments(rosters[tid],book,nxt)+share>plan.payroll_limit):continue
                 used.update((lender,tid))
                 source=teams[lender]
                 loss=-max(0,min(.5,source.attack-25,source.defense-25))

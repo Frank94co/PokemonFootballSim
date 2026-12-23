@@ -1,4 +1,4 @@
-# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.14.0 — Laboratorio de simulación)
+# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.15.0 — Presupuestos dinámicos y equilibrio económico)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.
 
@@ -833,3 +833,26 @@ también para las demás APIs de escritura, cuotas de CPU/memoria/disco a nivel
 de contenedor, HTTPS y supervisión. Usar un único worker de Uvicorn para el
 laboratorio; la coordinación de concurrencia no se comparte entre procesos.
 No es un servicio de cómputo distribuido ni un sistema persistente de trabajos.
+
+## v1.15.0 — Presupuestos dinámicos y equilibrio económico
+
+Actualización aditiva: crea la tabla `season_budgets` y algunos índices SQLite.
+No recalcula cierres anteriores ni modifica cláusulas de contratos vigentes.
+Cerrar Uvicorn y guardar una copia de la partida antes de actualizar.
+
+- Los presupuestos del próximo curso se calculan a partir de ingresos recurrentes (taquilla, TV, patrocinio y comercial), ajustados a la nueva categoría, costes previsibles, liquidez y servicio de deuda. Premios extraordinarios, ventas, aportes y préstamos no son ingresos recurrentes previstos.
+- El objetivo salarial es un límite de planificación, no una orden de rescindir contratos. Las renovaciones e incorporaciones tienen salarios según calidad, edad, rol y presupuesto. Los contratos vigentes, incluso si exceden el objetivo, se respetan; las nuevas compras no pueden empeorar un exceso de compromisos.
+- Entre una y tres oportunidades de compra doméstica por club y curso, condicionadas por la reserva y el presupuesto; hasta dos ventas de suplentes, nunca mover dos veces al mismo jugador en esa ventana. Los costes de traspaso responden a la categoría vendedora, con acceso a suplentes de una división superior. Las filiales no compran/venden, Hozkailu mantiene su filosofía y los embargos bloquean nuevas incorporaciones externas.
+- Las ventanas interregionales conservan sus límites de participación y respetan el presupuesto restante cuando existe; las cesiones verifican la liquidez, el servicio de deuda y el objetivo salarial. En partidas antiguas sin presupuesto registrado, la ventana interregional preserva el comportamiento previo.
+- Los gastos de mantenimiento crecen con instalaciones y aforo, y los proyectos cuestan según su escala física; la inversión puede utilizar excedentes acumulados sin consumir la reserva. La demanda depende de la división y la base de seguidores evoluciona gradualmente (no hay reducción artificial del estadio al descender).
+- El crédito de circulante puede concederse a clubes con caja positiva insuficiente tras un shock documentado, o con un déficit transitorio manejable. Se mantienen el interés, amortización, controles, prohibición de financiar filiales y condiciones de solvencia; no es un rescate ilimitado.
+- Gestión > Economía incluye el plan del curso siguiente. El laboratorio exporta los nuevos límites, relación caja/ingresos, inversión, mantenimiento, desembolsos y pagos bancarios; distingue traspasos de indemnizaciones en el mercado. El proceso hijo usa UTF-8 también en Windows.
+- Índices para el historial y el acceso a cuentas, movimientos, partidos y contratos. La mejora de duración debe medirse en ensayos largos; no se elimina historial.
+
+Estas fórmulas son una primera calibración del universo ficticio, no precios ni regulación del futbol real. Comparar semillas y regiones antes de establecer objetivos de equilibrio a largo plazo. Para repetir la referencia:
+
+```bash
+python simulation_lab.py --region JHT --seasons 25 --seed 2026
+```
+
+Pruebas: `python -m unittest test_dynamic_budget test_management test_contract_market test_commercial_economy test_financial_control test_institution_loans test_simulation_lab`.

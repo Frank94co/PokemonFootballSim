@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.15.0 — Presupuestos dinámicos
+- Planes por sección, salarios de nuevas contrataciones y renovaciones ligados a ingresos, mercado doméstico variable y reserva de caja.
+- Reinversión, demanda por categoría, crédito de circulante y métricas longitudinales ampliadas.
+- UTF-8 en laboratorio Windows, índices SQLite aditivos y pruebas de regresión.
+
 ## 1.14.0 — 2026-12-22
 - Laboratorio FIFP aislado con CLI y pantalla web, progreso, cancelación, repeticiones y exportación.
 - Indicadores deportivos, económicos y auditoría por curso; límites de recursos.

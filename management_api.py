@@ -84,6 +84,7 @@ def router_management(engine):
                 "institution":t.club.name if t.club else t.name,"history":t.club.status_note if t.club else None,"attack":t.attack,"defense":t.defense,
                 "commercial":commercial,"institution_finance":institution,"loans":[dict(asdict(l),player=s.get(Player,l.player_id).full_name,lender=allnames.get(l.lender_id),borrower=allnames.get(l.borrower_id)) for l in loanrows],
                 "balance":f.balance if f else None,"accounts":[asdict(x) for x in accounts],
+                "budgets":[asdict(x) for x in s.query(SeasonBudget).filter_by(team_id=tid).order_by(SeasonBudget.year.desc())],
                 "players":[{"id":p.id,"name":p.full_name,"number":p.dorsal,"position":p.position,"age":age(p,year),"overall":p.overall,"nationality":p.nationality,
                             "value":value(p,year),"wage":active_loans[p.id].borrower_wage if p.id in active_loans else current[p.id].annual_wage if p.id in current else wage(p,year,div,region,t.gender),"loan_from":allnames.get(active_loans[p.id].lender_id) if p.id in active_loans else None,"contract":asdict(current[p.id]) if p.id in current else None} for p in sorted(t.players,key=lambda x:x.dorsal or 999) if p.is_active],
                 "contracts":[dict(asdict(c),player_id=c.player_id) for c in contracts],"academy":[asdict(x) for x in prospect],"movements":[dict(asdict(x),origin=names.get(x.from_team_id),destination=names.get(x.to_team_id)) for x in rows]}

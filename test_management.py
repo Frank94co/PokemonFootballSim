@@ -32,6 +32,7 @@ class ManagementTest(unittest.TestCase):
         close_alola(s,2025)
         self.assertEqual(s.query(MarketCycle).count(),2)
         self.assertEqual(s.query(SeasonAccount).count(),28)
+        self.assertEqual(s.query(SeasonBudget).filter_by(year=2026).count(),28)
         self.assertGreater(s.query(AcademyProspect).count(),0)
         self.assertGreater(s.query(PlayerMovement).filter_by(kind="transfer").count(),0)
         self.assertEqual(sum(a.transfers_in for a in s.query(SeasonAccount)),sum(a.transfers_out for a in s.query(SeasonAccount)))

@@ -7,8 +7,9 @@ import random
 from sqlalchemy import func
 from sqlalchemy.orm import selectinload,joinedload
 from models import (Country,Team,Player,Competition,CompetitionType,Season,Standing,TeamSeason,Match,MatchStatus,
-                    TeamFinance,SeasonAccount,MarketCycle,PlayerMovement,AcademyProspect)
+                    TeamFinance,SeasonAccount,SeasonBudget,MarketCycle,PlayerMovement,AcademyProspect)
 from player_names import generate_name,REGION_NAMES
+from dynamic_budget import make_plan,salary_quote,can_recruit,available_transfer,transfer_price
 from player_contracts import ContractBook, available_agents, retire_old_agents, recover_legacy_agents
 REGION_FACTOR={"PAL":1.25,"GAL":1.25,"KAL":1.05,"TES":1.05,"JHT":.9,"KNT":.9,"SIN":.85,"HON":.8,"ALO":.45}
 POSITIONS=("GK","DEF","MID","FWD")
@@ -48,7 +49,7 @@ def process_offseason(s,region,gender,year):
     debt_reserve=due_reserves(s,ids,year)
     profiles,sponsors,metrics,standings,international=prepare(s,region,gender,year,old,new,teams,tier)
     rng=random.Random(f"management:{region}:{gender}:{year}")
-    ledgers={};rosters={};before={}
+    ledgers={};rosters={};before={};plans={}
     book=ContractBook(s,ids)
     recover_legacy_agents(s,region,gender,nxt)
     retire_old_agents(s,gender,nxt,region)
@@ -63,6 +64,8 @@ def process_offseason(s,region,gender,year):
         rosters[t.id].remove(p)
         cost=book.release(p,t,nxt,kind)
         ledgers[t.id].operations+=cost;finances[t.id].balance-=cost
+    def quote(t,p):
+        return salary_quote(p,nxt,plans.get(t.id),rosters[t.id],book,wage(p,nxt,new[t.id],region,gender))
     def graduate(t,prospect,number=None):
         used={p.dorsal for p in rosters[t.id]}
         number=number if number is not None and number not in used else next(i for i in range(1,100) if i not in used)
@@ -72,7 +75,7 @@ def process_offseason(s,region,gender,year):
                  overall=level,pace=level,shooting=level,passing=level,defending=level,stamina=65,is_active=True)
         s.add(p);s.flush([p]);rosters[t.id].append(p)
         prospect.status="graduated";prospect.player_id=p.id
-        book.sign(p,t,nxt,wage(p,nxt,new[t.id],region,gender))
+        book.sign(p,t,nxt,quote(t,p))
         movement(p,"academy",None,t.id)
         return p
     def intake(t,birth_year,pos):
@@ -106,6 +109,9 @@ def process_offseason(s,region,gender,year):
         ledger=SeasonAccount(team_id=tid,year=year,division=d,opening=f.balance,
                              wages=wages,operations=ops,academy_cost=youth,transfers_in=0,transfers_out=0,closing=closing,**commercial)
         s.add(ledger);ledgers[tid]=ledger;f.balance=closing
+        if tid in new:
+            plan=SeasonBudget(team_id=tid,year=nxt,**make_plan(ledger,tier(region,gender,new[tid]),base,closing,debt_reserve.get(tid,0),tid in blocked))
+            s.add(plan);plans[tid]=plan
         if tid not in new:
             for p in list(roster):release(t,p,"retired" if (age(p,nxt) or 0)>=35 else "released")
             for prospect in prospects[tid]:prospect.status="released"
@@ -119,8 +125,8 @@ def process_offseason(s,region,gender,year):
             pos,num=weak.position,weak.dorsal
             release(t,weak,"expired")
             free=next((a for a in agents[pos] if a.status=="available" and a.last_team_id!=tid and (a.player.overall or 0)>=(weak.overall or 0) and not (region=="PAL" and t.name.startswith("Athletic Club Hozkailu"))),None)
-            if free and finances[tid].balance>debt_reserve.get(tid,0) and tid not in blocked:
-                p=free.player;book.hire(free,p,t,nxt,wage(p,nxt,new[tid],region,gender),num);roster.append(p)
+            if free and finances[tid].balance>debt_reserve.get(tid,0)+plans[tid].cash_reserve and tid not in blocked and can_recruit(free.player,weak,nxt,plans[tid],roster,book,wage(free.player,nxt,new[tid],region,gender)):
+                p=free.player;book.hire(free,p,t,nxt,quote(t,p),num);roster.append(p)
             else:graduate(t,intake(t,nxt-18,pos),num)
         for p in expiring:
             if p not in roster:continue
@@ -153,38 +159,46 @@ def process_offseason(s,region,gender,year):
                 graduate(t,intake(t,nxt-18,pos),num)
         for _ in range(3 if t.city=="Malva" else 2 if d<=2 else 1):
             intake(t,nxt-rng.randint(15,17),rng.choice(POSITIONS))
-    # Buy a better same-position reserve from a lower tier (or same tier);
-    # absolutely no cross-branch/affiliate trade; one buy/sale maximum per team.
-    # Search in bounded per-position candidate lists for scalable large pyramids.
+    # Bounded scouting, one to three recruiting opportunities based on
+    # resources, multiple sales only when a replacement is available.
     offers=defaultdict(list)
     for tid in sorted(new):
         t=teams[tid]
         if t.parent_team_id is not None:continue
         for p in rosters[tid]:
-            if not p.is_titular and (age(p,nxt) or 99)<=29:
+            if not p.is_titular and (age(p,nxt) or 99)<=30:
                 offers[(p.position,new[tid])].append((tid,p))
     for arr in offers.values():arr.sort(key=lambda row:(-(row[1].overall or 0),row[0],row[1].id))
-    sold=set(); bought=set();max_div=max(new.values())
-    for tid in sorted(new,key=lambda i:(new[i],i)):
-        t=teams[tid];d=new[tid];f=finances[tid]
-        if tid in blocked or t.parent_team_id is not None or (region=="PAL" and t.name.startswith("Athletic Club Hozkailu")) or f.balance-debt_reserve.get(tid,0)<=tier(region,gender,d)*.2 or not rosters[tid] or tid in sold:continue
-        weak=min((p for p in rosters[tid] if not p.is_titular),key=lambda p:p.overall or 0,default=None)
-        if weak is None:continue
-        for seller,p in sorted((item for div in range(d,max_div+1) for item in offers[weak.position,div][:40]),key=lambda item:-(item[1].overall or 0)):
-            if seller==tid or seller in sold or seller in bought or new[seller]<d or p not in rosters[seller] or (p.overall or 0)<(weak.overall or 0)+4:continue
-            fee=value(p,nxt)
-            if fee+book.severance(weak,nxt)>min(f.balance-debt_reserve.get(tid,0)-tier(region,gender,d)*.15,tier(region,gender,d)*.30):continue
-            # Seller must have >= two players at the position before sale.
-            if sum(x.position==p.position for x in rosters[seller])<2:continue
-            number=weak.dorsal;release(t,weak,"released")
-            st=teams[seller];oldnum=p.dorsal;rosters[seller].remove(p);p.team=t;p.dorsal=number;p.is_titular=False;rosters[tid].append(p)
-            f.balance-=fee;finances[seller].balance+=fee
-            ledgers[tid].transfers_out+=fee;ledgers[seller].transfers_in+=fee
-            book.end(p,nxt,"transferred")
-            book.sign(p,t,nxt,wage(p,nxt,d,region,gender))
-            movement(p,"transfer",seller,tid,fee)
-            graduate(st,intake(st,nxt-18,p.position),oldnum)
-            sold.add(seller);bought.add(tid);break
+    sold=defaultdict(int); moved_players=set();max_div=max(new.values())
+    order=sorted(new);rng.shuffle(order);order.sort(key=lambda i:new[i])
+    for round_no in range(3):
+        for tid in order:
+            t=teams[tid];d=new[tid];f=finances[tid];base=tier(region,gender,d);plan=plans[tid]
+            if tid in blocked or t.parent_team_id is not None or (region=="PAL" and t.name.startswith("Athletic Club Hozkailu")) or not rosters[tid]:continue
+            attempts=1+int(plan.transfer_limit>=base*.20)+int(plan.transfer_limit>=base*.45)
+            if round_no>=attempts:continue
+            budget=available_transfer(plan,ledgers[tid],f.balance,debt_reserve.get(tid,0),base)
+            if budget<=0:continue
+            weak=min((p for p in rosters[tid] if not p.is_titular and p.id not in moved_players),key=lambda p:p.overall or 0,default=None)
+            if weak is None:continue
+            # Lower tiers can recruit surplus players from a neighbouring
+            # higher tier too; no buying starters or moving a player twice.
+            for seller,p in sorted((item for div in range(max(1,d-1),max_div+1) for item in offers[weak.position,div][:40]),key=lambda item:(-(item[1].overall or 0),item[0],item[1].id)):
+                if seller==tid or sold[seller]>=2 or p.id in moved_players or p not in rosters[seller] or (p.overall or 0)<(weak.overall or 0)+(2 if d>=4 else 3):continue
+                st=teams[seller]
+                if t.club_id is not None and t.club_id==st.club_id:continue
+                fee=transfer_price(p,nxt,tier(region,gender,new[seller]),value(p,nxt))
+                if fee+book.severance(weak,nxt)>budget:continue
+                if sum(x.position==p.position for x in rosters[seller])<2:continue
+                if not can_recruit(p,weak,nxt,plan,rosters[tid],book,wage(p,nxt,d,region,gender)):continue
+                number=weak.dorsal;release(t,weak,"released")
+                oldnum=p.dorsal;rosters[seller].remove(p);p.team=t;p.dorsal=number;p.is_titular=False;rosters[tid].append(p)
+                f.balance-=fee;finances[seller].balance+=fee
+                ledgers[tid].transfers_out+=fee;ledgers[seller].transfers_in+=fee
+                book.end(p,nxt,"transferred");book.sign(p,t,nxt,quote(t,p))
+                movement(p,"transfer",seller,tid,fee)
+                graduate(st,intake(st,nxt-18,p.position),oldnum)
+                sold[seller]+=1;moved_players.add(p.id);break
     for tid in ids:
         ledgers[tid].closing=finances[tid].balance
         if tid in new and rosters[tid]:

@@ -26,7 +26,7 @@ def execute(config,output,notify=lambda **kw:None,stop=None,timeout=3600,max_byt
         if stop.is_set():report["status"]="cancelled";break
         with tempfile.TemporaryDirectory(prefix="fifp-lab-",dir=output) as scratch:
             root=Path(scratch).resolve()
-            env={**os.environ,"PYTHONHASHSEED":str(config["seed"]+i),"FOOTBALL_DB_URL":"sqlite:///"+str(root/"world.sqlite")}
+            env={**os.environ,"PYTHONHASHSEED":str(config["seed"]+i),"PYTHONIOENCODING":"utf-8","PYTHONUTF8":"1","FOOTBALL_DB_URL":"sqlite:///"+str(root/"world.sqlite")}
             error=None
             last_count=0
             with (root/"worker.log").open("wb") as log:
@@ -72,7 +72,7 @@ def execute(config,output,notify=lambda **kw:None,stop=None,timeout=3600,max_byt
 def csv_text(report):
     import io
     out=io.StringIO()
-    fields=["run","seed","year","region","gender","division","teams","cash_sum","cash_mean","cash_median","negative","income","wages","expenses","wage_ratio","transfer_income","transfer_cost","bank_debt","owner_funding","attendance","home_games","average_attendance"]
+    fields=["run","seed","year","region","gender","division","teams","cash_sum","cash_mean","cash_median","negative","income","wages","expenses","wage_ratio","transfer_income","transfer_cost","bank_debt","bank_draw","bank_principal","bank_interest","capital_expenditure","facility_cost","expected_revenue","payroll_budget","transfer_budget","cash_reserve","cash_to_income","owner_funding","attendance","home_games","average_attendance"]
     writer=csv.DictWriter(out,fieldnames=fields)
     writer.writeheader()
     for n,run in enumerate(report["runs"],1):

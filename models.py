@@ -390,6 +390,11 @@ def init_db(engine):
                         conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
             conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_teams_catalog_key ON teams(catalog_key)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_player_movements_player_id ON player_movements(player_id)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_player_movements_year ON player_movements(year)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_season_accounts_year ON season_accounts(year)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_commercial_seasons_year ON commercial_seasons(year)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_matches_season_status ON matches(season_id,status)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_player_contracts_team_status ON player_contracts(team_id,status)"))
 
 
 def get_session(engine):
@@ -447,6 +452,18 @@ class SeasonAccount(Base):
     bank_draw=Column(Integer,nullable=False,default=0)
     bank_principal=Column(Integer,nullable=False,default=0)
     bank_interest=Column(Integer,nullable=False,default=0)
+    __table_args__=(UniqueConstraint("team_id","year"),)
+
+class SeasonBudget(Base):
+    """Next-course plan set after domestic settlement, separate from cash."""
+    __tablename__="season_budgets"
+    id=Column(Integer,primary_key=True)
+    team_id=Column(Integer,ForeignKey("teams.id"),nullable=False)
+    year=Column(Integer,nullable=False)
+    expected_revenue=Column(Integer,nullable=False)
+    payroll_limit=Column(Integer,nullable=False)
+    transfer_limit=Column(Integer,nullable=False)
+    cash_reserve=Column(Integer,nullable=False)
     __table_args__=(UniqueConstraint("team_id","year"),)
 
 class MarketCycle(Base):

@@ -5,12 +5,12 @@ from statistics import median
 from sqlalchemy import func
 from models import (Country, Team, Club, Season, Competition, CompetitionType, TeamSeason,
     Standing, Match, MatchStatus, MatchRound, MatchReceipt, SeasonAccount, CommercialSeason,
-    BankLoan, OwnershipChange, InstitutionReview, FinancialControl, PlayerMovement, FifpEdition)
+    SeasonBudget, BankLoan, OwnershipChange, InstitutionReview, FinancialControl, PlayerMovement, FifpEdition)
 
 INCOME = ("gate","tv","sponsors","prizes","commercial_income","international_income")
 COSTS = ("wages","operations","academy_cost","facility_cost","travel_cost","capital_expenditure")
 WATCH = ("CA Trigal","Radio Trigal","Fauces","Corona Dorada","Salamence","FC Leudal",
-         "Athletic Club Hozkailu","Olympique de Batisques","Sporting Dragonite","Dépor Olívico")
+         "Athletic Club Hozkailu","Olympique de Batisques","Sporting Dragonite","Dépor Olívico","Deportivo Olívico")
 def total(rows, fields):
     return sum((getattr(a,k) or 0) for a in rows for k in fields)
 
@@ -24,6 +24,7 @@ def snapshot(s, year):
         groups[r,g,a.division].append(a)
     commercial={a.team_id:a for a in s.query(CommercialSeason).filter_by(year=year)}
     debts=dict(s.query(BankLoan.team_id,func.sum(BankLoan.outstanding)).group_by(BankLoan.team_id))
+    plans={a.team_id:a for a in s.query(SeasonBudget).filter_by(year=year+1)}
     categories=[]
     errors=0
     for (r,g,d), rows in sorted(groups.items()):
@@ -40,7 +41,14 @@ def snapshot(s, year):
             cash_mean=round(sum(cash)/len(cash),2),cash_median=median(cash),negative=sum(v<0 for v in cash),
             income=income,wages=wages,expenses=total(rows,COSTS),wage_ratio=round(100*wages/income,2) if income else None,
             transfer_income=total(rows,("transfers_in",)),transfer_cost=total(rows,("transfers_out",)),
-            bank_debt=sum(debts.get(a.team_id,0) or 0 for a in rows),owner_funding=total(rows,("owner_funding",)),
+            bank_debt=sum(debts.get(a.team_id,0) or 0 for a in rows),
+            bank_draw=total(rows,("bank_draw",)),bank_principal=total(rows,("bank_principal",)),bank_interest=total(rows,("bank_interest",)),
+            capital_expenditure=total(rows,("capital_expenditure",)),facility_cost=total(rows,("facility_cost",)),
+            expected_revenue=sum(plans[a.team_id].expected_revenue for a in rows if a.team_id in plans),
+            payroll_budget=sum(plans[a.team_id].payroll_limit for a in rows if a.team_id in plans),
+            transfer_budget=sum(plans[a.team_id].transfer_limit for a in rows if a.team_id in plans),
+            cash_reserve=sum(plans[a.team_id].cash_reserve for a in rows if a.team_id in plans),
+            cash_to_income=round(sum(cash)/income,2) if income else None,owner_funding=total(rows,("owner_funding",)),
             attendance=attendance,home_games=games,average_attendance=round(attendance/games,1) if games else None))
     institutions=defaultdict(Counter)
     for a in s.query(InstitutionReview).filter_by(year=year):
@@ -89,6 +97,8 @@ def snapshot(s, year):
         r,g,*_=teams[tid]
         market[r,g][a.kind]+=1
         market[r,g]["fees"]+=a.fee or 0
+        if a.kind in ("transfer","international_transfer"):market[r,g]["transfer_fees"]+=a.fee or 0
+        elif a.kind in ("released","expired","retired"):market[r,g]["severance"]+=a.fee or 0
     watched=[]
     for a in accounts:
         r,g,name,parent=teams[a.team_id]

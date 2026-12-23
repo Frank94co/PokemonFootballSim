@@ -6,9 +6,10 @@ from datetime import datetime
 import random
 from sqlalchemy.orm import selectinload,joinedload
 from models import (Country,Competition,CompetitionType,Season,Match,MatchStatus,Team,Player,
-                    MarketCycle,InternationalMarketCycle,TeamFinance,SeasonAccount,AcademyProspect,PlayerMovement,PlayerLoan)
+                    MarketCycle,InternationalMarketCycle,TeamFinance,SeasonAccount,SeasonBudget,AcademyProspect,PlayerMovement,PlayerLoan)
 from club_management import membership,tier,wage,value,age
 from player_names import REGION_NAMES,generate_name
+from dynamic_budget import salary_quote,can_recruit,available_transfer
 from player_contracts import ContractBook,available_agents,record
 
 def window_status(s,year,gender):
@@ -44,6 +45,7 @@ def run_window(s,year,gender):
     teams={t.id:t for t in s.query(Team).options(selectinload(Team.players),joinedload(Team.country)).filter(
         Team.id.in_(divs),Team.is_active.is_(True),Team.parent_team_id.is_(None))
         if t.id in finances and t.id in accounts}
+    plans={p.team_id:p for p in s.query(SeasonBudget).filter(SeasonBudget.team_id.in_(teams),SeasonBudget.year==nxt)}
     blocked={i for loan in s.query(PlayerLoan).filter_by(status="active") for i in (loan.lender_id,loan.borrower_id)}
     teams={i:t for i,t in teams.items() if i not in blocked}
     rosters={i:[p for p in t.players if p.is_active] for i,t in teams.items()}
@@ -66,6 +68,9 @@ def run_window(s,year,gender):
     from financial_control import due_reserves
     debt_reserve=due_reserves(s,teams,nxt)
     moved=set();transfers=free_signings=0
+    def quote(tid,p):
+        r,d=divs[tid]
+        return salary_quote(p,nxt,plans.get(tid),rosters[tid],book,wage(p,nxt,d,r,gender))
     def average(tid):return sum(p.overall or 50 for p in rosters[tid])/max(1,len(rosters[tid]))
     def adjust(tid,before):
         t=teams[tid];delta=max(-2,min(2,(average(tid)-before)*.45))
@@ -84,7 +89,7 @@ def run_window(s,year,gender):
         s.add(p);s.flush([p]);rosters[tid].append(p)
         s.add(AcademyProspect(team_id=tid,name=p.full_name,first_name=a,last_name=b,birth_year=nxt-18,position=pos,overall=level,
               potential=min(96,level+12),intake_year=nxt,player_id=p.id,status="graduated"))
-        book.sign(p,t,nxt,wage(p,nxt,d,r,gender));record(s,p,nxt,"academy",None,tid)
+        book.sign(p,t,nxt,quote(tid,p));record(s,p,nxt,"academy",None,tid)
     # Randomize order within each division without changing outcomes on retries.
     order=list(teams);rng.shuffle(order);order.sort(key=lambda i:divs[i][1])
     for tid in order:
@@ -97,20 +102,22 @@ def run_window(s,year,gender):
         before=average(tid);minimum=(weak.overall or 0)+5
         # A free transfer has priority over a paid transfer, provided it improves the team.
         pool=[a for other in regions if other!=r for a in free[weak.position,other][:40] if a.status=="available" and (a.player.overall or 0)>=minimum and (age(a.player,nxt) or 99)<=32]
-        if pool and book.severance(weak,nxt)<=finances[tid].balance-debt_reserve.get(tid,0)-base*.15:
+        limit=available_transfer(plans.get(tid),accounts[tid],finances[tid].balance,debt_reserve.get(tid,0),base)
+        pool=[a for a in pool if can_recruit(a.player,weak,nxt,plans.get(tid),rosters[tid],book,wage(a.player,nxt,d,r,gender))]
+        if pool and book.severance(weak,nxt)<=limit:
             a=max(pool,key=lambda a:a.player.overall or 0);p=a.player
             num=release(tid,weak)
-            book.hire(a,p,t,nxt,wage(p,nxt,d,r,gender),num);rosters[tid].append(p)
+            book.hire(a,p,t,nxt,quote(tid,p),num);rosters[tid].append(p)
             free_signings+=1;moved.add(tid);adjust(tid,before);continue
         candidates=sorted((item for other in regions if other!=r for item in offers[other,weak.position][:45]),key=lambda row:-(row[1].overall or 0))
         for seller,p in candidates:
             if seller in moved or p not in rosters[seller] or (p.overall or 0)<minimum or divs[seller][1]<d:continue
             if sum(x.position==p.position for x in rosters[seller])<2:continue
             fee=value(p,nxt);severance=book.severance(weak,nxt)
-            if fee+severance>min(finances[tid].balance-debt_reserve.get(tid,0)-base*.15,base*.30):continue
+            if fee+severance>limit or not can_recruit(p,weak,nxt,plans.get(tid),rosters[tid],book,wage(p,nxt,d,r,gender)):continue
             old=average(seller);num=release(tid,weak);oldnum=p.dorsal
             rosters[seller].remove(p);p.team=t;p.dorsal=num;p.is_titular=False;rosters[tid].append(p)
-            book.end(p,nxt,"transferred");book.sign(p,t,nxt,wage(p,nxt,d,r,gender))
+            book.end(p,nxt,"transferred");book.sign(p,t,nxt,quote(tid,p))
             finances[tid].balance-=fee;finances[seller].balance+=fee
             accounts[tid].transfers_out+=fee;accounts[seller].transfers_in+=fee
             record(s,p,nxt,"international_transfer",seller,tid,fee)
