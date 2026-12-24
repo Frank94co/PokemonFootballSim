@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.15.1 — Estabilidad del laboratorio en Windows
+- Reintentos acotados de escrituras atómicas ante bloqueos temporales de archivos.
+- El progreso no interrumpe la simulación por un bloqueo agotado; el informe sigue siendo obligatorio.
+- El control de disco tolera archivos temporales reemplazados durante el escaneo. Pruebas de regresión.
+
 ## 1.15.0 — Presupuestos dinámicos
 - Planes por sección, salarios de nuevas contrataciones y renovaciones ligados a ingresos, mercado doméstico variable y reserva de caja.
 - Reinversión, demanda por categoría, crédito de circulante y métricas longitudinales ampliadas.

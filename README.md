@@ -1,4 +1,4 @@
-# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.15.0 — Presupuestos dinámicos y equilibrio económico)
+# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.15.1 — Estabilidad del laboratorio en Windows)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.
 
@@ -856,3 +856,12 @@ python simulation_lab.py --region JHT --seasons 25 --seed 2026
 ```
 
 Pruebas: `python -m unittest test_dynamic_budget test_management test_contract_market test_commercial_economy test_financial_control test_institution_loans test_simulation_lab`.
+
+## v1.15.1 — Estabilidad del laboratorio en Windows
+
+La comunicación del laboratorio reintenta las escrituras atómicas si un lector
+o Windows bloquea temporalmente el archivo. Un bloqueo persistente del progreso
+solo deja una advertencia; el informe de resultados sigue siendo obligatorio
+y el último informe válido se preserva. El límite de disco tolera archivos
+temporales reemplazados durante el escaneo. No requiere migrar la base de datos.
+Los experimentos previos no se reanudan automáticamente; repetir con la misma semilla.

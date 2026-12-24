@@ -16,6 +16,16 @@ def read_json(path,default):
     try:return json.loads(path.read_text(encoding="utf-8"))
     except (OSError,ValueError):return default
 
+def directory_bytes(root):
+    total=0
+    for path in root.iterdir():
+        try:
+            if path.is_file():total+=path.stat().st_size
+        except FileNotFoundError:
+            # A worker can replace a temporary file during this scan.
+            continue
+    return total
+
 def execute(config,output,notify=lambda **kw:None,stop=None,timeout=3600,max_bytes=2*1024**3,keep_db=False):
     output=Path(output).resolve()
     output.mkdir(parents=True,exist_ok=True)
@@ -41,7 +51,7 @@ def execute(config,output,notify=lambda **kw:None,stop=None,timeout=3600,max_byt
                             notify(report={**report,"runs":report["runs"]+[{"seed":config["seed"]+i,"seasons":partial,"status":"running"}]})
                         if stop.is_set():error="cancelled"
                         elif time.monotonic()-begin>timeout:error="timeout"
-                        elif sum(x.stat().st_size for x in root.iterdir() if x.is_file())>max_bytes:error="disk_limit"
+                        elif directory_bytes(root)>max_bytes:error="disk_limit"
                         if error:
                             p.terminate()
                             try:p.wait(timeout=5)
