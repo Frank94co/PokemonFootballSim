@@ -97,7 +97,7 @@ function matchDetail(i){
  date:m.date,venue:m.venue||(m.neutral?'Sede neutral':a.stadium),leg:m.leg?(m.leg===1?'Ida':'Vuelta'):null,other_leg_id:other>=0?other:null,
  penalties:m.penalties?{home_score:m.penalties[0],away_score:m.penalties[1]}:null,
  aggregate:agg?{home:agg[0],away:agg[1],home_id:agHome,away_id:agHome===m.home?m.away:m.home}:null,tie_winner:m.winner?byid(m.winner)?.name:null,
- events:tech?.events||[],lineups:tech?['home','away'].map((side,j)=>{let t=j?b:a;return {name:t.name,starters:tech.lineups[side].starters.map(id=>t.squad.find(p=>p.id===id)),bench:tech.lineups[side].bench.map(id=>t.squad.find(p=>p.id===id))}}):null,archive_missing:!tech},matchDetail);
+ events:tech?.events||[],lineups:tech?['home','away'].map((side,j)=>{let t=j?b:a;return {name:t.name,formation:tech.lineups[side].formation,starters:tech.lineups[side].starters.map(id=>t.squad.find(p=>p.id===id)),bench:tech.lineups[side].bench.map(id=>t.squad.find(p=>p.id===id))}}):null,archive_missing:!tech},matchDetail);
 }
 function renderTournament(tr){
  let map=Object.fromEntries(tr.entrants.map(t=>[t.id,t])),index=id=>tr.entrants.findIndex(t=>t.id===id),name=id=>map[id]?.name??id,origin=id=>country[map[id]?.region]||'';

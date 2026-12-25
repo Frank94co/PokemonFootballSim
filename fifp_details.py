@@ -1,5 +1,6 @@
 """Actas históricas de nuevas ediciones: no se reconstruyen actas inexistentes."""
 import random
+from match_lineups import choose, formation
 from models import Team
 from sqlalchemy.orm import selectinload
 
@@ -10,19 +11,13 @@ def squad_snapshot(team):
             for p in sorted(team.players,key=lambda p:(p.dorsal or 999,p.id)) if p.is_active]
 
 def lineups(squad):
-    starters=[]
-    for pos,n in (("GK",1),("DEF",4),("MID",4),("FWD",2)):
-        candidates=sorted([p for p in squad if p["position"]==pos],key=lambda p:(not p.get("starter",True),-p["overall"],p["id"]))
-        starters+=candidates[:n]
-    other=sorted([p for p in squad if p not in starters],key=lambda p:(-p["overall"],p["id"]))
-    starters+=other[:max(0,11-len(starters))]
-    return starters, [p for p in other if p not in starters][:9]
+    return choose(squad)
 
 def technical(match,a,b,rng):
     events=[]; sides={}
     for side,t in (("home",a),("away",b)):
         first,bench=lineups(t.get("squad",[]))
-        sides[side]={"starters":[p["id"] for p in first],"bench":[p["id"] for p in bench]}
+        sides[side]={"formation":formation(first),"starters":[p["id"] for p in first],"bench":[p["id"] for p in bench]}
         if not first:continue
         changes=[]
         outfield=[p for p in first if p["position"]!="GK"]
@@ -31,7 +26,7 @@ def technical(match,a,b,rng):
             if not eligible:continue
             pout=rng.choice(eligible);outfield.remove(pout)
             changes.append((minute,pout,pin))
-            events.append({"minute":minute,"type":"substitution","team_id":t["id"],"player":pin["name"],"player_out":pout["name"]})
+            events.append({"minute":minute,"type":"substitution","team_id":t["id"],"player":pin["name"],"player_out":pout["name"],"player_dorsal":pin.get("number"),"player_out_dorsal":pout.get("number")})
         def on_pitch(m):
             active=first[:]
             for minute,pout,pin in changes:

@@ -18,6 +18,28 @@ def ownership(club,baseline):
         return InstitutionFinance(club_id=club.id,owner_type="private",owner_name="Propiedad privada (simulada)",owner_reserve=reserve,status="solvent",deficit_years=0)
     return InstitutionFinance(club_id=club.id,owner_type="association",owner_name="Asamblea de socios",owner_reserve=0,status="solvent",deficit_years=0)
 
+def distribute_dividends(state, participating, accounts, funds, refs, bank, arrears, contribution, control, nextdiv):
+    """Optional payout to private owners only; no new debt or recycled rescue funds."""
+    if (state.owner_type not in ("private","magnate") or state.status!="solvent" or
+        state.deficit_years or bank or arrears or contribution or control.status!="clear" or
+        any(funds[t.id].balance<0 for t in participating)):
+        return 0
+    from financial_control import result
+    paid=0
+    for t in participating:
+        a,f=accounts[t.id],funds[t.id]
+        if t.parent_team_id or not t.is_active or t.id not in nextdiv[t.gender]:continue
+        # Cash reserve of two reference budgets, plus no distribution of capital
+        # injections, debt, or asset sales: only a fraction of earned surplus.
+        surplus=max(0,result(a)-a.capital_expenditure)
+        # Protect the next year's already-promised payroll as well.
+        reserve=max(refs[t.id]*2,(a.wages or 0)*2)
+        amount=min(surplus//10,max(0,f.balance-reserve))
+        if amount:
+            a.dividends=(a.dividends or 0)+amount
+            a.closing-=amount;f.balance-=amount;paid+=amount
+    return paid
+
 def review_institutions(s,region,year,ids):
     from club_management import tier,membership
     s.flush()
@@ -86,6 +108,8 @@ def review_institutions(s,region,year,ids):
         refs={t.id:tier(region,t.gender,accounts[t.id].division) for t in participating}
         balance,bank,arrears,extra,control=finance_club(s,club,state,year,participating,groups[cid],accounts,funds,baseline,refs,bank_loans,prior_controls.get(cid),ownership_changes.get(cid))
         contribution+=extra
+        dividends=distribute_dividends(state,participating,accounts,funds,refs,bank,arrears,contribution,control,nextdiv)
+        balance-=dividends;control.cash=balance
         debt=max(0,bank-balance)
         distressed=balance<0 or arrears>0
         state.deficit_years=state.deficit_years+1 if distressed else 0

@@ -82,7 +82,7 @@ def execute(config,output,notify=lambda **kw:None,stop=None,timeout=3600,max_byt
 def csv_text(report):
     import io
     out=io.StringIO()
-    fields=["run","seed","year","region","gender","division","teams","cash_sum","cash_mean","cash_median","negative","income","wages","expenses","wage_ratio","transfer_income","transfer_cost","bank_debt","bank_draw","bank_principal","bank_interest","capital_expenditure","facility_cost","expected_revenue","payroll_budget","transfer_budget","cash_reserve","cash_to_income","owner_funding","attendance","home_games","average_attendance"]
+    fields=["run","seed","year","region","gender","division","teams","cash_sum","cash_mean","cash_median","negative","income","wages","expenses","wage_ratio","transfer_income","transfer_cost","bank_debt","bank_draw","bank_principal","bank_interest","capital_expenditure","facility_cost","expected_revenue","payroll_budget","transfer_budget","cash_reserve","cash_to_income","top3_cash_share","dividends","operating_shocks","owner_funding","attendance","home_games","average_attendance"]
     writer=csv.DictWriter(out,fieldnames=fields)
     writer.writeheader()
     for n,run in enumerate(report["runs"],1):

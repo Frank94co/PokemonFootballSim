@@ -62,7 +62,7 @@ class CupDisplay(unittest.TestCase):
     def test_fifp_ui(self):
         h=self.client.get("/fifp").text
         self.assertIn("country[map[id]?.region]",h)
-        self.assertIn("matchClub(m.home)",h)
-        self.assertIn("matchClub(m.away)",h)
+        self.assertIn("teamButton(m.home)",h)
+        self.assertIn("teamButton(m.away)",h)
 
 if __name__=="__main__":unittest.main()

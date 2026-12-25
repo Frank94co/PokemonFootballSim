@@ -1,5 +1,6 @@
 """Read-only presentation of domestic matches and historical promotion ties."""
 import re
+import json
 from models import MatchReceipt, Match, MatchRound, MatchStatus, Season, Competition, CompetitionType, TeamSeason
 ROUND_NAMES={"round_of_128":"Ronda de 128","round_of_64":"Ronda de 64","round_of_32":"Ronda de 32","round_of_16":"Octavos de final","quarterfinal":"Cuartos de final","semifinal":"Semifinal","final":"Final","regular":"Partido","playoff_round":"Promoción"}
 JOHTO_LABELS={"pen_div3":"Permanencia en Tercera","sub_div3_pro":"Promoción de subcampeones de Tercera","prom_2nd_1st":"Promoción a Primera"}
@@ -96,9 +97,14 @@ def detail(m,session):
     receipt=session.get(MatchReceipt,m.id)
     if receipt:
         d["attendance"]=receipt.attendance;d["capacity"]=receipt.capacity;d["ticket_price"]=receipt.ticket_price
+    d["lineups"]=json.loads(m.lineup_payload) if m.lineup_payload and m.status==MatchStatus.FINISHED else None
+    players={p["id"]:p for side in (d["lineups"] or []) for p in side["starters"]+side["bench"]}
+    def historic(p, pid, key):
+        if pid in players:return players[pid].get(key)
+        return (p.full_name if key=="name" else p.dorsal) if p else None
     d["events"]=[{"minute":e.minute,"type":e.type.value,"team_id":e.team_id,"is_home":e.team_id==m.home_team_id,
-      "player":e.player.full_name if e.player else None,"player_out":e.player_out.full_name if e.player_out else None,
-      "player_dorsal":e.player.dorsal if e.player else None,"player_out_dorsal":e.player_out.dorsal if e.player_out else None,
+      "player":historic(e.player,e.player_id,"name"),"player_out":historic(e.player_out,e.player_out_id,"name"),
+      "player_dorsal":historic(e.player,e.player_id,"number"),"player_out_dorsal":historic(e.player_out,e.player_out_id,"number"),
       "extra_time":bool(e.extra_time)} for e in sorted(m.events,key=lambda e:(e.minute or 0,e.id))]
     return d
 

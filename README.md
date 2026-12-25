@@ -1,4 +1,4 @@
-# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.15.1 — Estabilidad del laboratorio en Windows)
+# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.16.0 — Formaciones y sostenibilidad económica)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.
 
@@ -865,3 +865,41 @@ solo deja una advertencia; el informe de resultados sigue siendo obligatorio
 y el último informe válido se preserva. El límite de disco tolera archivos
 temporales reemplazados durante el escaneo. No requiere migrar la base de datos.
 Los experimentos previos no se reanudan automáticamente; repetir con la misma semilla.
+
+## v1.16.0 — Formaciones y sostenibilidad económica
+
+- Acta doméstica de cada partido nuevo: once titular, banquillo, dorsal, nombre
+  y posición registrados antes de simular. Selección por posiciones y fuerza
+  entre siete esquemas (4-4-2, 4-3-3, 4-5-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1).
+  Si falta una plantilla completa, se muestran los disponibles, sin inventar roles.
+  No se reconstruyen alineaciones domésticas de partidos anteriores; las actas
+  internacionales ya archivadas conservan su XI. El esquema es descriptivo:
+  el modelo de goles sigue usando ataque/defensa del equipo, no tácticas detalladas.
+- Visor compartido, con formaciones lado a lado en escritorio y apiladas en móvil.
+  Incluye liga, copa, playoffs, supercopas, clubes FIFP y selecciones con acta archivada.
+  Los dorsales de los eventos domésticos nuevos se consultan desde el acta.
+- Mercados femeninos independientes por región: demanda, aforo de nuevos clubes,
+  taquilla, TV, patrocinio nuevo y comercial. Teselia y Paldea conservan su
+  referencia fuerte; contratos vigentes y aforos ya construidos no se recortan.
+- Gastos operativos y cantera según categoría y nivel de instalaciones;
+  mantenimiento/renovación más costosos; imprevistos de operación reproducibles
+  (2,5 % de probabilidad por sección/curso, contabilizados dentro de operación).
+  Dividendos limitados a propietarios privados solventes, sin deuda ni aportes
+  de rescate, con reserva y beneficio; se contabilizan aparte de gastos ordinarios.
+- Laboratorio: concentración de caja positiva en los tres equipos con mayor caja
+  por categoría, dividendos, imprevistos, censo de inscritos/libres/canteranos,
+  edad y nivel medios al inicio del siguiente curso; identificación nominal de
+  crisis, controles, cambios de dueño y refundaciones. JSON y pantalla web; CSV
+  conserva las filas por categoría y añade los nuevos indicadores monetarios.
+- Migración SQLite aditiva (columnas de acta y contabilidad, índices); respalda
+  la base con la aplicación detenida. La información de cursos previos no se
+  recalcula. Las actas nuevas aumentan el tamaño del historial; no se elimina.
+  Los parámetros económicos requieren validar con varias regiones y semillas.
+
+Pruebas: `python -m unittest test_match_lineups test_sustainability test_simulation_lab test_match_center test_fifp_engine`.
+
+Para ejecutar todas las suites, usar `python run_tests.py`: cada módulo se
+ejecuta en un proceso separado, porque varias pruebas regionales configuran
+su propia base temporal al importar `api`. También admite nombres de módulos
+como argumentos. `unittest discover` en un único proceso reutiliza el motor
+global y puede intentar acceder a una base temporal ya eliminada.

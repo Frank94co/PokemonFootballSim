@@ -45,7 +45,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from models import (
-    Competition, Season, Team, TeamSeason, Match, Standing,
+    Competition, Season, Team, TeamSeason, Match, MatchEvent, Standing,
     CompetitionType, MatchStatus, MatchRound,
     Country,
 )
@@ -196,7 +196,11 @@ class PromotionEngine:
         self.session.add(leg1)
         self.session.flush()
 
-        result1 = self.sim.simulate(leg1)
+        result1 = self.sim.simulate(leg1, session=self.session)
+        for ev in result1.events:
+            self.session.add(MatchEvent(match_id=leg1.id, team_id=ev["team_id"],
+                player_id=ev.get("player_id"), player_out_id=ev.get("player_out"),
+                type=ev["type"], minute=ev["minute"]))
         leg1.home_score = result1.home_score
         leg1.away_score = result1.away_score
         leg1.status     = MatchStatus.FINISHED
@@ -216,7 +220,11 @@ class PromotionEngine:
         self.session.add(leg2)
         self.session.flush()
 
-        result2 = self.sim.simulate(leg2)
+        result2 = self.sim.simulate(leg2, session=self.session)
+        for ev in result2.events:
+            self.session.add(MatchEvent(match_id=leg2.id, team_id=ev["team_id"],
+                player_id=ev.get("player_id"), player_out_id=ev.get("player_out"),
+                type=ev["type"], minute=ev["minute"]))
         leg2.home_score = result2.home_score
         leg2.away_score = result2.away_score
         leg2.status     = MatchStatus.FINISHED

@@ -120,6 +120,7 @@ def national_teams(session,g):
             cand=pool[(country.name,pos)]
             if len(cand)<n:raise ValueError(f"{country.name}: jugadores {g} insuficientes para {pos}")
             squad.extend({"id":p.id,"name":p.full_name,"position":pos,"club":p.team.name,"overall":round(p.overall,2),"shooting":round(p.shooting,2),"defending":round(p.defending,2)} for p in cand[:n])
+        for number,p in enumerate(squad,1):p["number"]=number
         starters=[p for pos,n in [("GK",1),("DEF",4),("MID",4),("FWD",2)] for p in [x for x in squad if x["position"]==pos][:n]]
         base=99-rank*4 if rank<8 else 60
         attack=sum(x["shooting"] for x in starters if x["position"] in ("MID","FWD"))/6

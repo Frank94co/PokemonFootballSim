@@ -5,7 +5,7 @@ from statistics import median
 from sqlalchemy import func
 from models import (Country, Team, Club, Season, Competition, CompetitionType, TeamSeason,
     Standing, Match, MatchStatus, MatchRound, MatchReceipt, SeasonAccount, CommercialSeason,
-    SeasonBudget, BankLoan, OwnershipChange, InstitutionReview, FinancialControl, PlayerMovement, FifpEdition)
+    SeasonBudget, BankLoan, OwnershipChange, InstitutionReview, FinancialControl, PlayerMovement, FifpEdition, Player, FreeAgent, AcademyProspect)
 
 INCOME = ("gate","tv","sponsors","prizes","commercial_income","international_income")
 COSTS = ("wages","operations","academy_cost","facility_cost","travel_cost","capital_expenditure")
@@ -16,7 +16,8 @@ def total(rows, fields):
 
 def snapshot(s, year):
     teams={t.id:(c,t.gender,t.name,t.parent_team_id) for t,c in s.query(Team,Country.code).join(Country,Team.country_id==Country.id)}
-    club_regions=dict(s.query(Club.id,Country.code).join(Country,Club.country_id==Country.id))
+    clubs={cid:(name,region) for cid,name,region in s.query(Club.id,Club.name,Country.code).join(Country,Club.country_id==Country.id)}
+    club_regions={cid:region for cid,(_,region) in clubs.items()}
     accounts=s.query(SeasonAccount).filter_by(year=year).all()
     groups=defaultdict(list)
     for a in accounts:
@@ -35,10 +36,12 @@ def snapshot(s, year):
         attendance=sum(a.attendance for a in receipts)
         games=sum(a.home_matches for a in receipts)
         for a in rows:
-            expected=a.opening+total([a],INCOME+("transfers_in","owner_funding","bank_draw"))-total([a],COSTS+("transfers_out","debt_interest","bank_principal","bank_interest"))
+            expected=a.opening+total([a],INCOME+("transfers_in","owner_funding","bank_draw"))-total([a],COSTS+("transfers_out","debt_interest","bank_principal","bank_interest","dividends"))
             errors+=int(expected!=a.closing)
         categories.append(dict(region=r,gender=g,division=d,teams=len(rows),cash_sum=sum(cash),
             cash_mean=round(sum(cash)/len(cash),2),cash_median=median(cash),negative=sum(v<0 for v in cash),
+            top3_cash_share=round(100*sum(sorted((max(0,v) for v in cash),reverse=True)[:3])/sum(max(0,v) for v in cash),2) if any(v>0 for v in cash) else None,
+            dividends=total(rows,("dividends",)),operating_shocks=total(rows,("operating_shock",)),
             income=income,wages=wages,expenses=total(rows,COSTS),wage_ratio=round(100*wages/income,2) if income else None,
             transfer_income=total(rows,("transfers_in",)),transfer_cost=total(rows,("transfers_out",)),
             bank_debt=sum(debts.get(a.team_id,0) or 0 for a in rows),
@@ -51,13 +54,21 @@ def snapshot(s, year):
             cash_to_income=round(sum(cash)/income,2) if income else None,owner_funding=total(rows,("owner_funding",)),
             attendance=attendance,home_games=games,average_attendance=round(attendance/games,1) if games else None))
     institutions=defaultdict(Counter)
+    institutional_events=[]
     for a in s.query(InstitutionReview).filter_by(year=year):
         institutions[club_regions[a.club_id]][a.status]+=1
         if a.successor_club_id:institutions[club_regions[a.club_id]]["refundations"]+=1
+        if a.status not in ("solvent","deferred") or a.successor_club_id:
+            institutional_events.append(dict(region=club_regions[a.club_id],club=clubs[a.club_id][0],club_id=a.club_id,
+                kind=a.status,balance=a.balance,debt=a.debt,successor=clubs.get(a.successor_club_id,(None,None))[0]))
     for a in s.query(FinancialControl).filter_by(year=year):
         institutions[club_regions[a.club_id]]["control_"+a.status]+=1
+        if a.status!="clear":institutional_events.append(dict(region=club_regions[a.club_id],club=clubs[a.club_id][0],
+            club_id=a.club_id,kind="control_"+a.status,reason=a.reason,balance=a.cash))
     for a in s.query(OwnershipChange).filter_by(year=year):
         institutions[club_regions[a.club_id]]["ownership_changes"]+=1
+        institutional_events.append(dict(region=club_regions[a.club_id],club=clubs[a.club_id][0],club_id=a.club_id,
+            kind="ownership_change",previous_owner=a.previous_owner,new_owner=a.new_owner))
     leagues=s.query(Season.id,Competition.division,Country.code,Competition.gender,Competition.name,Competition.short_name).select_from(Season).join(Competition,Season.competition_id==Competition.id).join(Country,Competition.country_id==Country.id).filter(Season.name==str(year),Competition.type==CompetitionType.LEAGUE).all()
     seasonmap={x.id:x for x in leagues}
     next_members=defaultdict(set)
@@ -106,7 +117,22 @@ def snapshot(s, year):
             watched.append(dict(region=r,gender=g,team=name,division=a.division,next_division=min(next_members[a.team_id],default=None),cash=a.closing,wages=a.wages))
     pending=s.query(Match).join(Season).join(Competition).filter(Season.name==str(year),Competition.type==CompetitionType.LEAGUE,Match.status!=MatchStatus.FINISHED).count()
     receipts_bad=s.query(MatchReceipt).join(Match,MatchReceipt.match_id==Match.id).join(Season,Match.season_id==Season.id).filter(Season.name==str(year), (MatchReceipt.home_share+MatchReceipt.away_share!=MatchReceipt.gross)|(MatchReceipt.attendance>MatchReceipt.capacity)).count()
-    return dict(year=year,categories=categories,institutions=[dict(region=r,**v) for r,v in sorted(institutions.items())],
+    # Roster census after the closing window (the incoming season), not historic rosters.
+    census=defaultdict(Counter)
+    for tid,birth,overall in s.query(Player.team_id,Player.birth_date,Player.overall).filter(Player.is_active==True,Player.team_id!=None):
+        if tid not in teams or not next_members[tid]:continue
+        r,g,*_=teams[tid]; row=census[r,g];row["registered"]+=1
+        if birth:row["age_sum"]+=year+1-birth.year;row["ages"]+=1
+        if overall is not None:row["overall_sum"]+=overall;row["ratings"]+=1
+    for r,g,n in s.query(FreeAgent.region,FreeAgent.gender,func.count()).filter_by(status="available").group_by(FreeAgent.region,FreeAgent.gender):
+        census[r,g]["free_agents"]=n
+    for tid,n in s.query(AcademyProspect.team_id,func.count()).filter_by(status="academy").group_by(AcademyProspect.team_id):
+        if tid in teams:
+            r,g,*_=teams[tid];census[r,g]["academy_prospects"]+=n
+    demographics=[dict(region=r,gender=g,registered=v["registered"],free_agents=v["free_agents"],
+        academy_prospects=v["academy_prospects"],average_age=round(v["age_sum"]/v["ages"],2) if v["ages"] else None,
+        average_overall=round(v["overall_sum"]/v["ratings"],2) if v["ratings"] else None) for (r,g),v in sorted(census.items())]
+    return dict(year=year,categories=categories,demographics=demographics,institutional_events=institutional_events,institutions=[dict(region=r,**v) for r,v in sorted(institutions.items())],
         movements=[dict(region=r,gender=g,**v) for (r,g),v in sorted(movements.items())],
         market=[dict(region=r,gender=g,**v) for (r,g),v in sorted(market.items())],
         champions=champions,watched=watched,checks=dict(account_mismatches=errors,pending_league_matches=pending,receipt_mismatches=receipts_bad))

@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.16.0 — Formaciones y sostenibilidad económica
+- XI y banquillo históricos, selección por posiciones, ficha táctica adaptable a móvil para encuentros domésticos y FIFP.
+- Mercados femeninos regionales, costes operativos, cantera, instalaciones, imprevistos y dividendos prudentes.
+- Laboratorio ampliado con concentración de caja, demografía e incidencias institucionales nominales; migración aditiva.
+
 ## 1.15.1 — Estabilidad del laboratorio en Windows
 - Reintentos acotados de escrituras atómicas ante bloqueos temporales de archivos.
 - El progreso no interrumpe la simulación por un bloqueo agotado; el informe sigue siendo obligatorio.

@@ -9,11 +9,15 @@ from models import (CommercialProfile,Sponsorship,MatchReceipt,CommercialSeason,
                     FifpEdition,Country,Match,MatchStatus,MatchRound,Competition,CompetitionType,Season,Standing)
 CAPACITY=(22000,10000,4800,2400,1200,700,450,300,220,160)
 SIZE={"G":1.65,"M":1.0,"S":.67,"P":.45}
+# Independent fictional women's markets. Strong traditions remain strong.
+WOMEN_MARKET={"JHT":.82,"KNT":.85,"HON":.86,"SIN":.86,"TES":1.0,"KAL":.97,"ALO":.80,"GAL":.96,"PAL":1.0}
+def market_factor(region,gender):
+    return WOMEN_MARKET.get(region,1.0) if gender=="F" else 1.0
 def clamp(x,a,b):return max(a,min(b,x))
 def reference_capacity(region,gender,d):
     v=CAPACITY[min(max(1,d),len(CAPACITY))-1]
     if region=="ALO":v*=.30
-    if gender=="F":v*=.85 if region=="TES" else .75 if region=="PAL" else .50
+    if gender=="F":v*= (.85 if region=="TES" else .75 if region=="PAL" else .50)*market_factor(region,gender)**.5
     return max(100,int(v))
 def initial_profile(t,region,gender,d,year):
     size=SIZE.get(t.size,1.0)
@@ -26,7 +30,7 @@ def initial_profile(t,region,gender,d,year):
     return CommercialProfile(team_id=t.id,reputation=round(rep,2),supporters=supporters,capacity=cap,
         condition=85,training_level=max(1,5-(d-1)//2),academy_level=min(6,max(1,4-(d-1)//2)+(1 if t.city=="Malva" else 0)),first_year=year)
 def ticket_price(region,gender,d,base):
-    return max(1,min(30,round(base*.38/(reference_capacity(region,gender,d)*.70*15))))
+    return max(1,min(30,round(base*.38*market_factor(region,gender)**1.5/(reference_capacity(region,gender,d)*.70*15))))
 def settle_international(s,region,gender,year,old,profiles,tier):
     # Edition Y+1 is played after domestic course Y in the global runner.
     # If played later, pay it at the next available closing, once per team.
@@ -91,7 +95,7 @@ def prepare(s,region,gender,year,old,new,teams,tier):
         # first-division demand indefinitely. Prestige offsets part of the fall.
         div=old[h]
         appeal=max(.48,1-.075*(div-1))
-        demand*=appeal
+        demand*=appeal*market_factor(region,gender)**.5
         demand*= (1.20 if derby else 1)*(1.13 if cup else 1)*rng.uniform(.83,1.16)*(.80+.002*hp.condition)
         attendance=clamp(int(demand),0,capacity)
         price=ticket_price(region,gender,old[h],base)
@@ -123,7 +127,7 @@ def prepare(s,region,gender,year,old,new,teams,tier):
 
 def estimate_sponsor(t,p,region,gender,d,year,base):
     rng=random.Random(f"sponsor:{region}:{gender}:{t.id}:{year}")
-    fee=int(base*(.29+p.reputation*.0025+(.15 if "Corona Dorada" in t.name else 0))*rng.uniform(.90,1.10))
+    fee=int(base*(.29+p.reputation*.0025+(.15 if "Corona Dorada" in t.name else 0))*market_factor(region,gender)*rng.uniform(.90,1.10))
     # One fixed annual value for the term, with fixed performance bonus.
     names=("Comercio regional","Electrodomésticos Prisma","Red de Transportes Regional","Mutual Deportiva","Grupo Comercial Horizonte")
     name=f"{rng.choice(names)} · {t.city or t.country.name}"
@@ -135,10 +139,10 @@ def annual(s,t,p,sp,metrics,record,international,region,gender,year,d,next_d,bas
     if sp is None:
         sp=estimate_sponsor(t,p,region,gender,d,year,base);s.add(sp);s.flush([sp])
     bonus=sp.bonus if (next_d is not None and next_d<d) or (played and ppg>=2.1) else 0
-    tv=int(base*(.34+.055*clamp(ppg,0,3)/3))
+    tv=int(base*(.34+.055*clamp(ppg,0,3)/3)*market_factor(region,gender))
     prize=int(base*.20*clamp(ppg/2.5,0,1))+metrics["cup_prize"]
-    commercial=int(base*(.035+.065*p.reputation/100)*clamp(p.supporters/max(1,reference_capacity(region,gender,d)),.25,2.0))
-    facility=int(base*(.025+.009*(p.training_level+p.academy_level))+p.capacity*(1.25+max(0,80-p.condition)*.025))
+    commercial=int(base*market_factor(region,gender)*(.035+.065*p.reputation/100)*clamp(p.supporters/max(1,reference_capacity(region,gender,d)),.25,2.0))
+    facility=int(base*(.025+.009*(p.training_level+p.academy_level))+p.capacity*(2.25+max(0,80-p.condition)*.035))
     travel=min(metrics["travel"],int(base*.12))
     sponsor=sp.annual_fee+bonus
     cash=opening+metrics["gate"]+tv+sponsor+prize+commercial+international-wages-youth-ops-facility-travel
@@ -156,13 +160,13 @@ def annual(s,t,p,sp,metrics,record,international,region,gender,year,d,next_d,bas
     investment=None;cost=0
     reserve=max(tier(region,gender,next_d or d)*1.5,wages*.8)
     if next_d is not None and not blocked and (cash-opening>0 or cash>reserve*2) and cash>reserve:
-        if condition<75:investment="renovation";cost=max(2000,int(base*.13+p.capacity*3));condition=min(100,condition+15)
+        if condition<75:investment="renovation";cost=max(2000,int(base*.18+p.capacity*5));condition=min(100,condition+15)
         elif demand>=.80 and p.supporters>=p.capacity*1.12 and cap<100000:
-            investment="expansion";cost=max(3000,int(base*.28+cap*8));cap=min(100000,cap+max(25,int(cap*.12/25)*25))
+            investment="expansion";cost=max(3000,int(base*.32+cap*11));cap=min(100000,cap+max(25,int(cap*.12/25)*25))
         elif training<8 and (training<=academy or academy>=8):
-            investment="training";cost=max(2000,int(base*(.15+.035*training)));training+=1
+            investment="training";cost=max(2000,int(base*(.18+.045*training)));training+=1
         elif academy<8:
-            investment="academy";cost=max(2000,int(base*(.15+.035*academy)));academy+=1
+            investment="academy";cost=max(2000,int(base*(.18+.045*academy)));academy+=1
         if cost>cash-reserve:investment=None;cost=0;cap=p.capacity;condition=max(35,p.condition-3);training=p.training_level;academy=p.academy_level
     detail=CommercialSeason(team_id=t.id,year=year,capacity=p.capacity,supporters=p.supporters,reputation=p.reputation,
         home_matches=metrics["home_matches"],attendance=metrics["attendance"],ticket_price=ticket_price(region,gender,d,base),

@@ -16,6 +16,8 @@ Uso rápido:
 
 import random
 import math
+import json
+from match_lineups import choose, side_snapshot, player_snapshot
 from datetime import datetime
 from dataclasses import dataclass, field
 
@@ -137,25 +139,10 @@ class MatchSimulator:
             except Exception:
                 pass
 
-        # Garantizar al menos 1 GK en los 11
-        gks    = [p for p in all_players if p.position == "GK"]
-        others = [p for p in all_players if p.position != "GK"]
-
-        if not gks:
-            gks = others[:1]; others = others[1:]
-
-        titular_gk = gks[0]
-        # Titulares: el GK + los 10 mejores outfield por overall
-        outfield_11 = others[:10]
-        once = [titular_gk] + outfield_11
-
-        # Suplentes: hasta 9 restantes (segundo GK primero si existe, luego resto)
-        bench_gks    = gks[1:2]
-        bench_others = [p for p in all_players if p not in once]
-        bench_others = [p for p in bench_others if p not in bench_gks]
-        bench = (bench_gks + bench_others)[:9]
-
-        return once, bench
+        byid = {p.id:p for p in all_players}
+        candidates = [dict(player_snapshot(p), overall=p.overall, starter=bool(p.is_titular)) for p in all_players]
+        xi, bench = choose(candidates)
+        return [byid[p["id"]] for p in xi], [byid[p["id"]] for p in bench]
 
     # ── SCORING / CARDS ─────────────────────────────────────────
 
@@ -183,39 +170,48 @@ class MatchSimulator:
         events = []
         for _ in range(goals):
             minute = self._unique_minute(used_minutes)
+            current = on_pitch(minute) if callable(on_pitch) else on_pitch
+            opponent = on_pitch_opp(minute) if callable(on_pitch_opp) else on_pitch_opp
             r = random.random()
             if r < P_OWN_GOAL:
-                defenders = [p for p in on_pitch_opp if p.position == "DEF"] or on_pitch_opp
+                defenders = [p for p in opponent if p.position == "DEF"] or opponent
                 scorer = random.choice(defenders) if defenders else None
                 events.append({"type": EventType.OWN_GOAL, "team_id": scoring_team.id,
                                 "player_id": scorer.id if scorer else None, "minute": minute})
             elif r < P_OWN_GOAL + P_PENALTY:
-                fwds = [p for p in on_pitch if p.position in ("FWD", "MID")] or on_pitch
+                fwds = [p for p in current if p.position in ("FWD", "MID")] or current
                 scorer = self._pick_scorer(fwds)
                 events.append({"type": EventType.PENALTY, "team_id": scoring_team.id,
                                 "player_id": scorer.id if scorer else None, "minute": minute})
             else:
-                scorer = self._pick_scorer(on_pitch)
+                scorer = self._pick_scorer(current)
                 events.append({"type": EventType.GOAL, "team_id": scoring_team.id,
                                 "player_id": scorer.id if scorer else None, "minute": minute})
         return events
 
-    def _generate_card_events(self, team: Team, on_pitch: list,
-                               used_minutes: set) -> list[dict]:
+    def _generate_card_events(self, team: Team, on_pitch, used_minutes: set,
+                              changes: list, dismissals: list) -> list[dict]:
         events = []
-        if random.random() < P_YELLOW_PER_TEAM:
-            n = random.choices([1, 2, 3], weights=[0.6, 0.3, 0.1])[0]
-            for p in random.sample(on_pitch, min(n, len(on_pitch))):
-                events.append({"type": EventType.YELLOW_CARD, "team_id": team.id,
-                                "player_id": p.id,
-                                "minute": self._unique_minute(used_minutes)})
+        # Do not dismiss a player who is scheduled to leave later.
         if random.random() < P_RED_PER_TEAM:
-            candidates = [p for p in on_pitch if p.position != "GK"]
+            minute = self._unique_minute(used_minutes)
+            pending_out = {e["player_out"] for e in changes if e["minute"] > minute}
+            candidates = [p for p in on_pitch(minute) if p.position != "GK" and p.id not in pending_out]
             if candidates:
                 p = random.choice(candidates)
-                events.append({"type": EventType.RED_CARD, "team_id": team.id,
-                                "player_id": p.id,
-                                "minute": self._unique_minute(used_minutes)})
+                dismissal = {"type": EventType.RED_CARD, "team_id": team.id,
+                             "player_id": p.id, "minute": minute}
+                events.append(dismissal); dismissals.append(dismissal)
+        if random.random() < P_YELLOW_PER_TEAM:
+            n = random.choices([1, 2, 3], weights=[0.6, 0.3, 0.1])[0]
+            booked = set()
+            for _ in range(n):
+                minute = self._unique_minute(used_minutes)
+                candidates = [p for p in on_pitch(minute) if p.id not in booked]
+                if candidates:
+                    p = random.choice(candidates);booked.add(p.id)
+                    events.append({"type": EventType.YELLOW_CARD, "team_id": team.id,
+                                   "player_id": p.id, "minute": minute})
         return events
 
     def _generate_substitutions(self, team: Team, on_pitch: list,
@@ -227,6 +223,7 @@ class MatchSimulator:
         - Los minutos se distribuyen entre el 45 y el 85.
         - Devuelve (eventos, on_pitch actualizado).
         """
+        bench = [p for p in bench if p.position != "GK"]
         if not bench:
             return [], on_pitch
 
@@ -291,6 +288,11 @@ class MatchSimulator:
         # Convocatoria
         home_xi, home_bench = self._build_callup(home, session)
         away_xi, away_bench = self._build_callup(away, session)
+        # Persist the real selection, including names and numbers before any transfer.
+        # This also covers the legacy promotion paths which call simulate directly.
+        match.lineup_payload = json.dumps([side_snapshot(home, home_xi, home_bench),
+                                          side_snapshot(away, away_xi, away_bench)],
+                                         ensure_ascii=False, separators=(",", ":"))
 
         # Rating efectivo basado en los 11 titulares
         def squad_rating(xi):
@@ -319,10 +321,6 @@ class MatchSimulator:
         used_minutes: set[int] = set()
         events: list[dict] = []
 
-        # Tarjetas (antes de sustituciones, sobre el XI inicial)
-        events += self._generate_card_events(home, home_xi, used_minutes)
-        events += self._generate_card_events(away, away_xi, used_minutes)
-
         # Sustituciones — generan nuevo pitch
         sub_events_h, home_pitch = self._generate_substitutions(
             home, home_xi, home_bench, used_minutes)
@@ -331,11 +329,26 @@ class MatchSimulator:
         events += sub_events_h
         events += sub_events_a
 
-        # Goles — usando pitch actualizado (incluye suplentes que entraron)
+        # A scorer must have entered before the minute of the goal.
+        def at_minute(xi, bench, changes, dismissals):
+            byid = {p.id:p for p in xi + bench}
+            def active(minute):
+                ids = {p.id for p in xi}
+                for event in changes:
+                    if event["minute"] <= minute:
+                        ids.discard(event["player_out"]); ids.add(event["player_id"])
+                ids.difference_update(e["player_id"] for e in dismissals if e["minute"]<=minute)
+                return [p for pid,p in byid.items() if pid in ids]
+            return active
+        home_red, away_red = [], []
+        home_at = at_minute(home_xi, home_bench, sub_events_h, home_red)
+        away_at = at_minute(away_xi, away_bench, sub_events_a, away_red)
+        events += self._generate_card_events(home, home_at, used_minutes, sub_events_h, home_red)
+        events += self._generate_card_events(away, away_at, used_minutes, sub_events_a, away_red)
         events += self._generate_goal_events(
-            home_score, home, away, home_pitch, away_pitch, used_minutes)
+            home_score, home, away, home_at, away_at, used_minutes)
         events += self._generate_goal_events(
-            away_score, away, home, away_pitch, home_pitch, used_minutes)
+            away_score, away, home, away_at, home_at, used_minutes)
 
         events.sort(key=lambda e: e["minute"])
 

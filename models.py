@@ -10,7 +10,7 @@ from sqlalchemy import (
     create_engine, Column, Integer, String, Float,
     Boolean, DateTime, ForeignKey, Enum, Text, UniqueConstraint, CheckConstraint, Index
 )
-from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+from sqlalchemy.orm import declarative_base, relationship, sessionmaker, deferred
 import enum
 
 Base = declarative_base()
@@ -282,6 +282,7 @@ class Match(Base):
     is_second_leg     = Column(Boolean, default=False)
     first_leg_match_id = Column(Integer, ForeignKey("matches.id"), nullable=True)
     notes        = Column(Text)
+    lineup_payload = deferred(Column(Text, nullable=True))  # historical match-day XI + bench
     created_at   = Column(DateTime, default=datetime.utcnow)
 
     season    = relationship("Season", back_populates="matches")
@@ -378,10 +379,10 @@ def init_db(engine):
     Base.metadata.create_all(engine)
     # SQLite upgrades are additive; old Johto records remain intact.
     if engine.dialect.name == "sqlite":
-        additions = {"clubs": {"is_active":"BOOLEAN NOT NULL DEFAULT 1","predecessor_club_id":"INTEGER REFERENCES clubs(id)","last_division":"INTEGER","status_note":"VARCHAR(250)"}, "teams": {"club_id": "INTEGER REFERENCES clubs(id)", "parent_team_id": "INTEGER REFERENCES teams(id)",
+        additions = {"matches": {"lineup_payload": "TEXT"}, "clubs": {"is_active":"BOOLEAN NOT NULL DEFAULT 1","predecessor_club_id":"INTEGER REFERENCES clubs(id)","last_division":"INTEGER","status_note":"VARCHAR(250)"}, "teams": {"club_id": "INTEGER REFERENCES clubs(id)", "parent_team_id": "INTEGER REFERENCES teams(id)",
                       "catalog_key": "VARCHAR(30)", "territory": "VARCHAR(100)", "size": "VARCHAR(1)"},
                      "team_seasons": {"group_number": "INTEGER", "side": "VARCHAR(1)"},
-                     "season_accounts": {"owner_funding":"INTEGER NOT NULL DEFAULT 0","debt_interest":"INTEGER NOT NULL DEFAULT 0",**{k:"INTEGER NOT NULL DEFAULT 0" for k in ("commercial_income","international_income","facility_cost","capital_expenditure","travel_cost","bank_draw","bank_principal","bank_interest")}}}
+                     "season_accounts": {"owner_funding":"INTEGER NOT NULL DEFAULT 0","debt_interest":"INTEGER NOT NULL DEFAULT 0",**{k:"INTEGER NOT NULL DEFAULT 0" for k in ("commercial_income","international_income","facility_cost","capital_expenditure","travel_cost","bank_draw","bank_principal","bank_interest","dividends","operating_shock")}}}
         with engine.begin() as conn:
             for table, fields in additions.items():
                 present = {c["name"] for c in inspect(conn).get_columns(table)}
@@ -395,6 +396,9 @@ def init_db(engine):
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_commercial_seasons_year ON commercial_seasons(year)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_matches_season_status ON matches(season_id,status)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_player_contracts_team_status ON player_contracts(team_id,status)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_players_active_team ON players(is_active,team_id)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_institution_reviews_year ON institution_reviews(year)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_financial_controls_year ON financial_controls(year)"))
 
 
 def get_session(engine):
@@ -438,6 +442,8 @@ class SeasonAccount(Base):
     prizes=Column(Integer,nullable=False,default=0)
     wages=Column(Integer,nullable=False,default=0)
     operations=Column(Integer,nullable=False,default=0)
+    operating_shock=Column(Integer,nullable=False,default=0)  # already included in operations
+    dividends=Column(Integer,nullable=False,default=0)
     academy_cost=Column(Integer,nullable=False,default=0)
     transfers_in=Column(Integer,nullable=False,default=0)
     transfers_out=Column(Integer,nullable=False,default=0)

@@ -16,6 +16,15 @@ POSITIONS=("GK","DEF","MID","FWD")
 def tier(region,gender,d):
     # Créditos ficticios anuales; decrecen con la categoría.
     return max(20000,int(2800000*REGION_FACTOR[region]*((1.0 if region=="TES" else .80 if region=="PAL" else .70) if gender=="F" else 1)*.47**(d-1)))
+def operating_cost(base, division, profile, region, gender, year, team_id):
+    # Additional administration, medical/scouting staff and occasional repairs.
+    # Semi-professional tiers have a lighter fixed overhead.
+    fixed = .24 + (.065 if division<=2 else .045 if division<=4 else .02)
+    staff = .003*(profile.training_level+profile.academy_level)
+    rng=random.Random(f"operating-shock:{region}:{gender}:{year}:{team_id}")
+    shock=int(base*rng.uniform(.045,.14)) if rng.random()<.025 else 0
+    return int(base*(fixed+staff))+shock,shock
+
 def age(p,year):return year-p.birth_date.year if p.birth_date else None
 def value(p,year):
     a=age(p,year) or 25
@@ -100,14 +109,15 @@ def process_offseason(s,region,gender,year):
         # No fictitious income for a new replacement club that did not play the season.
         exists=tid in old
         wages=(sum(book.current[p.id].annual_wage for p in roster)+payroll_adjustments[tid]) if exists else 0
-        ops=int(base*.24) if exists else 0
-        youth=int(base*(.07 if t.city=="Malva" else .04)) if tid in new and roster else 0
+        profile=profiles[tid]
+        ops,shock=operating_cost(base,d,profile,region,gender,year,tid) if exists else (0,0)
+        youth=int(base*((.07 if t.city=="Malva" else .04)+.006*profile.academy_level)) if tid in new and roster else 0
         commercial=annual(s,t,profiles[tid],sponsors.get(tid),metrics[tid],standings.get(tid),international[tid],
                           region,gender,year,d,new.get(tid),base,f.balance-debt_reserve.get(tid,0),wages,youth,ops,tier,tid in blocked) if exists else {
             k:0 for k in ("gate","tv","sponsors","prizes","commercial_income","international_income","facility_cost","travel_cost","capital_expenditure")}
         closing=f.balance+sum(commercial[k] for k in ("gate","tv","sponsors","prizes","commercial_income","international_income"))-wages-ops-youth-sum(commercial[k] for k in ("facility_cost","travel_cost","capital_expenditure"))
         ledger=SeasonAccount(team_id=tid,year=year,division=d,opening=f.balance,
-                             wages=wages,operations=ops,academy_cost=youth,transfers_in=0,transfers_out=0,closing=closing,**commercial)
+                             wages=wages,operations=ops,operating_shock=shock,academy_cost=youth,transfers_in=0,transfers_out=0,closing=closing,**commercial)
         s.add(ledger);ledgers[tid]=ledger;f.balance=closing
         if tid in new:
             plan=SeasonBudget(team_id=tid,year=nxt,**make_plan(ledger,tier(region,gender,new[tid]),base,closing,debt_reserve.get(tid,0),tid in blocked))

@@ -139,7 +139,7 @@ def _playoff(session, sim, team_a, team_b, anchor_season, date, label, advantage
         scheduled_at=date, notes=f"playoff_{label}",
     )
     session.add(leg1); session.flush()
-    r1 = sim.simulate(leg1)
+    r1 = sim.simulate(leg1, session=session)
     for ev in r1.events:
         session.add(MatchEvent(match_id=leg1.id, team_id=ev["team_id"], player_id=ev.get("player_id"),
                                player_out_id=ev.get("player_out"), type=ev["type"], minute=ev["minute"]))
@@ -153,7 +153,7 @@ def _playoff(session, sim, team_a, team_b, anchor_season, date, label, advantage
         first_leg_match_id=leg1.id, notes=f"playoff_{label}_vuelta",
     )
     session.add(leg2); session.flush()
-    r2 = sim.simulate(leg2)
+    r2 = sim.simulate(leg2, session=session)
     for ev in r2.events:
         session.add(MatchEvent(match_id=leg2.id, team_id=ev["team_id"], player_id=ev.get("player_id"),
                                player_out_id=ev.get("player_out"), type=ev["type"], minute=ev["minute"]))
