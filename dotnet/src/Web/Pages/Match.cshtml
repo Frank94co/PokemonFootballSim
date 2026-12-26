@@ -1,0 +1,12 @@
+@page
+@model MatchModel
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha técnica | FIFP</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="shell"><a class="brand" asp-page="/Index" asp-route-course="@Model.Fixture.CourseId">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
+<a asp-page="/Index" asp-route-course="@Model.Fixture.CourseId" asp-route-division="@Model.Fixture.Division" asp-route-group="@Model.Fixture.Group" asp-route-day="@Model.Fixture.Matchday">← Volver a la competición</a>
+<section class="panel score"><p class="muted">@Model.Fixture.Stage · @(Model.Fixture.Division==0?"Copa":"División "+Model.Fixture.Division) · Jornada @Model.Fixture.Matchday</p><div class="match"><h2>@Model.Home.Name</h2><strong>@(Model.Fixture.Played?$"{Model.Fixture.HomeGoals} : {Model.Fixture.AwayGoals}":"–")</strong><h2>@Model.Away.Name</h2></div>@if(Model.Fixture.HomePenalties.HasValue){<p>Penaltis: @Model.Fixture.HomePenalties : @Model.Fixture.AwayPenalties</p>}</section>
+@if(Model.Report is {} report){
+<section class="panel"><h2>Alineaciones</h2><div class="lineups">
+@foreach(var side in new[]{report.Home,report.Away}){<article><h3>@(side.TeamId==Model.Home.TeamId?Model.Home.Name:Model.Away.Name) <span class="status">@side.Formation</span></h3><div class="pitch">@foreach(var p in new[]{Position.FWD,Position.MID,Position.DEF,Position.GK}){<div class="pitch-line">@foreach(var player in side.Starting.Where(x=>x.Position==p)){<div><b>@player.Number</b><small>@player.Name</small></div>}</div>}</div><h4>Once titular</h4><ul class="players">@foreach(var p in side.Starting){<li><b>@p.Number</b> @p.Name <small>@p.Position</small></li>}</ul><h4>Suplentes</h4><ul class="players">@foreach(var p in side.Bench){<li><b>@p.Number</b> @p.Name <small>@p.Position</small></li>}</ul></article>}
+</div></section><section class="panel"><h2>Cronología</h2>@if(report.Events.Count==0){<p>Sin goles.</p>}@foreach(var e in report.Events){<div class="event"><b>@e.Minute'</b><span>@e.Kind — @e.PlayerName</span><small>@(e.TeamId==Model.Home.TeamId?Model.Home.Name:Model.Away.Name)</small></div>}</section>
+}else{<p>Partido pendiente de simulación.</p>}
+</main></body></html>

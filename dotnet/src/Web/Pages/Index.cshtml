@@ -1,0 +1,43 @@
+@page
+@model IndexModel
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FIFP | Football Simulator</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="shell"><a href="/" class="brand">FIFP <span>Football Simulator</span></a><small>Versión C# · Laboratorio inicial</small></div></header>
+<main class="shell">
+<h1>Competiciones regionales</h1>
+@if(Model.Message is not null){<p class="notice">@Model.Message</p>}
+<nav class="regions" aria-label="Federaciones">
+@foreach(var f in Catalog.Federations){<a style="--accent:@f.Color" href="#create" onclick="document.getElementById('region').value='@f.Code'">@f.Name</a>}
+</nav>
+<section class="panel" id="create">
+<h2>Crear curso independiente</h2>
+<form method="post" asp-page-handler="Initialize" class="filters">
+<label>Federación<select id="region" name="region">@foreach(var f in Catalog.Federations){<option value="@f.Code">@f.Name</option>}</select></label>
+<label>Rama<select name="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label>
+<label>Año<input type="number" name="year" value="2026" min="1900" max="9998" required></label>
+<label>Semilla<input type="number" name="seed" value="2026" required></label>
+<button type="submit">Crear calendario</button>
+</form>
+<p class="muted">Cada curso parte del catálogo original; todavía no hay continuidad entre temporadas.</p>
+</section>
+@if(Model.Selected is {} c){
+var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
+<section class="panel" style="--accent:@federation.Color">
+<div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><span class="status">@(c.Status==CourseStatus.Completed?"Finalizado":"Preparado")</span></div>
+<form method="get" class="filters"><label>Curso<select name="course" onchange="this.form.submit()">@foreach(var x in Model.Courses){<option value="@x.Id" selected="@(x.Id==c.Id)">@Catalog.Federations.Single(f=>f.Code==x.Region).Name · @x.Gender · @x.Year</option>}</select></label><button>Ver</button></form>
+@if(c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
+<form method="get" class="filters"><input type="hidden" name="course" value="@c.Id">
+<label>Competición<select name="division" onchange="this.form.submit()">@foreach(var x in Model.Divisions){<option value="@x" selected="@(x==Model.Division)">@(x==0?"Copa":"División "+x)</option>}</select></label>
+<label>Grupo<select name="group" onchange="this.form.submit()">@foreach(var x in Model.Groups){<option selected="@(x==Model.Group)">@x</option>}</select></label>
+<label>Jornada / ronda<select name="day" onchange="this.form.submit()">@foreach(var x in Model.Days){<option selected="@(x==Model.Day)" value="@x">@x</option>}</select></label><button>Consultar</button></form>
+@if(Model.Table.Count>0){
+<h3>Clasificación</h3><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Club</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
+@foreach(var r in Model.Table){<tr class="@(c.Status==CourseStatus.Completed&&r.Rank==1?"champion":"")"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td>@Model.Club[r.TeamId].Name</td><td>@r.Played</td><td>@r.Won</td><td>@r.Drawn</td><td>@r.Lost</td><td>@r.GoalsFor</td><td>@r.GoalsAgainst</td><td>@r.GoalDifference</td><td><strong>@r.Points</strong></td></tr>}
+</tbody></table></div>}
+<h3>@(Model.Division==0?Model.Fixtures.FirstOrDefault()?.Stage??"Copa":"Jornada "+Model.Day)</h3>
+<div class="matches">@foreach(var f in Model.Fixtures){
+<a class="match" asp-page="/Match" asp-route-course="@c.Id" asp-route-sequence="@f.Sequence"><span>@Model.Club[f.HomeId].Name @if(Model.Division==0){<small>D@Model.Club[f.HomeId].Division</small>}</span><strong>@(f.Played?$"{f.HomeGoals} : {f.AwayGoals}":"–") @if(f.HomePenalties.HasValue){<small>(@f.HomePenalties : @f.AwayPenalties pen.)</small>}</strong><span>@Model.Club[f.AwayId].Name @if(Model.Division==0){<small>D@Model.Club[f.AwayId].Division</small>}</span></a>
+}</div></section>}
+</main></body></html>
