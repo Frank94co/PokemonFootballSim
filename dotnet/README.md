@@ -1,6 +1,6 @@
-# Pokémon Football Sim — v2.0.0-alpha.5.1 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.6 (.NET)
  
-Quinta entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modificó ningún archivo Python, ni se importa o altera su base de datos. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
+Sexta entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modifica ningún archivo Python ni su base de datos. Alpha.6 permite migrar a una nueva base .NET mediante el importador de solo lectura. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
 
 ## Alcance de esta entrega
 
@@ -141,7 +141,7 @@ dotnet run --project src/Web -- --urls http://localhost:5080
 
 Crea primero el directorio de destino. Para que Web y Worker compartan una BD personalizada, usa la misma variable en ambos terminales.
 
-SQL Server es opcional y requerirá una base **nueva** y sus credenciales de conexión; no usar la de Python. Configura `Database__Provider=SqlServer` y `ConnectionStrings__Football` mediante variables de entorno (no publiques credenciales). Para nuevas bases usamos EnsureCreated; las actualizaciones de alpha.1 a alpha.5 aplican una migración aditiva idempotente. No se reutiliza ninguna base Python.
+SQL Server es opcional y requerirá una base **nueva** y sus credenciales de conexión; no usar la de Python. Configura `Database__Provider=SqlServer` y `ConnectionStrings__Football` mediante variables de entorno (no publiques credenciales). Para nuevas bases usamos EnsureCreated; las actualizaciones de alpha.1 a alpha.5 aplican una migración aditiva idempotente. No se reutiliza directamente ninguna base Python (véase el importador SQLite independiente de alpha.6).
 
 ### Actualizaciones Git
 Desde el directorio correspondiente:
@@ -181,3 +181,26 @@ Compilación completa en .NET SDK 10.0.405/Linux con cero errores y advertencias
 ### Alpha 5.1 — convenciones y playoffs
 
 Las clasificaciones regionales distinguen campeón, ascensos, descensos, playoffs de ascenso/permanencia y plazas CL/IL/CO. El borde discontinuo indica previsiones calculadas a partir de los resultados y los reglamentos, sin simular partidos ni escribir en la base. Los movimientos definitivos se obtienen del curso sucesor; las plazas FIFP confirmadas, de la edición archivada correspondiente. El acceso a playoffs muestra todos los partidos o una eliminatoria concreta; antes del cierre se muestran los aspirantes, no resultados ficticios. No requiere migración de base de datos.
+
+
+## Alpha 6 — importador de base de datos Python (SQLite)
+
+Detén ambos simuladores antes de migrar. El importador se ejecuta localmente, no requiere Python ni envía los datos a terceros. Usa una copia consistente de la base SQLite con acceso de solo lectura; exige un destino inexistente. No importa en una base C# ya usada ni mezcla historiales.
+
+Desde la carpeta `dotnet` (PowerShell, ajusta las rutas):
+
+```powershell
+dotnet run --project src/Worker -- import-python "..\football_league.db" "C:\PFS\football-importado.db" --dry-run
+dotnet run --project src/Worker -- import-python "..\football_league.db" "C:\PFS\football-importado.db"
+$env:ConnectionStrings__Football = "Data Source=C:\PFS\football-importado.db"
+dotnet run --project src/Web
+```
+
+El diagnóstico convierte y valida temporalmente sin dejar una base de destino. La importación produce tres archivos: la base .NET, su `.python-archive.db` con **todos** los datos originales y `.import-report.json` con cada circuito/año, cantidades y estado de continuación. Conserva los tres. El archivo bruto se consulta con SQLite, no se configura como base .NET. Si quieres volver a tu base .NET anterior, elimina la variable de entorno o restablece tu cadena habitual. No borres ninguna base.
+
+- Se importan competiciones domésticas agrupadas por región, género y año, afiliaciones, tablas, resultados, rondas, penaltis, fechas e IDs de origen, actas disponibles y ediciones FIFP con grupos, campeones, coeficientes y fichas realmente archivadas.
+- Solo el último curso **sin comenzar** de cada circuito, con calendario, pirámide, plantillas y gestión compatibles, es continuable. Johto conserva su primera ronda de copa si estaba sorteada pero no jugada. El resto queda en solo lectura, consultable. Para reanudar un curso iniciado, termínalo en Python y prepara el siguiente; importa a otro archivo. Si hay disparidades se informa en el reporte y no se inventan partidos ni registros históricos.
+- Python conserva el registro actual de jugadores, no instantáneas anuales completas. Solo el curso continuable tiene plantilla y gestión nativas. Saldos, deuda agregada, convenios existentes, cesiones, cantera y agentes libres se trasladan cuando compatibles; los valores no guardados (edad, saldo inicial, contrato inicial) se inicializan para la nueva simulación y se cuentan en el informe. Los detalles contables históricos, contratos terminados, amortizaciones, cambios de propiedad y demás datos sin equivalencia exacta permanecen íntegros en el archivo bruto. Las ediciones FIFP con pagos registrados no se vuelven a liquidar.
+- Los resultados futuros usan el motor .NET y su semilla 2026; no reproducen la secuencia aleatoria de Python. SQL Server no es destino de este importador.
+
+Prueba reproducible (usa el esquema del fichero Python del repositorio, genera datos sintéticos en un directorio temporal; no accede a tus datos): `python tests/import-python-smoke.py`.

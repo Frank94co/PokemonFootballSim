@@ -55,7 +55,7 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
 
     public async Task<IReadOnlyList<CourseSummary>> List(CancellationToken ct) =>
         await db.Courses.AsNoTracking().OrderBy(c=>c.Region).ThenBy(c=>c.Gender).ThenBy(c=>c.Year)
-            .Select(c=>new CourseSummary(c.Id,c.Region,c.Gender,c.Year,c.Seed,c.Status,c.PreviousCourseId)).ToListAsync(ct);
+            .Select(c=>new CourseSummary(c.Id,c.Region,c.Gender,c.Year,c.Seed,c.Status,c.PreviousCourseId,c.ArchiveOnly,c.ImportNote)).ToListAsync(ct);
     public Task<Course?> Find(string region,Gender gender,int year,CancellationToken ct)=>
         Complete.SingleOrDefaultAsync(c=>c.Region==region&&c.Gender==gender&&c.Year==year,ct);
     public Task<Course?> Load(Guid id,CancellationToken ct)=>Complete.SingleOrDefaultAsync(c=>c.Id==id,ct);

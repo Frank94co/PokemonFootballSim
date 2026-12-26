@@ -56,6 +56,11 @@ public static class DatabaseSetup
                 await AddSqliteColumn(connection,tx,"Courses","PreviousCourseId","TEXT",ct);
                 await AddSqliteColumn(connection,tx,"Courses","ManagementJson","TEXT",ct);
                 await AddSqliteColumn(connection,tx,"Players","Nationality","TEXT",ct);
+                await AddSqliteColumn(connection,tx,"Courses","ImportNote","TEXT",ct);
+                await AddSqliteColumn(connection,tx,"Courses","ArchiveOnly","INTEGER NOT NULL DEFAULT 0",ct,false);
+                await AddSqliteColumn(connection,tx,"Fixtures","LegacyStatus","TEXT",ct);
+                await AddSqliteColumn(connection,tx,"Fixtures","LegacyDate","TEXT",ct);
+                await AddSqliteColumn(connection,tx,"Fixtures","LegacyMatchId","INTEGER",ct);
                 await AddSqliteColumn(connection,tx,"Courses","Revision","INTEGER NOT NULL DEFAULT 0",ct,false);
                 await Execute(connection,tx,"CREATE TABLE IF NOT EXISTS WorldWindows (Year INTEGER NOT NULL, Kind TEXT NOT NULL, Transfers INTEGER NOT NULL, FreeSignings INTEGER NOT NULL, Reviews INTEGER NOT NULL, Volume INTEGER NOT NULL, Detail TEXT NOT NULL, PRIMARY KEY(Year,Kind))",ct);
                 await Execute(connection,tx,"CREATE TABLE IF NOT EXISTS SimulationJobs (Id TEXT NOT NULL PRIMARY KEY, Kind TEXT NOT NULL, Status TEXT NOT NULL, Config TEXT NOT NULL, Phase TEXT NOT NULL, Done INTEGER NOT NULL, Total INTEGER NOT NULL, Log TEXT NOT NULL, Report TEXT NULL, Error TEXT NULL, CreatedUtc TEXT NOT NULL, FinishedUtc TEXT NULL, CancelRequested INTEGER NOT NULL)",ct);
@@ -72,6 +77,11 @@ public static class DatabaseSetup
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','PreviousCourseId') IS NULL ALTER TABLE dbo.Courses ADD PreviousCourseId uniqueidentifier NULL",ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','ManagementJson') IS NULL ALTER TABLE dbo.Courses ADD ManagementJson nvarchar(max) NULL",ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Players','Nationality') IS NULL ALTER TABLE dbo.Players ADD Nationality nvarchar(max) NULL",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','ImportNote') IS NULL ALTER TABLE dbo.Courses ADD ImportNote nvarchar(max) NULL",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','ArchiveOnly') IS NULL ALTER TABLE dbo.Courses ADD ArchiveOnly bit NOT NULL DEFAULT 0",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Fixtures','LegacyStatus') IS NULL ALTER TABLE dbo.Fixtures ADD LegacyStatus nvarchar(max) NULL",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Fixtures','LegacyDate') IS NULL ALTER TABLE dbo.Fixtures ADD LegacyDate nvarchar(max) NULL",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Fixtures','LegacyMatchId') IS NULL ALTER TABLE dbo.Fixtures ADD LegacyMatchId bigint NULL",ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','Revision') IS NULL ALTER TABLE dbo.Courses ADD Revision int NOT NULL DEFAULT 0",ct);
                 await Execute(connection,tx,"IF OBJECT_ID('dbo.WorldWindows','U') IS NULL CREATE TABLE dbo.WorldWindows (Year int NOT NULL, Kind nvarchar(20) NOT NULL, Transfers int NOT NULL, FreeSignings int NOT NULL, Reviews int NOT NULL, Volume bigint NOT NULL, Detail nvarchar(max) NOT NULL, PRIMARY KEY(Year,Kind))",ct);
                 await Execute(connection,tx,"IF OBJECT_ID('dbo.SimulationJobs','U') IS NULL CREATE TABLE dbo.SimulationJobs (Id uniqueidentifier NOT NULL PRIMARY KEY, Kind nvarchar(max) NOT NULL, Status nvarchar(max) NOT NULL, Config nvarchar(max) NOT NULL, Phase nvarchar(max) NOT NULL, Done int NOT NULL, Total int NOT NULL, Log nvarchar(max) NOT NULL, Report nvarchar(max) NULL, Error nvarchar(max) NULL, CreatedUtc datetime2 NOT NULL, FinishedUtc datetime2 NULL, CancelRequested bit NOT NULL)",ct);

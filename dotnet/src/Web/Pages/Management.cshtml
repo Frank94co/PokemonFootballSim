@@ -15,7 +15,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 <section class="panel" style="--accent:@federation.Color">
 <div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><a asp-page="/Index" asp-route-course="@c.Id">Volver a competiciones</a></div>
 <form method="get" class="filters"><label>Curso<select name="course" onchange="this.form.submit()">@foreach(var x in Model.Courses){<option value="@x.Id" selected="@(x.Id==c.Id)">@Catalog.Federations.First(f=>f.Code==x.Region).Name · @x.Gender · @x.Year</option>}</select></label><button>Consultar</button></form>
-@if(Model.State is not {} s){<p class="notice">Este curso es anterior a alpha.4. Sus cuentas no se reconstruyen. La gestión se inicializará al preparar la próxima temporada.</p>}
+@if(Model.State is not {} s){<p class="notice">No existe una instantánea económica nativa de este curso. Las cuentas históricas de Python se conservan en la copia de archivo; no se reconstruyen.</p>}
 else{
 <p class="muted">Créditos ficticios. @if(s.SettledYear.HasValue){<span>Cuentas de @s.SettledYear y mercado de @c.Year.</span>}else{<span>Capital inicial y contratos; todavía no hay cierre contable.</span>}</p>
 <div class="management-stats">

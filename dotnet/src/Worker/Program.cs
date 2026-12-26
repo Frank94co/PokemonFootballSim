@@ -5,6 +5,21 @@ using PokemonFootballSim.Application;
 using PokemonFootballSim.Domain;
 using PokemonFootballSim.Infrastructure;
 
+if(args.Length>0&&args[0].Equals("import-python",StringComparison.OrdinalIgnoreCase))
+{
+    if(args.Length is <3 or >4 || (args.Length==4&&args[3]!="--dry-run"))
+    {Console.Error.WriteLine("Uso: Worker import-python origen.db destino.db [--dry-run]");return 2;}
+    try
+    {
+        var catalog=new Catalog(Path.Combine(AppContext.BaseDirectory,"Catalogs"));
+        var report=await PythonImporter.Run(args[1],args[2],catalog,args.Length==4);
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(report,new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
+        Console.WriteLine(args.Length==4?"Diagnóstico: no se creó ningún archivo de destino.":"Importación terminada. La base Python original no se modificó.");
+        return 0;
+    }
+    catch(Exception ex){Console.Error.WriteLine("Importación cancelada: "+ex.Message);return 1;}
+}
+
 bool advance=args.Length==4&&args[0].Equals("advance",StringComparison.OrdinalIgnoreCase);
 int offset=advance?1:0;
 if(args.Length!=4||!Enum.TryParse<Gender>(args[1+offset],true,out var gender)||!Enum.IsDefined(gender)

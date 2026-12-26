@@ -14,7 +14,7 @@ public interface ICourseStore
     Task Add(Course course, CancellationToken ct);
     Task Save(CancellationToken ct);
 }
-public sealed record CourseSummary(Guid Id,string Region,Gender Gender,int Year,int Seed,CourseStatus Status,Guid? PreviousCourseId=null);
+public sealed record CourseSummary(Guid Id,string Region,Gender Gender,int Year,int Seed,CourseStatus Status,Guid? PreviousCourseId=null,bool ArchiveOnly=false,string? ImportNote=null);
 
 public sealed class CourseService(Catalog catalog, ICourseStore store)
 {
@@ -85,6 +85,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
     }
     public Course Next(Course previous,CancellationToken ct=default,Course? male=null,IReadOnlyList<FifpEdition>? international=null)
     {
+        if(previous.ArchiveOnly)throw new InvalidOperationException("Curso importado de solo lectura: prepara un curso compatible en Python y vuelve a importar en otra base.");
         if(previous.Year>=9998)throw new InvalidOperationException("Límite de años alcanzado.");
         var transition=new SeasonTransition(previous,catalog,ct);
         var (teams,playoffs)=transition.Plan();
@@ -128,6 +129,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
 
     public static bool Simulate(Course course,CancellationToken ct=default,Course? previous=null)
     {
+        if(course.ArchiveOnly)throw new InvalidOperationException("El curso importado es de solo lectura.");
         if(course.Status==CourseStatus.Completed)return false;
         var teams=course.Teams.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
         var squads=course.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>(IReadOnlyList<Player>)g.ToArray());
@@ -174,12 +176,29 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             var active=(course.Gender==Gender.M
                 ? eligible.GroupBy(t=>t.Division).OrderBy(g=>g.Key).SelectMany(g=>g.OrderBy(t=>t.Group,StringComparer.Ordinal).ThenBy(t=>t.TeamId,StringComparer.Ordinal).Take(quotas[g.Key-1]))
                 : eligible).Select(t=>t.TeamId).ToList();
-            Cup(active,[],"Copa",0,false);
+            // Python prepares the first round in advance. Retain its participants,
+            // dates and match IDs; only generate later rounds under the .NET engine.
+            var imported=course.Fixtures.Where(f=>f.Division==0&&f.Group=="Copa"&&f.LegacyMatchId.HasValue).OrderBy(f=>f.Sequence).ToArray();
+            int previousRound=0;
+            if(imported.Length>0)
+            {
+                var entered=imported.SelectMany(f=>new[]{f.HomeId,f.AwayId}).ToHashSet();
+                active=course.Gender==Gender.F?active.Where(t=>!entered.Contains(t)).ToList():[];
+                foreach(var f in imported)
+                {
+                    Play(f,true);
+                    active.Add(f.HomeGoals>f.AwayGoals||(f.HomeGoals==f.AwayGoals&&f.HomePenalties>f.AwayPenalties)?f.HomeId:f.AwayId);
+                }
+                previousRound=imported.Max(f=>f.Matchday);
+            }
+            if(active.Count>1)Cup(active,[],"Copa",0,false,previousRound);
+            else if(imported.Length==0)throw new InvalidOperationException("Copa sin participantes.");
+
         }
-        void Cup(List<string> active,List<string> direct,string group,int target,bool seeded)
+        void Cup(List<string> active,List<string> direct,string group,int target,bool seeded,int previousRound=0)
         {
             var draw=new RandomSource($"cup:{course.Seed}:{course.Year}:{course.Gender}:{group}");
-            int stage=0;
+            int stage=previousRound;
             List<string> Round(List<string> entries,int next,string label,bool preliminary)
             {
                 ct.ThrowIfCancellationRequested();
@@ -222,6 +241,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
     public async Task<Course> Run(Guid id,CancellationToken ct)
     {
         var course=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
+        if(course.ArchiveOnly)throw new InvalidOperationException("El curso importado es de solo lectura.");
         if(course.Status!=CourseStatus.Completed)
         {
             var catalogTeams=catalog.Load(course.Region).ToDictionary(t=>t.Id,StringComparer.Ordinal);

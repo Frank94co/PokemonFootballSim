@@ -27,6 +27,7 @@ public sealed class GlobalRunner(IServiceScopeFactory scopes)
             var circuit=courses.Where(c=>c.Region==f.Code&&c.Gender==g).ToArray();
             var current=circuit.SingleOrDefault(c=>c.Year==year);
             if(circuit.Length>0&&current is null)throw new InvalidOperationException($"{f.Name} {g}: no existe {year}. Cursos disponibles: {string.Join(", ",circuit.Select(c=>c.Year).Order())}.");
+            if(current?.ArchiveOnly==true)throw new InvalidOperationException($"{f.Name} {g}: el curso importado {year} es de solo lectura.");
             if(current is not null&&circuit.Any(c=>c.Year==year+1&&c.PreviousCourseId!=current.Id))
                 throw new InvalidOperationException($"{f.Name} {g}: existe un sucesor independiente; no se sobrescribirá.");
         }

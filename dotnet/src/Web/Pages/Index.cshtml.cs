@@ -47,7 +47,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         var id = Selected.Id;
         Teams = await db.Teams.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct);
         Club = Teams.ToDictionary(x=>x.TeamId);
-        if(Selected.Region=="JHT"&&Selected.Gender==Gender.M)ReformPhase=JohtoRules.Phase(Teams);
+        if(Selected.Region=="JHT"&&Selected.Gender==Gender.M){try{ReformPhase=JohtoRules.Phase(Teams);}catch(InvalidOperationException) when(Selected.ArchiveOnly){}}
         Successor=Courses.FirstOrDefault(x=>x.PreviousCourseId==id);
         Previous=Courses.FirstOrDefault(x=>x.Id==Selected.PreviousCourseId);
         SuccessorConflict=Successor is null&&Courses.Any(x=>x.Region==Selected.Region&&x.Gender==Selected.Gender&&x.Year==Selected.Year+1);
@@ -66,7 +66,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         IReadOnlyList<Fixture> displayPlayoffs=playedPlayoffs;
         bool provisional=false;
         HashSet<string>? uncertain=null;
-        if(Successor is null&&playedPlayoffs.Count==0&&Selected.Status==CourseStatus.Completed)
+        if(!Selected.ArchiveOnly&&Successor is null&&playedPlayoffs.Count==0&&Selected.Status==CourseStatus.Completed)
         {
             try
             {
@@ -80,6 +80,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
             }
             catch(InvalidOperationException){DomesticNotice="No se pudo calcular la previsión de movimientos de este curso. Los resultados guardados no se modificaron.";}
         }
+        else if(Selected.ArchiveOnly)DomesticNotice="Curso histórico importado: solo se muestran los movimientos conservados en el historial.";
         else if(Selected.Status!=CourseStatus.Completed)DomesticNotice="Las zonas se calculan al finalizar la liga. Todavía no hay posiciones deportivas confirmadas.";
         Marks=TableConventions.Domestic(snapshot,projected,displayPlayoffs,provisional,uncertain);
         if(Selected.Status==CourseStatus.Completed && (division is null || division>0))await AddInternational(snapshot,ct);
@@ -122,10 +123,11 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         }
         else
         {
+            if(snapshot.ArchiveOnly||Selected?.ArchiveOnly==true){InternationalNotice="Historial Python: no se proyectan plazas nuevas sin una edición archivada.";return;}
             try
             {
                 var domestic=new Dictionary<string,DomesticQualification>{{snapshot.Region,FifpService.Qualification(snapshot,projection:true)}};
-                var others=Courses.Where(c=>c.Id!=snapshot.Id&&c.Gender==snapshot.Gender&&c.Year==snapshot.Year&&c.Status==CourseStatus.Completed).ToArray();
+                var others=Courses.Where(c=>c.Id!=snapshot.Id&&c.Gender==snapshot.Gender&&c.Year==snapshot.Year&&c.Status==CourseStatus.Completed&&!c.ArchiveOnly).ToArray();
                 var ids=others.Select(c=>c.Id).ToArray();
                 var teams=await db.Teams.AsNoTracking().Where(t=>ids.Contains(t.CourseId)).ToListAsync(ct);
                 var rows=await db.Standings.AsNoTracking().Where(t=>ids.Contains(t.CourseId)&&t.Division==1).ToListAsync(ct);

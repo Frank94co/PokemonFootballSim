@@ -31,6 +31,7 @@ public sealed class FifpService(IFifpStore store)
         var courses=await store.Domestic(gender,year-1,ct);
         var missing=InternationalEngine.Regions.Where(r=>!courses.Any(c=>c.Region==r&&c.Status==CourseStatus.Completed)).ToArray();
         if(missing.Length>0)throw new InvalidOperationException($"Completa el curso doméstico {year-1} de: {string.Join(", ",missing)}.");
+        if(courses.Any(c=>c.ArchiveOnly))throw new InvalidOperationException("No se puede crear una nueva edición FIFP desde plantillas históricas de Python no conservadas.");
         var selected=courses.ToDictionary(c=>c.Region);
         InternationalEdition value;
         if(kind=="clubs")

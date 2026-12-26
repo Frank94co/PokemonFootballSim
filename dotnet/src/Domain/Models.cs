@@ -20,6 +20,8 @@ public sealed class Course
     public Guid? PreviousCourseId { get; set; }
     public string? ManagementJson { get; set; }
     public int Revision { get; set; }
+    public string? ImportNote { get; set; }
+    public bool ArchiveOnly { get; set; }
     public CourseStatus Status { get; set; }
     public List<CourseTeam> Teams { get; set; } = [];
     public List<Player> Players { get; set; } = [];
@@ -73,6 +75,9 @@ public sealed class Fixture
     public int? HomePenalties { get; set; }
     public int? AwayPenalties { get; set; }
     public string? ReportJson { get; set; }
+    public string? LegacyStatus { get; set; }
+    public string? LegacyDate { get; set; }
+    public long? LegacyMatchId { get; set; }
     public bool Played => HomeGoals.HasValue && AwayGoals.HasValue;
 }
 
