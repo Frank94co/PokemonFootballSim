@@ -77,8 +77,18 @@ def retire_old_agents(s,gender,year,region=None):
         FreeAgent.status=="available",FreeAgent.gender==gender,FreeAgent.available_year<=year,Player.team_id.is_(None))
     if region:q=q.filter(FreeAgent.region==region)
     for a in q:
-        if get_age(a.player,year)>=35:
-            a.status="retired";record(s,a.player,year,"retired",None)
+        age=get_age(a.player,year)
+        unemployed=max(0,year-a.available_year)
+        rng=random.Random(f"free-agent-exit:{a.player_id}:{year}")
+        # A contractless career is not an infinite waiting list. Allow talented
+        # young players longer to find a club, but keep a bounded active pool.
+        chance={2:.10,3:.35,4:.75,5:.95}.get(unemployed,0)
+        if age<23:chance*=.45
+        elif age>=30:chance=min(1,chance*1.45)
+        if (a.player.overall or 0)>=75:chance*=.70
+        if age>=35 or unemployed>=6 or rng.random()<chance:
+            a.status="retired"
+            record(s,a.player,year,"retired" if age>=35 else "free_agent_exit",a.last_team_id)
 
 
 def recover_legacy_agents(s,region,gender,year):

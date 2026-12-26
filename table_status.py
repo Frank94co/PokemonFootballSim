@@ -127,6 +127,14 @@ def annotate(s,c,g,year,d,groups,finished,competition_key=None):
                 _,projected=plan(p,all_groups,lambda a,b,*args:a)
                 places={tid:[marker(k,label,True) for k,label in ms if label!="Final de ascenso a Primera"] for tid,ms in projected.items()}
             except (ValueError,KeyError,IndexError):places={}
+    if c=="JHT" and g=="F" and not closed:
+        from johto_women import league_seasons
+        divisions=league_seasons(s,year)
+        for rows in groups.values():
+            if d>1:
+                for row in rows[:2]:places.setdefault(row["id"],[]).append(marker("up","Ascenso directo",True))
+            if d+1 in divisions:
+                for row in rows[-2:]:places.setdefault(row["id"],[]).append(marker("down","Descenso directo",True))
     for rows in groups.values():
         for r in rows:
             tid=r["id"];marks=[]

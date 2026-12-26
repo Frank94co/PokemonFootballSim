@@ -562,7 +562,8 @@ function setView(v) {
 }
 
 function buildSidebar() {
-  const divs=state.gender==='M'?[1,2,3,4,5,6]:[1];
+  const divs=state.gender==='M'?[1,2,3,4,5,6]:(state.femaleDivisions?.[state.year]||[1]);
+  if(!divs.includes(state.div))state.div=1;
   document.getElementById('sidebar').innerHTML =
     `<label>Competición<select id="johto-gender" onchange="setGender(this.value)"><option value="M" ${state.gender==='M'?'selected':''}>Masculina</option><option value="F" ${state.gender==='F'?'selected':''}>Femenina</option></select></label>
     <label>Temporada<select id="johto-year" onchange="setYear(+this.value)">${(state.years.length?state.years:[2025]).map(y=>`<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('')}</select></label>
@@ -575,7 +576,8 @@ async function rescheduleReform(){
  catch(e){toast(e.message);}
 }
 function updateJohtoStats(data){
-    state.reform=data.reform;
+    if(data.female_divisions)state.femaleDivisions=data.female_divisions;
+    if(data.reform)state.reform=data.reform;
     const el=document.getElementById('johto-stats');
     el.hidden=!data.seeded;
     el.innerHTML=[['Equipos masculinos',data.teams_m],['Equipos femeninos',data.teams_f],['Filiales masculinos',data.reserves_m]].map(([label,value])=>`<div class="stat"><span class="muted">${label}</span><strong>${value??'—'}</strong></div>`).join('');
@@ -911,7 +913,7 @@ function simulate() {
 
     <div class="action-card" style="border-color:rgba(233,30,140,.3)">
       <div class="action-title" style="color:#a72161">🌸 Inicializar liga femenina</div>
-      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Crea la Liga Johto Femenina con 8 equipos (requiere liga masculina ya inicializada).</p>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Inicializa con 8 equipos o genera el curso siguiente tras finalizar liga y copa. La pirámide crece automáticamente.</p>
       <div class="controls">
         <select id="seed-year-f">${yearOpts}<option value="2025" selected>2025</option></select>
         <button class="btn" style="background:#a72161;color:#fff" onclick="doSeedFemenino()">Inicializar</button>
@@ -999,7 +1001,7 @@ async function doSeedFemenino() {
     logBox.textContent = r.message;
     toast('✓ Liga femenina inicializada');
     const data = await api('/status');
-    if (data.seeded_f) { updateJohtoStats(data); buildSidebar(); }
+    if (data.seeded_f) { updateJohtoStats(data); state.years=data.years; state.year=year; buildSidebar(); }
   } catch(e) { logBox.textContent = 'Error: ' + e.message; }
 }
 

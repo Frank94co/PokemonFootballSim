@@ -78,7 +78,7 @@ with get_db() as _db:
         latest=johto_reform.latest_male(_db)
         if latest is not None:repair_unplayed_cup(_db,latest)
         _db.commit()
-app = FastAPI(title="Ligas Pokémon — FIFP", version="1.16.0")
+app = FastAPI(title="Ligas Pokémon — FIFP", version="1.17.0")
 
 # ─────────────────────────────────────────────────────────────────
 # HELPERS
@@ -152,15 +152,8 @@ def _get_season_ids_f(session, year: int) -> dict:
     """Season IDs para la liga femenina."""
     year_str = str(year)
     ids = {}
-    # Liga femenina div1
-    s = (session.query(Season)
-         .join(Competition)
-         .filter(Competition.country.has(code="JHT"), Competition.gender == "F",
-                 Competition.type == CompetitionType.LEAGUE,
-                 Season.name == year_str)
-         .first())
-    if s:
-        ids[1] = s.id
+    from johto_women import league_seasons
+    ids.update({d:x.id for d,x in league_seasons(session,year).items()})
     # Copa femenina
     sc = (session.query(Season)
           .join(Competition)
@@ -337,7 +330,8 @@ def status():
         n_teams  = session.query(Team).filter(Team.country.has(code="JHT")).count()
         seeded   = n_teams > 0
         seeded_f = session.query(Team).filter(Team.country.has(code="JHT"), Team.gender=="F").count() > 0
-        return {"ok": True, "years": years, "teams": n_teams, "db": DB_PATH, "reform":johto_reform.config(session),
+        from johto_women import division_sizes
+        return {"ok": True, "female_divisions":division_sizes(session), "years": years, "teams": n_teams, "db": DB_PATH, "reform":johto_reform.config(session),
                 "seeded": seeded, "seeded_f": seeded_f,
                 "teams_m": session.query(Team).filter(Team.country.has(code="JHT"),Team.gender=="M",Team.is_active.is_(True)).count(),
                 "teams_f": session.query(Team).filter(Team.country.has(code="JHT"),Team.gender=="F",Team.is_active.is_(True)).count(),
@@ -359,7 +353,8 @@ def update_reform(req:ReformRequest):
 def years():
     session = get_db()
     try:
-        return {"years": _available_years(session)}
+        from johto_women import division_sizes
+        return {"years": _available_years(session),"female_divisions":division_sizes(session)}
     finally:
         session.close()
 
@@ -376,15 +371,15 @@ def standings(year: int, div: int, gender: str = "M"):
         if not sid:
             return {"year": year, "div": div, "groups": [], "empty": True}
 
-        n_groups = DIV_GROUPS.get(div, 1)
+        n_groups = 1 if gender=="F" else DIV_GROUPS.get(div, 1)
         groups = []
 
         p=johto_reform.phase(session,year) if gender=="M" else None
-        if p is not None:
+        if p is not None or gender=="F":
             ss=session.get(Season,sid)
             members={ts.team_id:ts for ts in ss.team_seasons}
             for g,rows in johto_reform.tables(session,ss).items():
-                groups.append({"group":g,"label":f"Grupo {g}" if len(johto_reform.capacity(p,div))>1 else "Tabla",
+                groups.append({"group":g,"label":f"Grupo {g}" if gender=="M" and len(johto_reform.capacity(p,div))>1 else "Tabla",
                     "standings":[dict(_serialize_standing(st,i+1),split_block=members[st.team_id].side) for i,st in enumerate(rows)]})
         elif n_groups == 1:
             sts = _standings_for_season(session, sid)
@@ -489,7 +484,8 @@ def copa(year: int, gender: str = "M"):
         rounds = []
         champion = None
         categories=league_categories(session,copa_s)
-        for round_enum, round_name in CUP_ROUND_SEQUENCE:
+        rounds_sequence=([(MatchRound.ROUND_OF_128,"Ronda de 128")]+CUP_ROUND_SEQUENCE) if gender=="F" else CUP_ROUND_SEQUENCE
+        for round_enum, round_name in rounds_sequence:
             ms = (
                 session.query(Match)
                 .filter(Match.season_id == copa_s.id, Match.round == round_enum)
@@ -1013,6 +1009,10 @@ def _do_simulate_copa(session, runner, year: int, gender: str = "M"):
 
     from kanto import winner
     copa_season = session.get(Season, copa_sid)
+    if gender=="F" and len(copa_season.team_seasons)>8:
+        from johto_women import simulate_cup
+        simulate_cup(session,runner,copa_season,_simulate_penalties)
+        return "Copa femenina simulada."
     sequence = ([(MatchRound.QUARTERFINAL, 4, 5), (MatchRound.SEMIFINAL, 5, 10),
                  (MatchRound.FINAL, 6, 7)] if gender == "F" else
                 [(r, *CUP_DATES[r]) for r, _ in CUP_ROUND_SEQUENCE])
@@ -1078,7 +1078,7 @@ def simulate(req: SimulateRequest, background_tasks: BackgroundTasks):
                 mgr.generate_season_fixtures(req.year)
                 ids = mgr.get_season_ids(req.year)
 
-            divs = [req.div] if req.div else (list(range(1, 7)) if req.gender == "M" else [1])
+            divs = [req.div] if req.div else sorted(k for k in ids if isinstance(k,int))
             for div in divs:
                 sid = ids.get(div)
                 if not sid:
@@ -1171,7 +1171,7 @@ def seed_femenino_endpoint(req: SeedRequest):
     try:
         from seed_femenino import seed_femenino
         result = seed_femenino(year=req.year)
-        return {"ok": True, "message": f"Liga Johto Femenina {req.year} inicializada con 8 equipos",
+        return {"ok": True, "message": f"Liga Johto Femenina {req.year} preparada · {len(result.get('divisions',{1:None}))} divisiones · {result.get('new_teams',0)} nuevas incorporaciones",
                 "ids": result}
     except Exception as e:
         raise HTTPException(500, str(e))

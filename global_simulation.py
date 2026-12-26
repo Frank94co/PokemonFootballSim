@@ -95,8 +95,7 @@ def domestic(engine, johto, c, g, year, report):
             if g=="M":
                 SeasonManager(s).generate_season_fixtures(year)
             ids=johto._get_season_ids(s,year) if g=="M" else johto._get_season_ids_f(s,year)
-            # Johto has one female division and six male divisions.
-            for d in (range(1,7) if g=="M" else (1,)):
+            for d in sorted(k for k in ids if isinstance(k,int)):
                 report(f"División {d}")
                 finish_league(s,s.get(Season,ids[d]))
             report("Copa")

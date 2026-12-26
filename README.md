@@ -1,4 +1,4 @@
-# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.16.0 — Formaciones y sostenibilidad económica)
+# Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.17.0 — Ciclo de vida, recuperación y expansión femenina de Johto)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.
 
@@ -903,3 +903,16 @@ ejecuta en un proceso separado, porque varias pruebas regionales configuran
 su propia base temporal al importar `api`. También admite nombres de módulos
 como argumentos. `unittest discover` en un único proceso reutiliza el motor
 global y puede intentar acceder a una base temporal ya eliminada.
+
+
+## v1.17.0 — Ciclo de vida y expansión femenina de Johto
+
+- Los agentes libres pueden abandonar el fútbol desde dos cursos sin contrato; a los seis cursos se retiran de la búsqueda activa. La edad, calidad y tiempo sin equipo modifican las probabilidades. Se mantienen sus identificadores, contratos y movimientos.
+- Las vacantes reales intentan contratar agentes libres compatibles por posición, nivel y presupuesto antes de generar un canterano. Se limita la retroalimentación de calidad en las nuevas cohortes y el tamaño de las academias. Conserva el límite deportivo de retirada a los 35 años del motor previo.
+- Quinta y categorías inferiores tienen costes de operación y referencias salariales reducidas; los clubes con caja negativa o embargo reducen operación, cantera e inversión. Las renovaciones usan el presupuesto de salario. Una liquidación puede aplazarse un único curso si la deuda está disminuyendo y el resultado operativo es positivo. No se borran deudas ni se introducen rescates ilimitados.
+- Johto femenino mantiene los 8 clubes originales; al cierre deportivo completo añade dos clubes tras cada ventana de dos años en el último escalón (hasta 12). Tras cuatro años con capacidad completa puede abrir un escalón de ocho clubes; hasta seis divisiones nacionales en esta primera implementación. Dos ascensos y dos descensos entre divisiones ya existentes. 8 y 10 clubes juegan cuatro vueltas; 12 disputan tres vueltas más el split 6/6.
+- Las secciones comparten institución con el masculino, pero no son filiales y mantienen tesorería y plantilla propias. Se exige que la institución matriz esté activa, solvente y tenga recursos para optar a fundar una sección. Cada tanda intenta alternar secciones e independientes; la aportación inicial es capital fundacional externo, no una deducción retroactiva del masculino. La geografía de las fundaciones usa localidades existentes y una preferencia por Malva.
+- Copa femenina abierta a todos los inscritos, con exentos hasta potencia de dos y rondas correctamente etiquetadas. Las clasificaciones, selector de divisiones y acceso FIFP respetan los nuevos escalones y el split; las plazas FIFP femeninas no se amplían.
+- El laboratorio añade edad y duración del desempleo, agentes libres de larga duración, nuevas secciones/clubes y divisiones. Los nuevos clubes sin partidos no se cuentan en el resumen financiero del curso cerrado.
+- Sin migración destructiva ni alteración de calendarios existentes. El crecimiento comienza al siguiente cierre elegible; no se reconstruye el pasado. Para avanzar solo Johto femenino, seleccionar el año siguiente en Inicializar liga femenina después de terminar la liga y copa. El simulador global lo hace automáticamente.
+- Calibración aún pendiente con varias semillas y ensayos de 25/50 temporadas. Prueba dirigida: `python run_tests.py test_lifecycle_johto_women test_contract_market test_sustainability test_institution_loans`.

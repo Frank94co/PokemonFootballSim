@@ -19,15 +19,19 @@ def snapshot(s, year):
     clubs={cid:(name,region) for cid,name,region in s.query(Club.id,Club.name,Country.code).join(Country,Club.country_id==Country.id)}
     club_regions={cid:region for cid,(_,region) in clubs.items()}
     accounts=s.query(SeasonAccount).filter_by(year=year).all()
+    inaugural={tid for tid, in s.query(Team.id).join(Country).filter(
+        Country.code=="JHT",Team.gender=="F",Team.founded==year+1)}
     groups=defaultdict(list)
     for a in accounts:
         r,g,*_=teams[a.team_id]
-        groups[r,g,a.division].append(a)
+        if a.team_id not in inaugural:groups[r,g,a.division].append(a)
     commercial={a.team_id:a for a in s.query(CommercialSeason).filter_by(year=year)}
     debts=dict(s.query(BankLoan.team_id,func.sum(BankLoan.outstanding)).group_by(BankLoan.team_id))
     plans={a.team_id:a for a in s.query(SeasonBudget).filter_by(year=year+1)}
     categories=[]
-    errors=0
+    errors=sum(a.opening+total([a],INCOME+("transfers_in","owner_funding","bank_draw"))-
+        total([a],COSTS+("transfers_out","debt_interest","bank_principal","bank_interest","dividends"))!=a.closing
+        for a in accounts if a.team_id in inaugural)
     for (r,g,d), rows in sorted(groups.items()):
         cash=[a.closing for a in rows]
         receipts=[commercial[a.team_id] for a in rows if a.team_id in commercial]
@@ -124,15 +128,34 @@ def snapshot(s, year):
         r,g,*_=teams[tid]; row=census[r,g];row["registered"]+=1
         if birth:row["age_sum"]+=year+1-birth.year;row["ages"]+=1
         if overall is not None:row["overall_sum"]+=overall;row["ratings"]+=1
-    for r,g,n in s.query(FreeAgent.region,FreeAgent.gender,func.count()).filter_by(status="available").group_by(FreeAgent.region,FreeAgent.gender):
-        census[r,g]["free_agents"]=n
+    for r,g,available,birth in s.query(FreeAgent.region,FreeAgent.gender,FreeAgent.available_year,Player.birth_date).join(Player).filter(FreeAgent.status=="available"):
+        row=census[r,g];row["free_agents"]+=1
+        row["free_years"]+=max(0,year+1-available)
+        if birth:row["free_age_sum"]+=year+1-birth.year;row["free_ages"]+=1
+        if year+1-available>=3:row["free_long_term"]+=1
     for tid,n in s.query(AcademyProspect.team_id,func.count()).filter_by(status="academy").group_by(AcademyProspect.team_id):
         if tid in teams:
             r,g,*_=teams[tid];census[r,g]["academy_prospects"]+=n
     demographics=[dict(region=r,gender=g,registered=v["registered"],free_agents=v["free_agents"],
-        academy_prospects=v["academy_prospects"],average_age=round(v["age_sum"]/v["ages"],2) if v["ages"] else None,
+        academy_prospects=v["academy_prospects"],
+        average_free_agent_years=round(v["free_years"]/v["free_agents"],2) if v["free_agents"] else None,
+        average_free_agent_age=round(v["free_age_sum"]/v["free_ages"],2) if v["free_ages"] else None,
+        free_agents_3plus_years=v["free_long_term"],average_age=round(v["age_sum"]/v["ages"],2) if v["ages"] else None,
         average_overall=round(v["overall_sum"]/v["ratings"],2) if v["ratings"] else None) for (r,g),v in sorted(census.items())]
-    return dict(year=year,categories=categories,demographics=demographics,institutional_events=institutional_events,institutions=[dict(region=r,**v) for r,v in sorted(institutions.items())],
+    from johto_women import league_seasons
+    next_women=league_seasons(s,year+1)
+    prior_women=league_seasons(s,year)
+    expansion=[]
+    for d,season in next_women.items():
+        for ts in season.team_seasons:
+            t=ts.team
+            if t.founded==year+1:
+                expansion.append(dict(team=t.name,club=t.club.name if t.club else t.name,division=d,
+                    kind="section" if t.club and any(x.gender=="M" for x in t.club.teams) else "independent",
+                    refundation=bool(t.club and t.club.predecessor_club_id)))
+    women=dict(divisions={d:len(season.team_seasons) for d,season in next_women.items()},
+        new_divisions=sorted(set(next_women)-set(prior_women)),foundations=expansion)
+    return dict(year=year,categories=categories,demographics=demographics,johto_women=women,institutional_events=institutional_events,institutions=[dict(region=r,**v) for r,v in sorted(institutions.items())],
         movements=[dict(region=r,gender=g,**v) for (r,g),v in sorted(movements.items())],
         market=[dict(region=r,gender=g,**v) for (r,g),v in sorted(market.items())],
         champions=champions,watched=watched,checks=dict(account_mismatches=errors,pending_league_matches=pending,receipt_mismatches=receipts_bad))

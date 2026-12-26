@@ -159,6 +159,20 @@ def seed_femenino(year: int = 2025, engine=None):
     if not country:
         raise RuntimeError("Ejecuta seed_johto primero — el país JHT no existe.")
 
+    from johto_women import league_seasons,advance
+    existing=league_seasons(session,year)
+    if existing:
+        cup=session.query(Season).join(Competition).filter(
+            Competition.country_id==country.id,Competition.gender=="F",Competition.type==CompetitionType.CUP,
+            Season.name==str(year)).first()
+        result={"season_liga_id":existing[1].id,"season_copa_id":cup.id if cup else None,"divisions":{d:x.id for d,x in existing.items()}}
+        session.close();return result
+    if session.query(Season).join(Competition).filter(Competition.country_id==country.id,
+            Competition.gender=="F",Competition.type==CompetitionType.LEAGUE).first():
+        try:
+            result=advance(session,year);session.commit();return result
+        finally:session.close()
+
     # ── Competición y temporada ────────────
     comp_f = session.query(Competition).filter_by(
         country_id=country.id,

@@ -30,9 +30,9 @@ def sorted_groups(s,session):
     rows=[x for x in s.standings if x.team_id in members]
     if {x.team_id for x in rows}!=members or any(not x.played for x in rows):
         raise ValueError(f"{s.competition.country.name}: tabla incompleta de {s.competition.name} {s.name}")
-    if s.competition.country.code=="JHT" and s.competition.gender=="M":
+    if s.competition.country.code=="JHT":
         from johto_reform import phase,tables
-        if phase(session,int(s.name)) is not None:return tables(session,s)[1]
+        if s.competition.gender=="F" or phase(session,int(s.name)) is not None:return tables(session,s)[1]
     return sorted(rows,key=lambda st:(-st.points/max(1,st.played),-st.goal_diff/max(1,st.played),-st.goals_for/max(1,st.played),st.team_id))
 
 def domestic_region(session,c,g,year,provisional=False):
@@ -88,6 +88,11 @@ def domestic_region(session,c,g,year,provisional=False):
             # Relegated clubs never enter via the league; cup and holders are separate.
             ranked=ranked[:len(league.team_seasons)-(1 if p<5 else 3)]
             if p<5:league_cap=int(len(league.team_seasons)*.65)
+    if c=="JHT" and g=="F":
+        from johto_women import league_seasons
+        if 2 in league_seasons(session,int(name)):
+            relegated={st.team_id for st in sorted_groups(league,session)[-2:]}
+            ranked=[row for row in ranked if row["id"] not in relegated]
     champ=pair[0] if pair else None
     return {"season":name,"ranked":ranked,"league_cap":league_cap,"cup":snapshot(champ) if champ and is_eligible(champ,g) else None,
             "eligible":[snapshot(x) for x in session.query(Team).filter(Team.country.has(code=c),Team.gender==g,Team.is_active.is_(True),Team.parent_team_id.is_(None))]}

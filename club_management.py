@@ -16,10 +16,11 @@ POSITIONS=("GK","DEF","MID","FWD")
 def tier(region,gender,d):
     # Créditos ficticios anuales; decrecen con la categoría.
     return max(20000,int(2800000*REGION_FACTOR[region]*((1.0 if region=="TES" else .80 if region=="PAL" else .70) if gender=="F" else 1)*.47**(d-1)))
-def operating_cost(base, division, profile, region, gender, year, team_id):
+def operating_cost(base, division, profile, region, gender, year, team_id, recovery=False):
     # Additional administration, medical/scouting staff and occasional repairs.
     # Semi-professional tiers have a lighter fixed overhead.
-    fixed = .24 + (.065 if division<=2 else .045 if division<=4 else .02)
+    fixed = .24 + (.065 if division<=2 else .045 if division<=4 else -.025)
+    if recovery:fixed*=.82
     staff = .003*(profile.training_level+profile.academy_level)
     rng=random.Random(f"operating-shock:{region}:{gender}:{year}:{team_id}")
     shock=int(base*rng.uniform(.045,.14)) if rng.random()<.025 else 0
@@ -30,7 +31,7 @@ def value(p,year):
     a=age(p,year) or 25
     return max(1000,int(460*(max(15,p.overall or 50)/25)**5 * (1.2 if a<23 else 1 if a<30 else .5)))
 def wage(p,year,d,region,gender):
-    return max(120,int(tier(region,gender,d)*.022*(.5+(p.overall or 50)/100)))
+    return max(120,int(tier(region,gender,d)*(.018 if d>=5 else .022)*(.5+(p.overall or 50)/100)))
 def membership(s,region,gender,year):
     return dict(s.query(TeamSeason.team_id,Competition.division).join(Season,TeamSeason.season_id==Season.id)
           .join(Competition,Season.competition_id==Competition.id).join(Country,Country.id==Competition.country_id)
@@ -90,11 +91,32 @@ def process_offseason(s,region,gender,year):
     def intake(t,birth_year,pos):
         used={(p.first_name,p.last_name) for p in rosters[t.id]}|{(p.first_name,p.last_name) for p in prospects[t.id]}
         a,b=generate_name(region,gender,rng=rng,used=used)
-        base=max(28,min(79,avg(rosters[t.id])-rng.uniform(5,15)))
-        potential=min(96,base+rng.uniform(8,22)+(3 if t.city=="Malva" else 0)+profiles[t.id].academy_level*.35)
+        # Anchor development to the tier, rather than feeding a rising squad
+        # average back into every new generation.
+        rated=74 if gender=="F" else 80
+        rated=max(27,rated-8*(new[t.id]-1))
+        base=max(23,min(79,rated*.65+avg(rosters[t.id])*.35-rng.uniform(9,21)))
+        potential=min(96,base+rng.uniform(6,21)+(3 if t.city=="Malva" else 0)+profiles[t.id].academy_level*.35)
         p=AcademyProspect(team_id=t.id,name=a+" "+b,first_name=a,last_name=b,birth_year=birth_year,
                           position=pos,overall=round(base,1),potential=round(potential,1),intake_year=nxt,status="academy")
         s.add(p);prospects[t.id].append(p);return p
+    def fill_vacancy(t,pos,num):
+        # Free recruits compete with the academy for genuine vacancies, not
+        # only for one expiring reserve. Embargoes still prohibit signings.
+        plan=plans[t.id]
+        if t.id not in blocked and finances[t.id].balance>=0 and not (region=="PAL" and t.name.startswith("Athletic Club Hozkailu")):
+            from dynamic_budget import commitments
+            remaining=max(0,plan.payroll_limit-commitments(rosters[t.id],book,nxt))
+            for a in agents[pos]:
+                p=a.player
+                if a.status!="available" or p.team_id is not None or a.last_team_id==t.id:continue
+                if not max(25,avg(rosters[t.id])-12)<=(p.overall or 0)<=avg(rosters[t.id])+12:continue
+                salary=quote(t,p)
+                if salary>remaining:continue
+                book.hire(a,p,t,nxt,salary,num,num<=11)
+                rosters[t.id].append(p)
+                return p
+        return graduate(t,intake(t,nxt-18,pos),num)
     for tid in sorted(ids):
         t=teams[tid];d=old.get(tid,new.get(tid));base=tier(region,gender,d)
         roster=rosters[tid]=[p for p in t.players if p.is_active]
@@ -110,23 +132,24 @@ def process_offseason(s,region,gender,year):
         exists=tid in old
         wages=(sum(book.current[p.id].annual_wage for p in roster)+payroll_adjustments[tid]) if exists else 0
         profile=profiles[tid]
-        ops,shock=operating_cost(base,d,profile,region,gender,year,tid) if exists else (0,0)
-        youth=int(base*((.07 if t.city=="Malva" else .04)+.006*profile.academy_level)) if tid in new and roster else 0
+        recovery=tid in blocked or f.balance<0
+        ops,shock=operating_cost(base,d,profile,region,gender,year,tid,recovery) if exists else (0,0)
+        youth=int(base*((.07 if t.city=="Malva" else .04)+.006*profile.academy_level)*(.72 if recovery else 1)) if tid in new and roster and exists else 0
         commercial=annual(s,t,profiles[tid],sponsors.get(tid),metrics[tid],standings.get(tid),international[tid],
-                          region,gender,year,d,new.get(tid),base,f.balance-debt_reserve.get(tid,0),wages,youth,ops,tier,tid in blocked) if exists else {
+                          region,gender,year,d,new.get(tid),base,f.balance-debt_reserve.get(tid,0),wages,youth,ops,tier,recovery) if exists else {
             k:0 for k in ("gate","tv","sponsors","prizes","commercial_income","international_income","facility_cost","travel_cost","capital_expenditure")}
         closing=f.balance+sum(commercial[k] for k in ("gate","tv","sponsors","prizes","commercial_income","international_income"))-wages-ops-youth-sum(commercial[k] for k in ("facility_cost","travel_cost","capital_expenditure"))
         ledger=SeasonAccount(team_id=tid,year=year,division=d,opening=f.balance,
                              wages=wages,operations=ops,operating_shock=shock,academy_cost=youth,transfers_in=0,transfers_out=0,closing=closing,**commercial)
         s.add(ledger);ledgers[tid]=ledger;f.balance=closing
         if tid in new:
-            plan=SeasonBudget(team_id=tid,year=nxt,**make_plan(ledger,tier(region,gender,new[tid]),base,closing,debt_reserve.get(tid,0),tid in blocked))
+            plan=SeasonBudget(team_id=tid,year=nxt,**make_plan(ledger,tier(region,gender,new[tid]),base,closing,debt_reserve.get(tid,0),recovery))
             s.add(plan);plans[tid]=plan
         if tid not in new:
             for p in list(roster):release(t,p,"retired" if (age(p,nxt) or 0)>=35 else "released")
             for prospect in prospects[tid]:prospect.status="released"
             continue
-        if not roster:continue
+        if not roster or not exists:continue
         # Expiring agreements: keep the useful players; one weaker reserve may
         # leave without a fee per season. Preserve position and squad size.
         expiring=[p for p in roster if book.current[p.id].end_year<=nxt and (age(p,nxt) or 0)<35]
@@ -137,11 +160,11 @@ def process_offseason(s,region,gender,year):
             free=next((a for a in agents[pos] if a.status=="available" and a.last_team_id!=tid and (a.player.overall or 0)>=(weak.overall or 0) and not (region=="PAL" and t.name.startswith("Athletic Club Hozkailu"))),None)
             if free and finances[tid].balance>debt_reserve.get(tid,0)+plans[tid].cash_reserve and tid not in blocked and can_recruit(free.player,weak,nxt,plans[tid],roster,book,wage(free.player,nxt,new[tid],region,gender)):
                 p=free.player;book.hire(free,p,t,nxt,quote(t,p),num);roster.append(p)
-            else:graduate(t,intake(t,nxt-18,pos),num)
+            else:fill_vacancy(t,pos,num)
         for p in expiring:
             if p not in roster:continue
             book.end(p,nxt,"renewed")
-            book.sign(p,t,nxt,wage(p,nxt,new[tid],region,gender))
+            book.sign(p,t,nxt,quote(t,p))
             movement(p,"renewal",tid,tid)
         # Short academy pipeline: one or two new juniors (three in Malva), mature at 18.
         # Young first-team players develop, veterans decline; attributes follow overall.
@@ -166,15 +189,18 @@ def process_offseason(s,region,gender,year):
         for p in list(roster):
             if (age(p,nxt) or 0)>=35:
                 pos,num=p.position,p.dorsal;release(t,p,"retired")
-                graduate(t,intake(t,nxt-18,pos),num)
-        for _ in range(3 if t.city=="Malva" else 2 if d<=2 else 1):
+                fill_vacancy(t,pos,num)
+        target=3 if t.city=="Malva" else 2 if d<=2 else 1
+        if recovery:target=max(1,target-1)
+        active_prospects=sum(p.status=="academy" for p in prospects[tid])
+        for _ in range(min(target,max(0,6-active_prospects))):
             intake(t,nxt-rng.randint(15,17),rng.choice(POSITIONS))
     # Bounded scouting, one to three recruiting opportunities based on
     # resources, multiple sales only when a replacement is available.
     offers=defaultdict(list)
     for tid in sorted(new):
         t=teams[tid]
-        if t.parent_team_id is not None:continue
+        if tid not in old or t.parent_team_id is not None:continue
         for p in rosters[tid]:
             if not p.is_titular and (age(p,nxt) or 99)<=30:
                 offers[(p.position,new[tid])].append((tid,p))
@@ -184,7 +210,7 @@ def process_offseason(s,region,gender,year):
     for round_no in range(3):
         for tid in order:
             t=teams[tid];d=new[tid];f=finances[tid];base=tier(region,gender,d);plan=plans[tid]
-            if tid in blocked or t.parent_team_id is not None or (region=="PAL" and t.name.startswith("Athletic Club Hozkailu")) or not rosters[tid]:continue
+            if tid not in old or tid in blocked or t.parent_team_id is not None or (region=="PAL" and t.name.startswith("Athletic Club Hozkailu")) or not rosters[tid]:continue
             attempts=1+int(plan.transfer_limit>=base*.20)+int(plan.transfer_limit>=base*.45)
             if round_no>=attempts:continue
             budget=available_transfer(plan,ledgers[tid],f.balance,debt_reserve.get(tid,0),base)
@@ -207,7 +233,7 @@ def process_offseason(s,region,gender,year):
                 ledgers[tid].transfers_out+=fee;ledgers[seller].transfers_in+=fee
                 book.end(p,nxt,"transferred");book.sign(p,t,nxt,quote(t,p))
                 movement(p,"transfer",seller,tid,fee)
-                graduate(st,intake(st,nxt-18,p.position),oldnum)
+                fill_vacancy(st,p.position,oldnum)
                 sold[seller]+=1;moved_players.add(p.id);break
     for tid in ids:
         ledgers[tid].closing=finances[tid].balance

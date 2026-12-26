@@ -119,7 +119,12 @@ def review_institutions(s,region,year,ids):
         active=[t for t in participating if t.is_active and t.id in nextdiv[t.gender]]
         # Bottom-tier vacancy rule: only a standalone independent club whose
         # entire institution has one active team, and whose course hasn't begun.
-        if state.deficit_years>=3 and debt>=baseline//2 and len(active)==1 and len([t for t in groups[cid] if t.is_active])==1:
+        previous=s.query(InstitutionReview).filter_by(club_id=cid,year=year-1).first() if state.deficit_years==3 else None
+        # One extra year when a genuine recovery is already working. Do not
+        # forgive liabilities or permit endless postponement.
+        from financial_control import result
+        recovering=bool(previous and debt<previous.debt and sum(result(a) for a in ac)>0)
+        if state.deficit_years>=3 and not recovering and debt>=baseline//2 and len(active)==1 and len([t for t in groups[cid] if t.is_active])==1:
             t=active[0];d=nextdiv[t.gender][t.id]
             if not t.parent_team_id and t.id not in active_loans and d>=2 and d==max(nextdiv[t.gender].values()):
                 successor=refound(s,club,t,d,year,accounts[t.id],funds[t.id])

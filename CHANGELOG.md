@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.17.0 — Ciclo de vida, recuperación y expansión femenina de Johto
+- Salida progresiva de agentes libres sin contrato, cobertura de vacantes con agentes libres, cantera calibrada y renovación salarial presupuestada.
+- Costes más ligeros en categorías semiprofesionales, recuperación con restricciones y un curso de gracia cuando la deuda disminuye y el resultado operativo es positivo.
+- Nuevas secciones e independientes en Johto, admisiones por etapas, divisiones dinámicas, copa con exentos, ascensos y descensos, split de doce clubes y métricas de expansión.
+
 ## 1.16.0 — Formaciones y sostenibilidad económica
 - XI y banquillo históricos, selección por posiciones, ficha táctica adaptable a móvil para encuentros domésticos y FIFP.
 - Mercados femeninos regionales, costes operativos, cantera, instalaciones, imprevistos y dividendos prudentes.

@@ -93,6 +93,9 @@ def tables(s,season):
     return {g:sorted([standings[t.team_id] for t in ts if t.team_id in standings],key=lambda st:order_key(st,next(t.side for t in ts if t.team_id==st.team_id))) for g,ts in group_members(s,season).items()}
 
 def split_info(s,season):
+    c=season.competition
+    if c.country.code=="JHT" and c.gender=="F" and c.type==CompetitionType.LEAGUE:
+        return len(season.team_seasons)==12
     if not is_male_league(season):return False
     p=phase(s,int(season.name))
     return p is not None and format_for(p,season.competition.division)[1]
@@ -132,7 +135,8 @@ def ensure_split(s,season):
     return True
 
 def enforce_positions(s,season):
-    if not is_male_league(season) or phase(s,int(season.name)) is None:return
+    female=season.competition.country.code=="JHT" and season.competition.gender=="F" and season.competition.type==CompetitionType.LEAGUE
+    if not female and (not is_male_league(season) or phase(s,int(season.name)) is None):return
     if season.competition.division>2 and not any(ts.side in ("A","B") for ts in season.team_seasons):return
     # For D1/D2 historical champion and ranking use the fixed split.
     for rows in tables(s,season).values():
