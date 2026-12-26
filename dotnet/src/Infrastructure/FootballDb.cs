@@ -6,6 +6,7 @@ namespace PokemonFootballSim.Infrastructure;
 
 public sealed class FootballDb(DbContextOptions<FootballDb> options) : DbContext(options)
 {
+    public DbSet<FifpEdition> FifpEditions => Set<FifpEdition>();
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<CourseTeam> Teams => Set<CourseTeam>();
     public DbSet<Player> Players => Set<Player>();
@@ -14,6 +15,9 @@ public sealed class FootballDb(DbContextOptions<FootballDb> options) : DbContext
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<FifpEdition>().HasKey(x=>x.Id);
+        b.Entity<FifpEdition>().Property(x=>x.Kind).HasMaxLength(16);
+        b.Entity<FifpEdition>().HasIndex(x=>new{x.Kind,x.Gender,x.Year}).IsUnique();
         b.Entity<Course>().HasKey(x=>x.Id);
         b.Entity<Course>().Property(x=>x.Region).HasMaxLength(3);
         b.Entity<Course>().Property(x=>x.Status).IsConcurrencyToken();
@@ -57,4 +61,19 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
         await db.SaveChangesAsync(ct);
     }
     public async Task Save(CancellationToken ct)=>await db.SaveChangesAsync(ct);
+}
+
+
+public sealed class EfFifpStore(FootballDb db):IFifpStore
+{
+    public async Task<IReadOnlyList<FifpSummary>> List(CancellationToken ct)=>await db.FifpEditions.AsNoTracking().OrderByDescending(e=>e.Year)
+        .ThenBy(e=>e.Kind).ThenBy(e=>e.Gender).Select(e=>new FifpSummary(e.Id,e.Kind,e.Gender,e.Year,e.Seed)).ToListAsync(ct);
+    public Task<FifpEdition?> Find(string kind,Gender gender,int year,CancellationToken ct)=>db.FifpEditions.AsNoTracking().SingleOrDefaultAsync(e=>e.Kind==kind&&e.Gender==gender&&e.Year==year,ct);
+    public Task<FifpEdition?> Load(Guid id,CancellationToken ct)=>db.FifpEditions.AsNoTracking().SingleOrDefaultAsync(e=>e.Id==id,ct);
+    public async Task<IReadOnlyList<FifpEdition>> History(Gender gender,CancellationToken ct)=>await db.FifpEditions.AsNoTracking().Where(e=>e.Gender==gender).OrderBy(e=>e.Year).ToListAsync(ct);
+    public async Task<IReadOnlyList<Course>> Domestic(Gender gender,int year,CancellationToken ct)=>await db.Courses.AsNoTracking().Where(c=>c.Gender==gender&&c.Year==year)
+        .Include(c=>c.Teams).Include(c=>c.Players).Include(c=>c.Table)
+        .Include(c=>c.Fixtures.Where(f=>f.Division==0&&(f.Stage=="Final"||f.Group=="Campeonato de Alola"&&f.Stage=="Semifinales")))
+        .AsSplitQuery().ToListAsync(ct);
+    public async Task Add(FifpEdition edition,CancellationToken ct){db.FifpEditions.Add(edition);await db.SaveChangesAsync(ct);}
 }

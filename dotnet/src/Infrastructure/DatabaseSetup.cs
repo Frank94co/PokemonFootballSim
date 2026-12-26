@@ -32,6 +32,8 @@ public static class DatabaseSetup
         services.AddSingleton(new Catalog(Path.Combine(AppContext.BaseDirectory,"Catalogs")));
         services.AddScoped<ICourseStore,EfCourseStore>();
         services.AddScoped<CourseService>();
+        services.AddScoped<IFifpStore,EfFifpStore>();
+        services.AddScoped<FifpService>();
         return services;
     }
     public static async Task InitializeFootball(this IServiceProvider services,CancellationToken ct=default)
@@ -51,6 +53,8 @@ public static class DatabaseSetup
                 await AddSqliteColumn(connection,tx,"Courses","PreviousCourseId","TEXT",ct);
                 await AddSqliteColumn(connection,tx,"Teams","Territory","TEXT",ct);
                 await AddSqliteColumn(connection,tx,"Teams","Side","TEXT",ct);
+                await Execute(connection,tx,"CREATE TABLE IF NOT EXISTS FifpEditions (Id TEXT NOT NULL PRIMARY KEY, Kind TEXT NOT NULL, Gender INTEGER NOT NULL, Year INTEGER NOT NULL, Seed INTEGER NOT NULL, Payload TEXT NOT NULL)",ct);
+                await Execute(connection,tx,"CREATE UNIQUE INDEX IF NOT EXISTS IX_FifpEditions_Kind_Gender_Year ON FifpEditions(Kind,Gender,Year)",ct);
                 await tx.CommitAsync(ct);
             }
             else
@@ -60,6 +64,7 @@ public static class DatabaseSetup
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','PreviousCourseId') IS NULL ALTER TABLE dbo.Courses ADD PreviousCourseId uniqueidentifier NULL",ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Teams','Territory') IS NULL ALTER TABLE dbo.Teams ADD Territory nvarchar(max) NULL",ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Teams','Side') IS NULL ALTER TABLE dbo.Teams ADD Side nvarchar(max) NULL",ct);
+                await Execute(connection,tx,"IF OBJECT_ID('dbo.FifpEditions','U') IS NULL BEGIN CREATE TABLE dbo.FifpEditions (Id uniqueidentifier NOT NULL PRIMARY KEY, Kind nvarchar(16) NOT NULL, Gender int NOT NULL, Year int NOT NULL, Seed int NOT NULL, Payload nvarchar(max) NOT NULL); CREATE UNIQUE INDEX IX_FifpEditions_Kind_Gender_Year ON dbo.FifpEditions(Kind,Gender,Year); END",ct);
                 await tx.CommitAsync(ct);
             }
         }

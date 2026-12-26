@@ -4,7 +4,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FIFP | Football Simulator</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<header><div class="shell"><a href="/" class="brand">FIFP <span>Football Simulator</span></a><small>Versión C# · Temporadas consecutivas</small></div></header>
+<header><div class="shell"><a href="/Fifp" class="brand">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
 <main class="shell">
 <h1>Competiciones regionales</h1>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
@@ -47,20 +47,22 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 @if(Model.Table.Count>0){
 <h3>Clasificación</h3>
 @if(Model.Successor is not null){<div class="legend"><span class="tag up">↑ Ascenso</span><span class="tag down">↓ Descenso</span><span class="tag playoff">Playoff</span><span class="tag down">Disuelto</span></div>}
+@if(Model.International.Count>0){<div class="legend"><span class="tag CL">Champions League</span><span class="tag IL">International League</span><span class="tag CO">Conference League</span></div>}
 @if(Model.Table.Any(r=>r.Split!=null)){<p class="muted">A: grupo de campeonato · B: grupo de permanencia (posiciones fijas tras J33).</p>}<div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Club</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
 @foreach(var r in Model.Table){<tr class="@(c.Status==CourseStatus.Completed&&r.Rank==1?"champion":"")"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td>@Model.Club[r.TeamId].Name
 @if(r.Split is not null){<span class="tag">@r.Split</span>}
 @if(Model.Successor is not null){
 if(!Model.Destinations.TryGetValue(r.TeamId,out int d)){<span class="tag down">Disuelto</span>}
-else if(d<r.Division){<span class="tag up">↑ D@d</span>}
-else if(d>r.Division){<span class="tag down">↓ D@d</span>}
+else if(d<r.Division){<span class="tag up">↑ D@(d)</span>}
+else if(d>r.Division){<span class="tag down">↓ D@(d)</span>}
 }
+@if(Model.International.TryGetValue(r.TeamId,out var slot)){<span class="tag @slot">@slot</span>}
 @if(Model.PlayoffTeams.Contains(r.TeamId)){<span class="tag playoff">Playoff</span>}
 </td><td>@r.Played</td><td>@r.Won</td><td>@r.Drawn</td><td>@r.Lost</td><td>@r.GoalsFor</td><td>@r.GoalsAgainst</td><td>@r.GoalDifference</td><td><strong>@r.Points</strong></td></tr>}
 </tbody></table></div>}
 <h3>@(Model.Division<=0?$"{Model.Group} — {Model.Fixtures.FirstOrDefault()?.Stage??"Eliminatorias"}":"Jornada "+Model.Day)</h3>
 <div class="matches">@foreach(var f in Model.Fixtures){
 @if(Model.Division==-1){<p class="muted playoff-label">@f.Stage</p>}
-<a class="match" asp-page="/Match" asp-route-course="@c.Id" asp-route-sequence="@f.Sequence"><span>@Model.Club[f.HomeId].Name @if(Model.Division<=0){<small>D@Model.Club[f.HomeId].Division</small>}</span><strong>@(f.Played?$"{f.HomeGoals} : {f.AwayGoals}":"–") @if(f.HomePenalties.HasValue){<small>(@f.HomePenalties : @f.AwayPenalties pen.)</small>}</strong><span>@Model.Club[f.AwayId].Name @if(Model.Division<=0){<small>D@Model.Club[f.AwayId].Division</small>}</span></a>
+<a class="match" asp-page="/Match" asp-route-course="@c.Id" asp-route-sequence="@f.Sequence"><span>@Model.Club[f.HomeId].Name @if(Model.Division<=0){<small>D@(Model.Club[f.HomeId].Division)</small>}</span><strong>@(f.Played?$"{f.HomeGoals} : {f.AwayGoals}":"–") @if(f.HomePenalties.HasValue){<small>(@f.HomePenalties : @f.AwayPenalties pen.)</small>}</strong><span>@Model.Club[f.AwayId].Name @if(Model.Division<=0){<small>D@(Model.Club[f.AwayId].Division)</small>}</span></a>
 }</div></section>}
 </main></body></html>

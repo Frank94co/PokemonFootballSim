@@ -1,0 +1,54 @@
+@page
+@model FifpModel
+@using PokemonFootballSim.Engine
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIFP · Competiciones internacionales</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Competiciones internacionales</span></a><a class="header-link" asp-page="/Index">Federaciones regionales</a></div></header>
+<main class="shell">
+<h1>Federación Internacional de Fútbol Pokémon</h1>
+@if(Model.Message is not null){<p class="notice">@Model.Message</p>}
+<section class="panel">
+<h2>Simular edición</h2>
+<form method="post" asp-page-handler="Simulate" class="filters" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';">
+<label>Modalidad<select name="kind"><option value="clubs">Clubes</option><option value="worldcup">Copa Mundial</option><option value="nations">Liga de Naciones</option></select></label>
+<label>Rama<select name="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label>
+<label>Año de edición<input type="number" name="year" value="@Model.DefaultYear" min="1901" max="9997" required></label>
+<label>Semilla<input type="number" name="seed" value="2026" required></label><button>Simular edición</button></form>
+<p class="muted">Se requieren las nueve temporadas domésticas del año anterior, en la rama seleccionada. En clubes, deben incluir su copa nacional. Las ediciones archivadas no se sobrescriben.</p>
+</section>
+@if(Model.Editions.Count>0){
+<section class="panel">
+<form method="get" class="filters"><label>Edición archivada<select name="id" onchange="this.form.submit()">@foreach(var e in Model.Editions){<option value="@e.Id" selected="@(e.Id==Model.EditionId)">@FifpModel.KindName(e.Kind) · @e.Gender · @e.Year</option>}</select></label><button>Consultar</button></form>
+@if(Model.Edition is {} edition&&Model.Tournament is {} t){
+<div class="heading"><h2>@FifpModel.KindName(edition.Kind) · @edition.Year · @(edition.Gender==Gender.M?"Masculina":"Femenina")</h2></div>
+<nav class="regions" aria-label="Torneos">@foreach(var k in edition.Tournaments.Keys){<a class="@(k==t.Key?"active-region":"")" asp-route-id="@Model.EditionId" asp-route-tournament="@k">@InternationalEngine.Label(k)</a>}</nav>
+<div class="heading"><h3>@InternationalEngine.Label(t.Key)</h3><div class="status">Campeón: @Model.Teams[t.Champion].Name</div></div>
+@if(t.Groups.Count>0){
+<form method="get" class="filters"><input type="hidden" name="id" value="@Model.EditionId"><input type="hidden" name="tournament" value="@t.Key"><label>Fase<select name="stage" onchange="this.form.submit()">@foreach(var s in t.Matches.Select(m=>m.Stage).Distinct()){<option value="@s" selected="@(Model.Stage==s)">@s</option>}</select></label><label>Grupo<select name="group" onchange="this.form.submit()">@foreach(var g in t.Groups.Keys){<option value="@g" selected="@(Model.Group==g)">@g</option>}</select></label><button>Ver</button></form>
+@if(Model.Stage=="Grupos"&&t.Tables.TryGetValue(Model.Group,out var table)){
+<h3>Clasificación · Grupo @Model.Group</h3><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
+@foreach(var row in table){var club=Model.Teams[row.TeamId];<tr class="@(row.Rank==1?"champion":"")"><td>@row.Rank</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-club="@club.Id">@club.Name</a><small class="region-mark">@FifpModel.RegionName(club.Region)</small></td><td>@row.Played</td><td>@row.Won</td><td>@row.Drawn</td><td>@row.Lost</td><td>@row.GoalsFor</td><td>@row.GoalsAgainst</td><td>@row.GoalDifference</td><td><strong>@row.Points</strong></td></tr>}
+</tbody></table></div>}
+}
+<h3>@Model.Stage</h3>
+@foreach(var m in t.Matches.Where(m=>m.Stage==Model.Stage&&(m.Group is null||m.Group==Model.Group)).OrderBy(m=>m.Date).ThenBy(m=>m.Number)){
+<div class="muted playoff-label">@m.Date.ToString("dd/MM/yyyy") @(m.Leg==1?"· Ida":m.Leg==2?"· Vuelta":"") @if(m.Venue is not null){<span> · @m.Venue</span>}</div>
+<a class="match" asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-match="@m.Number"><span>@Model.Teams[m.HomeId].Name<small>@FifpModel.RegionName(Model.Teams[m.HomeId].Region)</small></span><strong>@m.HomeGoals : @m.AwayGoals @if(m.AggregateHome.HasValue){<small>Global @m.AggregateHome : @m.AggregateAway</small>}@if(m.HomePenalties.HasValue){<small>Pen. @m.HomePenalties : @m.AwayPenalties</small>}</strong><span>@Model.Teams[m.AwayId].Name<small>@FifpModel.RegionName(Model.Teams[m.AwayId].Region)</small></span></a>
+}
+@if(Model.Match is {} match){
+<section class="panel" id="ficha"><div class="heading"><h2>Ficha técnica</h2><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group">Cerrar</a></div><div class="match"><b>@Model.Teams[match.HomeId].Name</b><strong>@match.HomeGoals : @match.AwayGoals</strong><b>@Model.Teams[match.AwayId].Name</b></div>
+@if(match.AggregateHome.HasValue){<p>Global: @match.AggregateHome : @match.AggregateAway</p>}@if(match.HomePenalties.HasValue){<p>Penaltis: @match.HomePenalties : @match.AwayPenalties</p>}
+<div class="lineups">@foreach(var side in new[]{match.Report.Home,match.Report.Away}){<article><h3>@Model.Teams[side.TeamId].Name <span class="status">@side.Formation</span></h3><div class="pitch">@foreach(var pos in new[]{Position.FWD,Position.MID,Position.DEF,Position.GK}){<div class="pitch-line">@foreach(var p in side.Starting.Where(x=>x.Position==pos)){<div><b>@p.Number</b><small>@p.Name</small></div>}</div>}</div><h4>Once titular</h4><ul class="players">@foreach(var p in side.Starting){<li><b>@p.Number</b> @p.Name <small>@p.Position</small></li>}</ul><h4>Suplentes</h4><ul class="players">@foreach(var p in side.Bench){<li><b>@p.Number</b> @p.Name <small>@p.Position</small></li>}</ul></article>}</div>
+<h3>Goles</h3>@foreach(var e in match.Report.Events){<div class="event"><b>@e.Minute'</b><span>@e.PlayerName</span><small>@Model.Teams[e.TeamId].Name</small></div>}@if(match.Report.Events.Count==0){<p>Sin goles.</p>}</section>}
+@if(Model.Club is {} selected){
+<section class="panel"><div class="heading"><h3>@selected.Name · @FifpModel.RegionName(selected.Region)</h3><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group">Cerrar</a></div><p>@selected.Qualification</p><ul class="players">@foreach(var p in selected.Squad.OrderBy(p=>p.Number)){<li><b>@p.Number</b> @(p.FirstName+" "+p.LastName)<small>@p.Position · @p.Overall.ToString("0.0")</small></li>}</ul></section>}
+<details><summary>Participantes (@t.Entrants.Length)</summary><div class="table-scroll"><table><thead><tr><th>Región</th><th>Equipo</th><th>Acceso</th></tr></thead><tbody>@foreach(var club in t.Entrants.OrderBy(x=>x.Region).ThenBy(x=>x.Name)){<tr><td>@FifpModel.RegionName(club.Region)</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-club="@club.Id">@club.Name</a></td><td>@club.Qualification</td></tr>}</tbody></table></div></details>
+}
+</section>
+@if(Model.Edition is {} ed&&ed.Coefficients.Count>0){
+<section class="panel"><h2>Coeficientes y plazas</h2><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Federación</th><th>Coef.</th>@foreach(var k in InternationalEngine.Keys(ed.Gender)){<th>@k</th>}<th>Aporte</th></tr></thead><tbody>
+@{int rank=0;}@foreach(var (region,coef) in ed.Coefficients.OrderByDescending(x=>x.Value)){<tr><td>@(++rank)</td><td>@FifpModel.RegionName(region)</td><td>@coef.ToString("0.000")</td>@foreach(var k in InternationalEngine.Keys(ed.Gender)){<td>@ed.Slots[region][k]</td>}<td>@ed.Contribution[region].ToString("0.000")</td></tr>}
+</tbody></table></div><p class="muted">Ventana móvil de cinco campañas; la tabla refleja las plazas de esta edición después de reasignar vacantes.</p></section>}
+}
+<section class="panel"><h2>Cursos domésticos disponibles</h2><div class="table-scroll"><table><thead><tr><th>Federación</th><th>Rama</th><th>Año</th><th>Estado</th></tr></thead><tbody>@foreach(var c in Model.Domestic.OrderByDescending(c=>c.Year).ThenBy(c=>c.Region)){<tr><td><a asp-page="/Index" asp-route-course="@c.Id">@FifpModel.RegionName(c.Region)</a></td><td>@c.Gender</td><td>@c.Year</td><td>@(c.Status==CourseStatus.Completed?"Finalizado":"Pendiente")</td></tr>}</tbody></table></div></section>
+</main></body></html>

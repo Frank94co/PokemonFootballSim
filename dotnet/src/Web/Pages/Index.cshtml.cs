@@ -28,6 +28,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     public int? ReformPhase {get;private set;}
     public bool SuccessorConflict {get;private set;}
     public int Admitted {get;private set;}
+    public Dictionary<string,string> International {get;private set;}=[];
     [TempData] public string? Message { get; set; }
     public Dictionary<string,CourseTeam> Club { get; private set; } = [];
     public async Task OnGetAsync(Guid? course, int? division, string? group, int? day, CancellationToken ct)
@@ -36,6 +37,13 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         Selected = Courses.FirstOrDefault(x => x.Id == course) ?? Courses.OrderByDescending(x=>x.Year).FirstOrDefault();
         if (Selected is null) return;
         var id = Selected.Id;
+        var edition=await db.FifpEditions.AsNoTracking().SingleOrDefaultAsync(e=>e.Kind=="clubs"&&e.Gender==Selected.Gender&&e.Year==Selected.Year+1,ct);
+        if(edition is not null)
+        {
+            var value=FifpService.Decode(edition);
+            if(value.DomesticCourses.GetValueOrDefault(Selected.Region)==id)
+                International=value.Tournaments.Where(t=>t.Key is "CL" or "IL" or "CO").SelectMany(kv=>kv.Value.Entrants.Where(t=>t.Region==Selected.Region).Select(t=>(t.Id,kv.Key))).ToDictionary(x=>x.Id,x=>x.Key);
+        }
         Teams = await db.Teams.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct);
         Club = Teams.ToDictionary(x=>x.TeamId);
         if(Selected.Region=="JHT"&&Selected.Gender==Gender.M)ReformPhase=JohtoRules.Phase(Teams);

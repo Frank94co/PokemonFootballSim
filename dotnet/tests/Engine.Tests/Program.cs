@@ -50,6 +50,8 @@ foreach(var f in Catalog.Federations)
         }
     }
 }
+var qualifiers=Enum.GetValues<Gender>().ToDictionary(g=>g,g=>new Dictionary<string,DomesticQualification>());
+var national=Enum.GetValues<Gender>().ToDictionary(g=>g,g=>new List<InternationalTeam>());
 // Close every circuit once; test the five Johto expansion boundaries and mature cycle.
 foreach(var f in Catalog.Federations)
 foreach(var gender in Enum.GetValues<Gender>())
@@ -59,6 +61,7 @@ foreach(var gender in Enum.GetValues<Gender>())
     for(int i=0;i<cycles;i++)
     {
         CourseService.Simulate(course);
+        if(i==0){qualifiers[gender][f.Code]=FifpService.Qualification(course);national[gender].AddRange(FifpService.NationalTeams(gender,new[]{course}));}
         var original=course.Teams.ToDictionary(t=>t.TeamId);
         var cupGroups=course.Fixtures.Where(f=>f.Division==0).GroupBy(f=>f.Group).ToArray();
         int expectedCups=f.Code switch{"GAL"=>gender==Gender.M?5:2,"KAL"=>4,"PAL"=>2,"ALO"=>gender==Gender.M?5:1,_=>1};
@@ -125,6 +128,33 @@ foreach(var gender in Enum.GetValues<Gender>())
         }
         course=next;
     }
+}
+foreach(var g in Enum.GetValues<Gender>())
+{
+    var edition=InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[]);
+    var expectedSize=g==Gender.M?32:24;
+    Check(edition.Tournaments.Values.All(t=>t.Entrants.Length==expectedSize),"Cupos FIFP");
+    Check(edition.Tournaments.Values.SelectMany(t=>t.Entrants).Select(t=>t.Id).Distinct().Count()==edition.Tournaments.Values.Sum(t=>t.Entrants.Length),"Exclusividad FIFP");
+    foreach(var t in edition.Tournaments.Values)
+    {
+        var teams=t.Entrants.ToDictionary(x=>x.Id);
+        Check(t.Groups.Values.All(group=>group.Select(id=>teams[id].Region).Distinct().Count()==group.Length),"Sorteo regional");
+        Check(t.Tables.Values.All(table=>table.All(r=>r.Played==6)),"Tabla grupos");
+        Check(t.Matches.Count(m=>m.Stage=="Final")==1&&teams.ContainsKey(t.Champion),"Final FIFP");
+        Check(t.Matches.All(m=>m.Report.Home.Starting.Count==11&&m.Report.Away.Starting.Count==11),"Fichas FIFP");
+    }
+    var serialized=JsonSerializer.Serialize(edition);
+    Check(serialized==JsonSerializer.Serialize(InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[])),"Semilla FIFP");
+    Check(JsonSerializer.Deserialize<InternationalEdition>(serialized)!.Tournaments.Count==edition.Tournaments.Count,"Archivo FIFP");
+    var later=InternationalEngine.Clubs(g,2028,2026,qualifiers[g],[edition]);
+    Check(later.Tournaments.Count>edition.Tournaments.Count,"Supercopa FIFP");
+    foreach(var kind in new[]{"worldcup","nations"})
+    {
+        var n=InternationalEngine.Nations(kind,g,2027,2026,national[g].ToArray(),[]);
+        Check(n.Tournaments.Values.All(t=>t.Matches.All(m=>m.Report.Home.Starting.Count==11&&m.Report.Away.Starting.Count==11)),"Selecciones FIFP");
+    }
+    if(Environment.GetEnvironmentVariable("PFS_FIFP_TEST_EXPORT") is {} path&&g==Gender.M)File.WriteAllText(path,serialized);
+    Console.WriteLine($"FIFP {g}: clubes 2027/2028, grupos, fichas y selecciones OK");
 }
 var forced=service.Create("JHT",Gender.M,2026,55);
 CourseService.Simulate(forced);
