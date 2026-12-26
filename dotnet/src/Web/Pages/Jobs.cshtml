@@ -1,0 +1,33 @@
+@page
+@model JobsModel
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+@if(Model.Selected?.Status is "queued" or "running"){<meta http-equiv="refresh" content="4">}
+<title>Simulación global y laboratorio · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Index">Federaciones regionales</a></div></header>
+<main class="shell">
+<h1>Simulación y laboratorio</h1>
+@if(Model.Message is not null){<p class="notice">@Model.Message</p>}
+<section class="panel">
+<h2>Simulación global</h2>
+<p>Completa las 18 ligas y copas, las ediciones internacionales correspondientes y prepara el curso siguiente. Las temporadas ya simuladas se conservan.</p>
+<form method="post" asp-page-handler="Global" class="filters"><label>Curso doméstico<input type="number" name="year" min="1900" max="9996" value="@Model.SuggestedYear" required></label><label>Semilla para nuevas ediciones<input type="number" name="seed" value="2026" required></label><button disabled="@Model.Active">Simular todas las regiones</button></form>
+<p class="muted">Si falta un curso intermedio, la ejecución se detiene. Las ventanas del año siguiente sólo se abren si los cursos están intactos.</p>
+</section>
+<section class="panel">
+<h2>Laboratorio aislado</h2><p>Simula una federación desde su catálogo inicial, sin tocar tu partida. Los informes se guardan y pueden descargarse aunque interrumpas la prueba.</p>
+<form method="post" asp-page-handler="Lab" class="filters"><label>Federación<select name="region">@foreach(var f in Catalog.Federations){<option value="@f.Code">@f.Name</option>}</select></label><label>Rama<select name="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label><label>Año inicial<input type="number" name="year" value="2026" min="1900" max="9948" required></label><label>Temporadas<input type="number" name="seasons" value="25" min="1" max="50" required></label><label>Repeticiones<input type="number" name="runs" value="1" min="1" max="4" required></label><label>Semilla inicial<input type="number" name="seed" value="2026" required></label><button disabled="@Model.Active">Iniciar laboratorio</button></form>
+<p class="muted">Cada repetición usa la semilla anterior + 1. Este laboratorio regional no ejecuta mercados interregionales ni la FIFP. Los datos financieros, retiros y movimientos se toman al cierre de cada curso.</p>
+</section>
+@if(Model.Windows.Count>0){<section class="panel"><h2>Ventanas archivadas</h2><div class="table-scroll"><table><thead><tr><th>Temporada</th><th>Ventana</th><th>Resultado</th></tr></thead><tbody>@foreach(var w in Model.Windows){<tr><td>@w.Year</td><td>@(w.Kind=="institutions"?"Instituciones":w.Kind=="M"?"Mercado masculino":"Mercado femenino")</td><td>@w.Detail</td></tr>}</tbody></table></div></section>}
+@if(Model.Jobs.Count>0){<section class="panel"><h2>Ejecuciones</h2><div class="table-scroll"><table><thead><tr><th>Inicio UTC</th><th>Tipo</th><th>Estado</th><th>Progreso</th></tr></thead><tbody>@foreach(var j in Model.Jobs){<tr class="@(j.Id==Model.Selected?.Id?"champion":"")"><td><a asp-route-id="@j.Id">@j.CreatedUtc.ToString("yyyy-MM-dd HH:mm")</a></td><td>@(j.Kind=="lab"?"Laboratorio":"Global")</td><td>@JobsModel.StatusName(j.Status)</td><td>@j.Done / @j.Total</td></tr>}</tbody></table></div></section>}
+@if(Model.Selected is {} s){
+<section class="panel"><div class="heading"><h2>@(s.Kind=="lab"?"Laboratorio":"Simulación global") · @JobsModel.StatusName(s.Status)</h2><span class="status">@s.Done / @s.Total</span></div>
+<progress class="job-progress" value="@s.Done" max="@Math.Max(1,s.Total)"></progress><p>@s.Phase</p>
+@if(s.Error is not null){<p class="notice">@s.Error</p>}
+@if(s.Status is "queued" or "running"){<form method="post" asp-page-handler="Cancel"><input type="hidden" name="id" value="@s.Id"><button disabled="@s.CancelRequested">@(s.CancelRequested?"Cancelación solicitada":"Cancelar después del paso actual")</button></form>}
+<div class="season-actions"><a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="json">Descargar informe JSON</a>@if(s.Kind=="lab"&&s.Report is not null){<a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="csv">Descargar CSV</a><a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="categories">Descargar categorías CSV</a>}</div>
+<details><summary>Registro de ejecución</summary><pre class="job-log">@s.Log</pre></details>
+@if(Model.Lab is {} lab){@foreach(var r in lab.Runs){<h3>Semilla @r.Seed · @r.Seasons.Count cursos</h3><div class="table-scroll"><table><thead><tr><th>Año</th><th>Clubes</th><th>Partidos</th><th>Media</th><th>Saldo</th><th>Deuda</th><th>Vulnerables</th><th>Intervenidos</th><th>Retiros</th><th>Traspasos</th><th>Cesiones</th><th>Refundaciones</th><th>Campeón(es)</th></tr></thead><tbody>@foreach(var y in r.Seasons){<tr><td>@y.Year</td><td>@y.Clubs</td><td>@y.Matches</td><td>@y.AverageOverall.ToString("0.0")</td><td>@y.Cash.ToString("N0")</td><td>@y.Debt.ToString("N0")</td><td>@y.Vulnerable</td><td>@y.Intervention</td><td>@y.Retirements</td><td>@y.Transfers</td><td>@y.Loans</td><td>@y.Dissolutions</td><td>@string.Join(" / ",y.Champions)</td></tr>}</tbody></table></div>}}
+</section>}
+</main></body></html>

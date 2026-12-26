@@ -17,6 +17,10 @@ public sealed class ManagementModel(FootballDb db,ICourseStore store):PageModel
     public CourseTeam? Team {get;private set;}
     public List<Player> Players {get;private set;}=[];
     public Dictionary<string,string> Names {get;private set;}=[];
+    public List<InstitutionSection> Sections {get;private set;}=[];
+    public bool InstitutionReviewed {get;private set;}
+    public bool OppositePresent {get;private set;}
+    public sealed record InstitutionSection(string TeamId,string Name,Gender Gender,long Cash,long Debt,string Status);
     public long Payroll(string team)
     {
         if(State is null)return 0;
@@ -38,8 +42,29 @@ public sealed class ManagementModel(FootballDb db,ICourseStore store):PageModel
         foreach(var a in State.Accounts.Values)Names.TryAdd(a.TeamId,a.TeamName);
         Division=division.HasValue&&Teams.Any(t=>t.Division==division.Value)?division.Value:0;
         Club=club??"";Movement=movement??"";Team=Teams.FirstOrDefault(t=>t.TeamId==Club);
+        var externalIds=State.Movements.SelectMany(m=>new[]{m.From,m.To}).OfType<string>().Where(x=>!Names.ContainsKey(x)).Distinct().ToArray();
+        if(externalIds.Length>0)
+        {
+            var external=await db.Teams.AsNoTracking().Where(t=>externalIds.Contains(t.TeamId)&&db.Courses.Any(c=>c.Id==t.CourseId&&c.Year==Selected.Year)).Select(t=>new{t.TeamId,t.Name}).Distinct().ToListAsync(ct);
+            foreach(var t in external)Names.TryAdd(t.TeamId,t.Name);
+        }
         if(Team is not null)
         {
+            var institution=Team.InstitutionId;
+            foreach(var section in Teams.Where(t=>t.InstitutionId==institution))
+            {
+                var f=State.Funds[section.TeamId];Sections.Add(new(section.TeamId,section.Name,Selected.Gender,f.Balance,f.Debt,f.Status));
+            }
+            var other=await db.Courses.AsNoTracking().Where(c=>c.Region==Selected.Region&&c.Year==Selected.Year&&c.Gender!=Selected.Gender)
+                .Include(c=>c.Teams.Where(t=>t.InstitutionId==institution)).AsSplitQuery().SingleOrDefaultAsync(ct);
+            OppositePresent=other?.ManagementJson is not null;
+            if(OppositePresent&&other is not null)
+            {
+                var os=ManagementEngine.Read(other);
+                foreach(var section in other.Teams)
+                    if(os.Funds.TryGetValue(section.TeamId,out var f))Sections.Add(new(section.TeamId,section.Name,other.Gender,f.Balance,f.Debt,f.Status));
+            }
+            InstitutionReviewed=await db.WorldWindows.AnyAsync(w=>w.Year==Selected.Year&&w.Kind=="institutions",ct);
             var owned=State.Contracts.Values.Where(c=>c.OwnerId==Club).Select(c=>c.PlayerId).ToArray();
             Players=await db.Players.AsNoTracking().Where(p=>p.CourseId==id&&(p.TeamId==Club||owned.Contains(p.Id))).OrderBy(p=>p.Position).ThenByDescending(p=>p.Overall).ToListAsync(ct);
         }

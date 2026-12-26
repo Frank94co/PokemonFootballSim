@@ -63,6 +63,10 @@ public sealed class AnnualAccount
     public long Severance {get;set;}
     public long TransfersIn {get;set;}
     public long TransfersOut {get;set;}
+    public long ForeignTransfersIn {get;set;}
+    public long ForeignTransfersOut {get;set;}
+    public long InternalIn {get;set;}
+    public long InternalOut {get;set;}
     public long Borrowing {get;set;}
     public long Principal {get;set;}
     public long Interest {get;set;}
@@ -72,8 +76,8 @@ public sealed class AnnualAccount
     public long Closing {get;set;}
     public long ClosingDebt {get;set;}
     public long Recurring=>Gate+TV+Sponsors+Commercial;
-    public long Income=>Recurring+Prizes+International+TransfersIn;
-    public long Expenses=>Wages+Operations+Facilities+Travel+Academy+Severance+TransfersOut+Interest+CapitalExpenditure;
+    public long Income=>Recurring+Prizes+International+TransfersIn+ForeignTransfersIn;
+    public long Expenses=>Wages+Operations+Facilities+Travel+Academy+Severance+TransfersOut+ForeignTransfersOut+Interest+CapitalExpenditure;
     public long Result=>Income-Expenses;
-    public long CalculatedClosing=>Opening+Result+Borrowing-Principal+OwnerFunding-Dividends;
+    public long CalculatedClosing=>Opening+Result+Borrowing-Principal+OwnerFunding-Dividends+InternalIn-InternalOut;
 }

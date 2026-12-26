@@ -75,15 +75,17 @@ public sealed class FifpService(IFifpStore store)
     public static InternationalTeam[] NationalTeams(Gender g,IEnumerable<Course> courses)
     {
         var order=InternationalEngine.InitialNations(g).SelectMany(x=>x).ToArray();
-        return courses.Select(c=>
+        var all=courses.ToArray();
+        var byNationality=all.SelectMany(c=>c.Players.Select(p=>(Player:p,Nation:WorldMarket.Nation(p,c.Region)))).ToLookup(p=>p.Nation,p=>p.Player);
+        return all.Select(c=>
         {
-            // Until player nationality and transfers exist, home federation is the proxy.
-            var pool=c.Players;var squad=new List<Player>();
+            // Nationality is independent of registration; legacy IDs retain their federation of origin.
+            var pool=byNationality[c.Region];var squad=new List<Player>();
             foreach(var (pos,n) in new[]{(Position.GK,3),(Position.DEF,8),(Position.MID,8),(Position.FWD,4)})
             {
                 var best=pool.Where(p=>p.Position==pos).OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(n).ToArray();
                 if(best.Length!=n)throw new InvalidOperationException($"{c.Region}: convocatoria insuficiente.");
-                foreach(var p in best)squad.Add(new Player{Id=p.Id,TeamId=p.TeamId,CourseId=p.CourseId,Number=squad.Count+1,FirstName=p.FirstName,LastName=p.LastName,Position=p.Position,BirthYear=p.BirthYear,Overall=p.Overall});
+                foreach(var p in best)squad.Add(new Player{Id=p.Id,TeamId=p.TeamId,CourseId=p.CourseId,Number=squad.Count+1,FirstName=p.FirstName,LastName=p.LastName,Nationality=WorldMarket.Nation(p,c.Region),Position=p.Position,BirthYear=p.BirthYear,Overall=p.Overall});
             }
             int rank=Array.IndexOf(order,c.Region);double baseline=rank<8?99-rank*4:60;
             double attack=squad.Where(p=>p.Position is Position.MID or Position.FWD).Take(6).Average(p=>p.Overall);

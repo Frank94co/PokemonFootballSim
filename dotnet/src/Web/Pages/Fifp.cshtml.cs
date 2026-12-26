@@ -6,7 +6,7 @@ using PokemonFootballSim.Domain;
 using PokemonFootballSim.Engine;
 
 namespace PokemonFootballSim.Web.Pages;
-public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore domestic):PageModel
+public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore domestic,PokemonFootballSim.Infrastructure.FootballDb db):PageModel
 {
     [TempData] public string? Message {get;set;}
     public IReadOnlyList<FifpSummary> Editions {get;private set;}=[];
@@ -19,12 +19,14 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
     public InternationalGame? Match {get;private set;}
     public InternationalTeam? Club {get;private set;}
     public Dictionary<string,InternationalTeam> Teams {get;private set;}=[];
+    public int GlobalYear {get;private set;}=2026;
     public int DefaultYear {get;private set;}=2027;
     public static string KindName(string k)=>k switch{"clubs"=>"Clubes","worldcup"=>"Mundial","nations"=>"Liga de Naciones",_=>k};
     public static string RegionName(string r)=>Catalog.Federations.FirstOrDefault(f=>f.Code==r)?.Name??r;
     public async Task<IActionResult> OnGetAsync(Guid? id,string? tournament,string? stage,string? group,int? match,string? club,CancellationToken ct)
     {
         Domestic=await domestic.List(ct);
+        GlobalYear=Domestic.GroupBy(c=>(c.Region,c.Gender)).Select(g=>g.Max(c=>c.Year)).DefaultIfEmpty(2026).Min();
         DefaultYear=Domestic.Where(c=>c.Status==CourseStatus.Completed).Select(c=>c.Year+1).DefaultIfEmpty(2027).Max();
         Editions=await store.List(ct);
         var selected=Editions.FirstOrDefault(e=>e.Id==id)??Editions.FirstOrDefault();
@@ -44,6 +46,7 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
     {
         try
         {
+            if(await db.SimulationJobs.AnyAsync(j=>j.Kind=="global"&&(j.Status=="queued"||j.Status=="running"),ct))throw new InvalidOperationException("Hay una simulación global activa.");
             if(!ModelState.IsValid)throw new InvalidOperationException("Parámetros inválidos.");
             var edition=await service.Run(kind,gender,year,seed,ct);
             Message="Edición archivada. Los resultados domésticos no se han modificado.";

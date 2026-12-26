@@ -6,6 +6,8 @@ namespace PokemonFootballSim.Infrastructure;
 
 public sealed class FootballDb(DbContextOptions<FootballDb> options) : DbContext(options)
 {
+    public DbSet<SimulationJob> SimulationJobs=>Set<SimulationJob>();
+    public DbSet<WorldWindow> WorldWindows=>Set<WorldWindow>();
     public DbSet<FifpEdition> FifpEditions => Set<FifpEdition>();
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<CourseTeam> Teams => Set<CourseTeam>();
@@ -15,6 +17,10 @@ public sealed class FootballDb(DbContextOptions<FootballDb> options) : DbContext
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<SimulationJob>().HasKey(x=>x.Id);
+        b.Entity<WorldWindow>().HasKey(x=>new{x.Year,x.Kind});
+        b.Entity<WorldWindow>().Property(x=>x.Kind).HasMaxLength(20);
+        b.Entity<Course>().Property(x=>x.Revision).IsConcurrencyToken().HasDefaultValue(0);
         b.Entity<FifpEdition>().HasKey(x=>x.Id);
         b.Entity<FifpEdition>().Property(x=>x.Kind).HasMaxLength(16);
         b.Entity<FifpEdition>().HasIndex(x=>new{x.Kind,x.Gender,x.Year}).IsUnique();
@@ -53,8 +59,12 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
     public Task<Course?> Find(string region,Gender gender,int year,CancellationToken ct)=>
         Complete.SingleOrDefaultAsync(c=>c.Region==region&&c.Gender==gender&&c.Year==year,ct);
     public Task<Course?> Load(Guid id,CancellationToken ct)=>Complete.SingleOrDefaultAsync(c=>c.Id==id,ct);
-    public async Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct)=>await db.FifpEditions.AsNoTracking().Where(e=>e.Kind=="clubs"&&e.Gender==gender&&e.Year<year).OrderBy(e=>e.Year).ToListAsync(ct);
-    public Task<Course?> LoadForExpansion(string region,Gender gender,int year,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).Where(c=>c.Region==region&&c.Gender==gender&&c.Year<=year).OrderByDescending(c=>c.Year).FirstOrDefaultAsync(ct);
+    public async Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct,IReadOnlyCollection<Guid>? paid=null)
+    {
+        var ids=paid?.ToArray()??[];
+        return await db.FifpEditions.AsNoTracking().Where(e=>e.Kind=="clubs"&&e.Gender==gender&&e.Year<year&&!ids.Contains(e.Id)).OrderBy(e=>e.Year).ToListAsync(ct);
+    }
+    public Task<Course?> LoadForExpansion(string region,Gender gender,int year,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).AsSplitQuery().Where(c=>c.Region==region&&c.Gender==gender&&c.Year<=year).OrderByDescending(c=>c.Year).FirstOrDefaultAsync(ct);
     public Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).Include(c=>c.Table)
         .Include(c=>c.Fixtures.Where(f=>f.Division==0&&f.Stage=="Final")).AsSplitQuery().SingleOrDefaultAsync(c=>c.Id==id,ct);
     public async Task Add(Course course,CancellationToken ct)

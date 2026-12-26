@@ -75,8 +75,10 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         Day=day.HasValue&&Days.Contains(day.Value)?day.Value:Days.FirstOrDefault();
         Fixtures=await matches.Where(x=>x.Matchday==Day).OrderBy(x=>x.Sequence).ToListAsync(ct);
     }
+    private Task<bool> GlobalActive(CancellationToken ct)=>db.SimulationJobs.AnyAsync(j=>j.Kind=="global"&&(j.Status=="queued"||j.Status=="running"),ct);
     public async Task<IActionResult> OnPostInitializeAsync(string region,Gender gender,int year,int seed,CancellationToken ct)
     {
+        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage();}
         if(!ModelState.IsValid || !Enum.IsDefined(gender)) { Message="Parámetros incorrectos."; return RedirectToPage(); }
         try { var course=await service.Initialize(region,gender,year,seed,ct); return RedirectToPage(new{course=course.Id}); }
         catch(Exception ex) when(ex is ArgumentException or InvalidOperationException or DbUpdateException)
@@ -84,6 +86,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     }
     public async Task<IActionResult> OnPostAdvanceAsync(Guid course,CancellationToken ct)
     {
+        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage(new{course});}
         try
         {
             var next=await service.Advance(course,ct);
@@ -95,6 +98,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     }
     public async Task<IActionResult> OnPostSimulateAsync(Guid course,CancellationToken ct)
     {
+        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage(new{course});}
         try { await service.Run(course,ct); Message="Simulación finalizada."; }
         catch(DbUpdateConcurrencyException) { Message="El curso ya se ha actualizado en otra sesión."; }
         catch(KeyNotFoundException) { Message="Curso no encontrado."; }

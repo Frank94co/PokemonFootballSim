@@ -152,7 +152,7 @@ public static class ManagementEngine
         var priorAgents=old.FreeAgents.Where(p=>next.Year-p.Player.BirthYear<35&&next.Year-p.ReleasedYear<=3).OrderBy(p=>p.Player.Id,StringComparer.Ordinal).ToList();
         var loanById=old.Loans.ToDictionary(l=>l.PlayerId);
         void Log(Player p,string kind,string? from,string? to,long fee=0)=>state.Movements.Add(new(p.Id,p.FirstName+" "+p.LastName,kind,from,to,fee));
-        static Player Copy(Player p,Guid id,string team,int number,double overall)=>new(){CourseId=id,Id=p.Id,TeamId=team,Number=number,FirstName=p.FirstName,LastName=p.LastName,BirthYear=p.BirthYear,Position=p.Position,Overall=overall};
+        static Player Copy(Player p,Guid id,string team,int number,double overall)=>new(){CourseId=id,Id=p.Id,TeamId=team,Number=number,FirstName=p.FirstName,LastName=p.LastName,Nationality=p.Nationality,BirthYear=p.BirthYear,Position=p.Position,Overall=overall};
         void Release(Player p,string reason,string owner)
         {
             state.Contracts.Remove(p.Id);traded.Add(p.Id);
@@ -195,7 +195,7 @@ public static class ManagementEngine
             p.TeamId=t.TeamId;p.CourseId=next.Id;p.Number=Number(rosters[t.TeamId]);
             var c=Sign(next,t,p,state.Funds[t.TeamId]);state.Contracts[p.Id]=c;runningWages[t.TeamId]+=c.Wage;rosters[t.TeamId].Add(p);traded.Add(p.Id);Log(p,kind,from,t.TeamId);
         }
-        void Graduate(CourseTeam t,AcademyPlayer a)=>Add(t,new Player{Id=a.Id,FirstName=a.FirstName,LastName=a.LastName,Position=a.Position,BirthYear=a.BirthYear,Overall=a.Overall},"Cantera");
+        void Graduate(CourseTeam t,AcademyPlayer a)=>Add(t,new Player{Id=a.Id,FirstName=a.FirstName,LastName=a.LastName,Nationality=next.Region,Position=a.Position,BirthYear=a.BirthYear,Overall=a.Overall},"Cantera");
         bool Recruitable(CourseTeam t)=>t.ParentId is null&&state.Funds[t.TeamId].Status=="Solvente"&&!(next.Region=="PAL"&&t.Name.StartsWith("Athletic Club Hozkailu",StringComparison.Ordinal));
         void Fill(CourseTeam t,Position pos)
         {
@@ -228,7 +228,7 @@ public static class ManagementEngine
                 else
                 {
                     // Graduates can enter the free-agent pool rather than terminate their career.
-                    var p=new Player{CourseId=next.Id,Id=a.Id,FirstName=a.FirstName,LastName=a.LastName,Position=a.Position,BirthYear=a.BirthYear,Overall=a.Overall};
+                    var p=new Player{CourseId=next.Id,Id=a.Id,FirstName=a.FirstName,LastName=a.LastName,Nationality=next.Region,Position=a.Position,BirthYear=a.BirthYear,Overall=a.Overall};
                     free.Add(new(p,next.Year,t.TeamId));Log(p,"Canterano liberado",t.TeamId,null);
                 }
             }

@@ -9,7 +9,7 @@ public interface ICourseStore
     Task<Course?> Find(string region, Gender gender, int year, CancellationToken ct);
     Task<Course?> Load(Guid id, CancellationToken ct);
     Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>Load(id,ct);
-    Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct)=>Task.FromResult<IReadOnlyList<FifpEdition>>([]);
+    Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct,IReadOnlyCollection<Guid>? paid=null)=>Task.FromResult<IReadOnlyList<FifpEdition>>([]);
     Task<Course?> LoadForExpansion(string region,Gender gender,int year,CancellationToken ct)=>Find(region,gender,year,ct);
     Task Add(Course course, CancellationToken ct);
     Task Save(CancellationToken ct);
@@ -63,7 +63,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             }while(!used.Add(first+" "+last));
             var overall=Math.Clamp(t.Attack-(Positions[i]==Position.FWD?0:Positions[i]==Position.MID?4:8)
                 -(i<11?0:rng.Next(3,11))+rng.Normal()*5,20,97);
-            course.Players.Add(new Player{CourseId=course.Id,Id=$"{t.TeamId}:{i+1:00}",TeamId=t.TeamId,FirstName=first,LastName=last,
+            course.Players.Add(new Player{CourseId=course.Id,Id=$"{t.TeamId}:{i+1:00}",TeamId=t.TeamId,FirstName=first,LastName=last,Nationality=course.Region,
                 Position=Positions[i],Number=i+1,BirthYear=course.Year-rng.Next(18,35),Overall=Math.Round(overall,1)});
         }
     }
@@ -105,7 +105,8 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             throw new InvalidOperationException("Ya existe un curso independiente para ese año. No se sobrescribirá.");
         }
         Course? related=await store.LoadForExpansion(previous.Region,previous.Gender==Gender.M?Gender.F:Gender.M,previous.Year,ct);
-        var international=await store.InternationalToSettle(previous.Gender,previous.Year,ct);
+        var paid=previous.ManagementJson is null?Array.Empty<Guid>():ManagementEngine.Read(previous).SettledInternationalEditions.ToArray();
+        var international=await store.InternationalToSettle(previous.Gender,previous.Year,ct,paid);
         var course=Next(previous,ct,related,international);
         await store.Add(course,ct); // EF persists the successor and prior playoffs in one transaction
         return course;

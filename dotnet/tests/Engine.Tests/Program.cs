@@ -50,6 +50,7 @@ foreach(var f in Catalog.Federations)
         }
     }
 }
+var worldReady=new List<Course>();
 var qualifiers=Enum.GetValues<Gender>().ToDictionary(g=>g,g=>new Dictionary<string,DomesticQualification>());
 var national=Enum.GetValues<Gender>().ToDictionary(g=>g,g=>new List<InternationalTeam>());
 // Close every circuit once; test the five Johto expansion boundaries and mature cycle.
@@ -104,6 +105,9 @@ foreach(var gender in Enum.GetValues<Gender>())
         var next=service.Next(course);
         Check(next.PreviousCourseId==course.Id&&next.Year==course.Year+1,"Linaje");
         var management=ManagementEngine.Read(next);
+        if(i==0)worldReady.Add(new Course{Id=next.Id,Region=next.Region,Gender=next.Gender,Year=next.Year,Seed=next.Seed,Status=next.Status,ManagementJson=next.ManagementJson,
+            Teams=JsonSerializer.Deserialize<List<CourseTeam>>(JsonSerializer.Serialize(next.Teams))!,
+            Players=JsonSerializer.Deserialize<List<Player>>(JsonSerializer.Serialize(next.Players))!});
         ManagementEngine.Validate(next,management);
         Check(course.ManagementJson==oldManagement&&JsonSerializer.Serialize(course.Players)==oldPlayerJson,"Archivo plantilla");
         Check(management.Accounts.Values.All(a=>a.Closing==a.CalculatedClosing&&a.ClosingDebt==a.OpeningDebt+a.Borrowing-a.Principal),"Contabilidad");
@@ -139,6 +143,31 @@ foreach(var gender in Enum.GetValues<Gender>())
         course=next;
     }
 }
+// A coordinated ready window with both genders. Force an illustrative inter-section liquidity shortage.
+var paired=worldReady.SelectMany(c=>c.Teams.Select(t=>(Course:c,Team:t))).GroupBy(x=>(x.Course.Region,x.Team.InstitutionId)).First(g=>g.Count()>1).Take(2).ToArray();
+var donor=paired[0];var receiver=paired[1];
+var ds=ManagementEngine.Read(donor.Course);var rs=donor.Course.Id==receiver.Course.Id?ds:ManagementEngine.Read(receiver.Course);
+var df=ds.Funds[donor.Team.TeamId];var rf=rs.Funds[receiver.Team.TeamId];
+var da=ds.Accounts[donor.Team.TeamId];var ra=rs.Accounts[receiver.Team.TeamId];
+df.Status="Solvente";df.Debt=0;df.Balance=Math.Max(df.CashReserve*4,df.PayrollLimit*3)+100000;da.Opening+=df.Balance-da.Closing;da.Closing=da.CalculatedClosing;
+rf.Balance=-10000;ra.Opening+=rf.Balance-ra.Closing;ra.Closing=ra.CalculatedClosing;
+donor.Course.ManagementJson=ManagementEngine.Write(ds);receiver.Course.ManagementJson=ManagementEngine.Write(rs);
+var review=WorldMarket.Consolidate(worldReady,2027);
+Check(review.Reviews>0&&review.Volume>=10000,"Apoyo institucional");
+Check(ManagementEngine.Read(receiver.Course).Funds[receiver.Team.TeamId].Balance==0,"Tesorería interna");
+foreach(var g in Enum.GetValues<Gender>())
+{
+    var group=worldReady.Where(c=>c.Gender==g).ToArray();
+    var ids=group.SelectMany(c=>c.Players).Count();
+    var market=WorldMarket.Run(group,2027,g,catalog.LoadNames());
+    Check(group.Sum(c=>c.Players.Count)==ids,"Mercado conserva registros");
+    Check(market.Transfers+market.FreeSignings>0,"Mercado internacional no vacío");
+    foreach(var c in group)ManagementEngine.Validate(c,ManagementEngine.Read(c));
+    var squad=FifpService.NationalTeams(g,group);
+    Check(squad.All(t=>t.Squad.All(p=>WorldMarket.Nation(p,t.Region)==t.Region)),"Selecciones por nacionalidad");
+    Console.WriteLine($"Mercado {g}: {market.Transfers} pagados, {market.FreeSignings} libres, {market.Volume} créditos.");
+}
+Console.WriteLine($"Consolidación: {review.Reviews} instituciones, {review.Volume} créditos.");
 foreach(var g in Enum.GetValues<Gender>())
 {
     var edition=InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[]);

@@ -1,0 +1,83 @@
+using System.Data;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using PokemonFootballSim.Application;
+using PokemonFootballSim.Domain;
+using PokemonFootballSim.Infrastructure;
+
+namespace PokemonFootballSim.Web.Pages;
+public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp):PageModel
+{
+    [TempData]public string? Message {get;set;}
+    public List<SimulationJob> Jobs {get;private set;}=[];
+    public SimulationJob? Selected {get;private set;}
+    public LabReport? Lab {get;private set;}
+    public List<WorldWindow> Windows {get;private set;}=[];
+    public int SuggestedYear {get;private set;}=2026;
+    public bool Active=>Jobs.Any(j=>j.Status is "queued" or "running");
+    public static string StatusName(string s)=>s switch{"queued"=>"En cola","running"=>"En curso","completed"=>"Completado","failed"=>"Error","cancelled"=>"Cancelado","interrupted"=>"Interrumpido",_=>s};
+    public async Task OnGetAsync(Guid? id,CancellationToken ct)
+    {
+        var all=await courses.List(ct);
+        SuggestedYear=all.GroupBy(c=>(c.Region,c.Gender)).Select(g=>g.Max(c=>c.Year)).DefaultIfEmpty(2026).Min();
+        Windows=await db.WorldWindows.AsNoTracking().OrderByDescending(w=>w.Year).ThenBy(w=>w.Kind).Take(9).ToListAsync(ct);
+        Jobs=await db.SimulationJobs.AsNoTracking().OrderByDescending(j=>j.CreatedUtc).Take(30).ToListAsync(ct);
+        Selected=id.HasValue?await db.SimulationJobs.AsNoTracking().SingleOrDefaultAsync(j=>j.Id==id,ct):Jobs.FirstOrDefault();
+        if(Selected?.Kind=="lab"&&Selected.Report is { } report)Lab=JsonSerializer.Deserialize<LabReport>(report);
+    }
+    public Task<IActionResult> OnPostGlobalAsync(int year,int seed,CancellationToken ct)=>Enqueue("global",new(year,seed),ct);
+    public Task<IActionResult> OnPostLabAsync(string region,Gender gender,int year,int seed,int seasons,int runs,CancellationToken ct)=>Enqueue("lab",new(year,seed,region,gender,seasons,runs),ct);
+    private async Task<IActionResult> Enqueue(string kind,JobOptions o,CancellationToken ct)
+    {
+        try
+        {
+            if(!ModelState.IsValid)throw new InvalidOperationException("Configuración inválida.");
+            if(kind=="lab")LabRunner.Validate(o);
+            else
+            {
+                if(o.Year is <1900 or >9996)throw new InvalidOperationException("Año no válido.");
+                GlobalRunner.Preflight(await courses.List(ct),o.Year);
+                GlobalRunner.Plan(await fifp.List(ct),o.Year+1);
+            }
+            await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+            if(await db.SimulationJobs.AnyAsync(j=>j.Status=="queued"||j.Status=="running",ct))throw new InvalidOperationException("Hay una ejecución activa. Espera a que finalice o cancélala.");
+            var job=new SimulationJob{Id=Guid.NewGuid(),Kind=kind,Config=JsonSerializer.Serialize(o),CreatedUtc=DateTime.UtcNow,Phase="Esperando al trabajador"};
+            db.SimulationJobs.Add(job);await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);
+            return RedirectToPage(new{id=job.Id});
+        }
+        catch(Exception ex) when(ex is InvalidOperationException or DbUpdateException){Message=ex.Message;return RedirectToPage();}
+    }
+    public async Task<IActionResult> OnPostCancelAsync(Guid id,CancellationToken ct)
+    {
+        var j=await db.SimulationJobs.FindAsync([id],ct);if(j is null)return NotFound();
+        if(j.Status=="queued"){j.Status="cancelled";j.FinishedUtc=DateTime.UtcNow;j.CancelRequested=true;}
+        else if(j.Status=="running")j.CancelRequested=true;
+        await db.SaveChangesAsync(ct);return RedirectToPage(new{id});
+    }
+    public async Task<IActionResult> OnGetDownloadAsync(Guid id,string format="json",CancellationToken ct=default)
+    {
+        var job=await db.SimulationJobs.AsNoTracking().SingleOrDefaultAsync(j=>j.Id==id,ct);if(job is null)return NotFound();
+        if(format=="categories"&&job.Kind=="lab"&&job.Report is not null)
+        {
+            var report=JsonSerializer.Deserialize<LabReport>(job.Report)!;
+            var sb=new StringBuilder("seed,year,division,clubs,players,matches,goals,overall,cash,debt,promotions,relegations,dissolutions\r\n");
+            foreach(var r in report.Runs)foreach(var s in r.Seasons)foreach(var d in s.Categories??[])
+                sb.AppendLine(string.Join(",",new object[]{r.Seed,s.Year,d.Division,d.Clubs,d.Players,d.Matches,d.Goals,d.Overall.ToString(CultureInfo.InvariantCulture),d.Cash,d.Debt,d.Promotions,d.Relegations,d.Dissolutions}));
+            return File(Encoding.UTF8.GetBytes(sb.ToString()),"text/csv",$"categories-{id:N}.csv");
+        }
+        if(format=="csv"&&job.Kind=="lab"&&job.Report is not null)
+        {
+            var report=JsonSerializer.Deserialize<LabReport>(job.Report)!;
+            var sb=new StringBuilder("seed,year,clubs,players,matches,goals,overall,cash,debt,vulnerable,intervention,retirements,transfers,loans,dissolutions,admissions,champions\r\n");
+            foreach(var r in report.Runs)foreach(var s in r.Seasons)
+                sb.AppendLine(string.Join(",",new object[]{r.Seed,s.Year,s.Clubs,s.Players,s.Matches,s.Goals,s.AverageOverall.ToString(CultureInfo.InvariantCulture),s.Cash,s.Debt,s.Vulnerable,s.Intervention,s.Retirements,s.Transfers,s.Loans,s.Dissolutions,s.Admissions,"\""+string.Join(" / ",s.Champions).Replace("\"","\"\"")+"\""}));
+            return File(Encoding.UTF8.GetBytes(sb.ToString()),"text/csv",$"lab-{id:N}.csv");
+        }
+        var json=JsonSerializer.Serialize(new{config=JsonSerializer.Deserialize<JobOptions>(job.Config),job.Status,job.Phase,job.Done,job.Total,job.Error,job.Log,report=job.Report is null?(JsonElement?)null:JsonSerializer.Deserialize<JsonElement>(job.Report)},new JsonSerializerOptions{WriteIndented=true});
+        return File(Encoding.UTF8.GetBytes(json),"application/json",$"{job.Kind}-{id:N}.json");
+    }
+}

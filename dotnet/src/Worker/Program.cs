@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
 using PokemonFootballSim.Application;
 using PokemonFootballSim.Domain;
 using PokemonFootballSim.Infrastructure;
@@ -19,6 +20,8 @@ await host.Services.InitializeFootball();
 await using var scope=host.Services.CreateAsyncScope();
 var service=scope.ServiceProvider.GetRequiredService<CourseService>();
 var store=scope.ServiceProvider.GetRequiredService<ICourseStore>();
+var db=scope.ServiceProvider.GetRequiredService<FootballDb>();
+if(await db.SimulationJobs.AnyAsync(j=>j.Kind=="global"&&(j.Status=="queued"||j.Status=="running"))){Console.Error.WriteLine("Hay una simulación global activa. Cancélala o espera desde la web.");return 1;}
 try
 {
     string region=args[offset].ToUpperInvariant();

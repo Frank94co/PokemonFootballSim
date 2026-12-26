@@ -19,6 +19,7 @@ public sealed class Course
     public int Seed { get; set; }
     public Guid? PreviousCourseId { get; set; }
     public string? ManagementJson { get; set; }
+    public int Revision { get; set; }
     public CourseStatus Status { get; set; }
     public List<CourseTeam> Teams { get; set; } = [];
     public List<Player> Players { get; set; } = [];
@@ -50,6 +51,7 @@ public sealed class Player
     public string TeamId { get; set; } = "";
     public string FirstName { get; set; } = "";
     public string LastName { get; set; } = "";
+    public string? Nationality { get; set; }
     public Position Position { get; set; }
     public int Number { get; set; }
     public int BirthYear { get; set; }

@@ -7,6 +7,7 @@
 <header><div class="shell"><a href="/Fifp" class="brand">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
 <main class="shell">
 <h1>Competiciones regionales</h1>
+<a asp-page="/Jobs">Simulación global y laboratorio →</a>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
 <nav class="regions" aria-label="Federaciones">
 @foreach(var f in Catalog.Federations){<a style="--accent:@f.Color" href="#create" onclick="document.getElementById('region').value='@f.Code'">@f.Name</a>}

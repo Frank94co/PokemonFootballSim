@@ -7,3 +7,4 @@
 .negative{color:#ac2b35!important}.risk{color:#94600a!important}
 
 .management-page th:first-child,.management-page td:first-child{text-align:left}.management-page summary{cursor:pointer;padding:10px 0;font-weight:650}
+.job-progress{width:100%;height:18px;accent-color:#174a83}.job-log{max-height:320px;overflow:auto;white-space:pre-wrap;font:inherit;font-size:.85rem;background:#f1f5fa;padding:12px;border-radius:8px}
