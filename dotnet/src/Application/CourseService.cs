@@ -8,13 +8,15 @@ public interface ICourseStore
     Task<IReadOnlyList<CourseSummary>> List(CancellationToken ct);
     Task<Course?> Find(string region, Gender gender, int year, CancellationToken ct);
     Task<Course?> Load(Guid id, CancellationToken ct);
+    Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>Load(id,ct);
     Task Add(Course course, CancellationToken ct);
     Task Save(CancellationToken ct);
 }
-public sealed record CourseSummary(Guid Id,string Region,Gender Gender,int Year,int Seed,CourseStatus Status);
+public sealed record CourseSummary(Guid Id,string Region,Gender Gender,int Year,int Seed,CourseStatus Status,Guid? PreviousCourseId=null);
 
 public sealed class CourseService(Catalog catalog, ICourseStore store)
 {
+    private readonly Lazy<IReadOnlyDictionary<string,NamePool>> _names=new(catalog.LoadNames);
     private static readonly Position[] Positions =
     [Position.GK,Position.DEF,Position.DEF,Position.DEF,Position.DEF,Position.MID,Position.MID,Position.MID,Position.MID,
      Position.FWD,Position.FWD,Position.GK,Position.DEF,Position.DEF,Position.DEF,Position.MID,Position.MID,
@@ -26,41 +28,90 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         var initial = catalog.Load(region).Where(t => t.Gender == gender).ToArray();
         if (initial.Length == 0) throw new InvalidOperationException("No hay clubes en esta rama.");
         var course = new Course { Id=Guid.NewGuid(), Region=region, Gender=gender, Year=year, Seed=seed };
-        var names = catalog.LoadNames();
         foreach (var t in initial)
         {
-            course.Teams.Add(new CourseTeam { CourseId=course.Id,TeamId=t.Id,Name=t.Name,City=t.City,
-                InstitutionId=t.InstitutionId,ParentId=t.ParentId,CupEligible=t.CupEligible,
-                Division=t.Division,Group=t.Group,Attack=t.Attack,Defense=t.Defense });
-            course.Table.Add(new Standing { CourseId=course.Id,TeamId=t.Id,Division=t.Division,Group=t.Group });
-            var rng = new RandomSource($"roster:{seed}:{year}:{t.Id}");
-            var used = new HashSet<string>();
-            for (var i=0;i<Positions.Length;i++)
-            {
-                var pool = names[region == "ALO" && rng.NextDouble() >= .8 ? "TES" : region];
-                string first,last;
-                do
-                {
-                    first=rng.Pick(gender==Gender.M?pool.Male:pool.Female);
-                    last=rng.Pick(pool.Surnames);
-                    if(region=="PAL"&&rng.NextDouble()<.35)
-                    {
-                        var second=rng.Pick(pool.Surnames);
-                        if(second!=last)last+=" "+second;
-                    }
-                } while(!used.Add(first+" "+last));
-                var overall = Math.Clamp(t.Attack - (Positions[i]==Position.FWD?0:Positions[i]==Position.MID?4:8)
-                    - (i<11?0:rng.Next(3,11)) + rng.Normal()*5, 20,97);
-                course.Players.Add(new Player { CourseId=course.Id,Id=$"{t.Id}:{i+1:00}",TeamId=t.Id,
-                    FirstName=first, LastName=last, Position=Positions[i], Number=i+1,
-                    BirthYear=year-rng.Next(18,35), Overall=Math.Round(overall,1) });
-            }
+            var team=new CourseTeam { CourseId=course.Id,TeamId=t.Id,Name=t.Name,City=t.City,
+                InstitutionId=t.InstitutionId,ParentId=t.ParentId,CupEligible=t.CupEligible,Territory=t.Territory,Side=t.Side,
+                Division=t.Division,Group=t.Group,Attack=t.Attack,Defense=t.Defense };
+            course.Teams.Add(team);
+            GenerateSquad(course,team);
         }
-        foreach (var group in course.Teams.GroupBy(t => (t.Division,t.Group)).OrderBy(g => g.Key.Division).ThenBy(g => g.Key.Group))
+        Schedule(course);
+        return course;
+    }
+
+    private void GenerateSquad(Course course,CourseTeam t)
+    {
+        var names=_names.Value;
+        var rng=new RandomSource($"roster:{course.Seed}:{course.Year}:{t.TeamId}");
+        var used=new HashSet<string>();
+        for(var i=0;i<Positions.Length;i++)
         {
-            var legs = region=="JHT" && (gender==Gender.F || group.Key.Division<=4) ? 4 : 2;
-            course.Fixtures.AddRange(Fixtures.RoundRobin(course.Id,group.ToArray(),legs,sequenceOffset:course.Fixtures.Count));
+            var pool=names[course.Region=="ALO"&&rng.NextDouble()>=.8?"TES":course.Region];
+            string first,last;
+            do
+            {
+                first=rng.Pick(course.Gender==Gender.M?pool.Male:pool.Female);
+                last=rng.Pick(pool.Surnames);
+                if(course.Region=="PAL"&&rng.NextDouble()<.35)
+                {
+                    var second=rng.Pick(pool.Surnames);if(second!=last)last+=" "+second;
+                }
+            }while(!used.Add(first+" "+last));
+            var overall=Math.Clamp(t.Attack-(Positions[i]==Position.FWD?0:Positions[i]==Position.MID?4:8)
+                -(i<11?0:rng.Next(3,11))+rng.Normal()*5,20,97);
+            course.Players.Add(new Player{CourseId=course.Id,Id=$"{t.TeamId}:{i+1:00}",TeamId=t.TeamId,FirstName=first,LastName=last,
+                Position=Positions[i],Number=i+1,BirthYear=course.Year-rng.Next(18,35),Overall=Math.Round(overall,1)});
         }
+    }
+    private static (int Legs,bool Split) Format(Course course,int division)
+    {
+        if(course.Region!="JHT")return (2,false);
+        if(course.Gender==Gender.F)return (4,false);
+        return JohtoRules.Format(JohtoRules.Phase(course.Teams),division);
+    }
+    private static void Schedule(Course course)
+    {
+        foreach(var t in course.Teams)course.Table.Add(new Standing{CourseId=course.Id,TeamId=t.TeamId,Division=t.Division,Group=t.Group});
+        foreach(var group in course.Teams.GroupBy(t=>(t.Division,t.Group)).OrderBy(g=>g.Key.Division)
+            .ThenBy(g=>int.TryParse(g.Key.Group,out var n)?n:0).ThenBy(g=>g.Key.Group,StringComparer.Ordinal))
+        {
+            var (legs,_)=Format(course,group.Key.Division);
+            course.Fixtures.AddRange(Fixtures.RoundRobin(course.Id,group.OrderBy(t=>t.TeamId,StringComparer.Ordinal).ToArray(),legs,sequenceOffset:course.Fixtures.Count));
+        }
+    }
+    public Course Next(Course previous,CancellationToken ct=default)
+    {
+        if(previous.Year>=9998)throw new InvalidOperationException("Límite de años alcanzado.");
+        var transition=new SeasonTransition(previous,catalog,ct);
+        var (teams,playoffs)=transition.Plan();
+        var course=new Course{Id=Guid.NewGuid(),Region=previous.Region,Gender=previous.Gender,Year=previous.Year+1,Seed=previous.Seed,PreviousCourseId=previous.Id};
+        var squads=previous.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>g.ToArray());
+        foreach(var team in teams)
+        {
+            ct.ThrowIfCancellationRequested();
+            team.CourseId=course.Id;course.Teams.Add(team);
+            if(squads.TryGetValue(team.TeamId,out var players))
+                foreach(var p in players.OrderBy(p=>p.Number))
+                    course.Players.Add(new Player{CourseId=course.Id,Id=p.Id,TeamId=p.TeamId,FirstName=p.FirstName,LastName=p.LastName,
+                        Position=p.Position,Number=p.Number,BirthYear=p.BirthYear,Overall=p.Overall});
+            else GenerateSquad(course,team);
+        }
+        Schedule(course);
+        previous.Fixtures.AddRange(playoffs); // append only after the successor passed validation
+        return course;
+    }
+
+    public async Task<Course> Advance(Guid id,CancellationToken ct)
+    {
+        var previous=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
+        if(await store.Find(previous.Region,previous.Gender,previous.Year+1,ct) is {} existing)
+        {
+            if(existing.PreviousCourseId==id)return existing;
+            throw new InvalidOperationException("Ya existe un curso independiente para ese año. No se sobrescribirá.");
+        }
+        var course=Next(previous,ct);
+        await store.Add(course,ct); // EF persists the successor and prior playoffs in one transaction
         return course;
     }
 
@@ -71,14 +122,14 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             if(existing.Seed!=seed)throw new InvalidOperationException("Este curso ya existe con otra semilla.");
             return existing;
         }
-        // In this version each course is an independent inaugural experiment, never
-        // presented as a promotion/transfer continuation of another course.
+        if((await store.List(ct)).Any(c=>c.Region==region&&c.Gender==gender))
+            throw new InvalidOperationException("Ya existe un circuito: utiliza Preparar siguiente temporada.");
         var course=Create(region,gender,year,seed);
         await store.Add(course,ct);
         return course;
     }
 
-    public static bool Simulate(Course course,CancellationToken ct=default)
+    public static bool Simulate(Course course,CancellationToken ct=default,Course? previous=null)
     {
         if(course.Status==CourseStatus.Completed)return false;
         var teams=course.Teams.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
@@ -90,17 +141,33 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             Play(fixture);
             LeagueTable.Apply(table[fixture.HomeId],table[fixture.AwayId],fixture.HomeGoals!.Value,fixture.AwayGoals!.Value);
         }
-        foreach(var group in course.Table.GroupBy(t=>(t.Division,t.Group)))LeagueTable.Rank(group);
+        foreach(var group in course.Table.GroupBy(t=>(t.Division,t.Group)))
+        {
+            var ordered=LeagueTable.Rank(group);
+            if(!Format(course,group.Key.Division).Split)continue;
+            if(ordered.Count!=12)throw new InvalidOperationException("El split exige 12 equipos.");
+            var sides=new[]{ordered.Take(6).ToArray(),ordered.Skip(6).ToArray()};
+            for(int i=0;i<sides.Length;i++)
+            {
+                var block=sides[i];foreach(var r in block)r.Split=i==0?"A":"B";
+                var members=block.Select(r=>teams[r.TeamId]).ToArray();
+                var prior=members.ToDictionary(t=>t.TeamId,t=>course.Fixtures.Count(f=>f.Division==t.Division&&f.Group==t.Group&&f.HomeId==t.TeamId));
+                var games=Fixtures.RoundRobin(course.Id,members,1,33,course.Fixtures.Count);
+                JohtoRules.BalanceSplit(games,prior);
+                foreach(var f in games){Play(f);LeagueTable.Apply(table[f.HomeId],table[f.AwayId],f.HomeGoals!.Value,f.AwayGoals!.Value);}
+                course.Fixtures.AddRange(games);
+            }
+            LeagueTable.Rank(group);
+        }
         if(course.Region=="JHT")SimulateJohtoCup();
-        // Other regions' distinct cup formats and future seasons are intentionally
-        // not silently approximated in the inaugural engine.
+        else new DomesticCups(course,previous,Play,ct).Simulate();
         course.Status=CourseStatus.Completed;
         return true;
 
-        void Play(Fixture match,bool knockout=false)
+        void Play(Fixture match,bool knockout=false,bool neutral=false)
         {
             var rng=new RandomSource($"match:{course.Seed}:{course.Year}:{course.Region}:{course.Gender}:{match.Sequence}:{match.HomeId}:{match.AwayId}");
-            MatchEngine.Play(match,teams[match.HomeId],teams[match.AwayId],squads[match.HomeId],squads[match.AwayId],rng,knockout);
+            MatchEngine.Play(match,teams[match.HomeId],teams[match.AwayId],squads[match.HomeId],squads[match.AwayId],rng,knockout,neutral);
         }
 
         void SimulateJohtoCup()
@@ -108,37 +175,64 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             int[] quotas=[10,10,10,10,12,12];
             var eligible=course.Teams.Where(t=>t.CupEligible&&t.ParentId is null);
             var active=(course.Gender==Gender.M
-                ? eligible.GroupBy(t=>t.Division).OrderBy(g=>g.Key).SelectMany(g=>g.Take(quotas[g.Key-1]))
+                ? eligible.GroupBy(t=>t.Division).OrderBy(g=>g.Key).SelectMany(g=>g.OrderBy(t=>t.Group,StringComparer.Ordinal).ThenBy(t=>t.TeamId,StringComparer.Ordinal).Take(quotas[g.Key-1]))
                 : eligible).Select(t=>t.TeamId).ToList();
-            if(active.Count<2)throw new InvalidOperationException("Copa sin participantes.");
-            var draw=new RandomSource($"cup:{course.Seed}:{course.Year}:{course.Gender}");
-            var stage=0;
-            while(active.Count>1)
+            Cup(active,[],"Copa",0,false);
+        }
+        void Cup(List<string> active,List<string> direct,string group,int target,bool seeded)
+        {
+            var draw=new RandomSource($"cup:{course.Seed}:{course.Year}:{course.Gender}:{group}");
+            int stage=0;
+            List<string> Round(List<string> entries,int next,string label,bool preliminary)
             {
                 ct.ThrowIfCancellationRequested();
-                draw.Shuffle(active);
-                var power=1;while(power*2<active.Count)power*=2;
-                var games=active.Count-power;
-                var winners=active.Skip(games*2).ToList();
-                var label=power switch {1=>"Final",2=>"Semifinal",4=>"Cuartos",8=>"Octavos",_=>$"Ronda de {power*2}"};
-                for(var i=0;i<games;i++)
+                draw.Shuffle(entries);
+                if(preliminary&&seeded)entries=entries.OrderByDescending(id=>teams[id].Division).ToList();
+                int games=entries.Count-next;
+                if(games<0||games*2>entries.Count)throw new InvalidOperationException("Cuadro de copa inválido.");
+                var winners=entries.Skip(games*2).ToList();
+                ++stage;
+                for(int i=0;i<games;i++)
                 {
-                    var home=active[i*2];var away=active[i*2+1];
+                    var home=entries[i*2];var away=entries[i*2+1];
+                    if(seeded&&teams[home].Division<teams[away].Division)(home,away)=(away,home);
                     var f=new Fixture{CourseId=course.Id,Sequence=course.Fixtures.Count+1,Division=0,
-                        Group="Copa",Matchday=stage+1,Stage=label,HomeId=home,AwayId=away};
-                    Play(f,true);
-                    course.Fixtures.Add(f);
+                        Group=group,Matchday=stage,Stage=label,HomeId=home,AwayId=away};
+                    Play(f,true);course.Fixtures.Add(f);
                     winners.Add(f.HomeGoals>f.AwayGoals||(f.HomeGoals==f.AwayGoals&&f.HomePenalties>f.AwayPenalties)?home:away);
                 }
-                active=winners;stage++;
+                return winners;
+            }
+            if(target>0&&active.Count>target)
+            {
+                int power=1;while(power*2<=active.Count)power*=2;
+                if(power<active.Count&&power>=target)active=Round(active,power,"Preliminar",true);
+                int i=1;
+                while(active.Count>target)active=Round(active,Math.Max(target,(active.Count+1)/2),$"Clasificatoria {i++}",false);
+            }
+            active.AddRange(direct);
+            if(active.Count<2)throw new InvalidOperationException("Copa sin participantes.");
+            while(active.Count>1)
+            {
+                int power=1;while(power*2<active.Count)power*=2;
+                string label=active.Count==2?"Final":active.Count==4?"Semifinal":active.Count==8?"Cuartos":active.Count==16?"Octavos":active.Count==power*2?$"Ronda de {active.Count}":"Ronda adicional";
+                active=Round(active,power,label,false);
             }
         }
+
     }
 
     public async Task<Course> Run(Guid id,CancellationToken ct)
     {
         var course=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
-        if(Simulate(course,ct))await store.Save(ct);
+        if(course.Status!=CourseStatus.Completed)
+        {
+            var catalogTeams=catalog.Load(course.Region).ToDictionary(t=>t.Id,StringComparer.Ordinal);
+            foreach(var t in course.Teams)
+                if(catalogTeams.TryGetValue(t.TeamId,out var original)){t.Territory??=original.Territory;t.Side??=original.Side;}
+            Course? previous=course.PreviousCourseId is {} previousId?await store.LoadCupHistory(previousId,ct):null;
+            if(Simulate(course,ct,previous))await store.Save(ct);
+        }
         return course;
     }
 }

@@ -4,5 +4,6 @@
     <ProjectReference Include="../../src/Application/Application.csproj" />
     <Content Include="../../../catalogo_*.json" Link="Catalogs/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../Data/names.json" Link="Catalogs/names.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Data/territories.json" Link="Catalogs/territories.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

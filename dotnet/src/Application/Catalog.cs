@@ -53,7 +53,7 @@ public sealed class Catalog
                 Read(row,"institution_id") ?? parent ?? id,
                 Read(row,"institution_name") ?? (parent is not null ? namesById.GetValueOrDefault(parent,name) : name),
                 parent,Boolean(row,"cup_eligible",parent is null) && parent is null,attack,defense,
-                Read(row,"stadium"),Read(row,"history") ?? Read(row,"historical_role"),size));
+                Read(row,"stadium"),Read(row,"history") ?? Read(row,"historical_role"),size,Read(row,"territory") ?? Read(row,"association"),Read(row,"side")));
         }
         if (johto)
         {
@@ -72,9 +72,15 @@ public sealed class Catalog
         return teams;
     }
 
+    public IReadOnlyDictionary<string, TerritoryRules> LoadTerritories() =>
+        JsonSerializer.Deserialize<Dictionary<string,TerritoryRules>>(File.ReadAllText(Path.Combine(_directory,"territories.json")),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive=true }) ?? throw new InvalidDataException("Territorios vacíos.");
+
     public IReadOnlyDictionary<string, NamePool> LoadNames() =>
         JsonSerializer.Deserialize<Dictionary<string, NamePool>>(File.ReadAllText(Path.Combine(_directory,"names.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive=true }) ?? throw new InvalidDataException("Repertorio vacío.");
 }
 
 public sealed record NamePool(string[] Male, string[] Female, string[] Surnames);
+
+public sealed record TerritoryRules(string[] Territories,string[][] Districts,int Width);

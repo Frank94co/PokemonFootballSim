@@ -45,10 +45,12 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
 
     public async Task<IReadOnlyList<CourseSummary>> List(CancellationToken ct) =>
         await db.Courses.AsNoTracking().OrderBy(c=>c.Region).ThenBy(c=>c.Gender).ThenBy(c=>c.Year)
-            .Select(c=>new CourseSummary(c.Id,c.Region,c.Gender,c.Year,c.Seed,c.Status)).ToListAsync(ct);
+            .Select(c=>new CourseSummary(c.Id,c.Region,c.Gender,c.Year,c.Seed,c.Status,c.PreviousCourseId)).ToListAsync(ct);
     public Task<Course?> Find(string region,Gender gender,int year,CancellationToken ct)=>
         Complete.SingleOrDefaultAsync(c=>c.Region==region&&c.Gender==gender&&c.Year==year,ct);
     public Task<Course?> Load(Guid id,CancellationToken ct)=>Complete.SingleOrDefaultAsync(c=>c.Id==id,ct);
+    public Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).Include(c=>c.Table)
+        .Include(c=>c.Fixtures.Where(f=>f.Division==0&&f.Stage=="Final")).AsSplitQuery().SingleOrDefaultAsync(c=>c.Id==id,ct);
     public async Task Add(Course course,CancellationToken ct)
     {
         db.Courses.Add(course);

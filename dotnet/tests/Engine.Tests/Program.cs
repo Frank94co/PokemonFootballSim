@@ -50,6 +50,92 @@ foreach(var f in Catalog.Federations)
         }
     }
 }
+// Close every circuit once; test the five Johto expansion boundaries and mature cycle.
+foreach(var f in Catalog.Federations)
+foreach(var gender in Enum.GetValues<Gender>())
+{
+    var course=service.Create(f.Code,gender,2026,2026);
+    int cycles=f.Code=="JHT"&&gender==Gender.M?6:1;
+    for(int i=0;i<cycles;i++)
+    {
+        CourseService.Simulate(course);
+        var original=course.Teams.ToDictionary(t=>t.TeamId);
+        var cupGroups=course.Fixtures.Where(f=>f.Division==0).GroupBy(f=>f.Group).ToArray();
+        int expectedCups=f.Code switch{"GAL"=>gender==Gender.M?5:2,"KAL"=>4,"PAL"=>2,"ALO"=>gender==Gender.M?5:1,_=>1};
+        Check(cupGroups.Length==expectedCups,"Cantidad copas "+f.Code);
+        Check(cupGroups.All(g=>g.Count(m=>m.Stage=="Final")==1),"Una final por copa");
+        Check(cupGroups.SelectMany(g=>g).All(m=>original[m.HomeId].CupEligible&&original[m.AwayId].CupEligible),"Filial en copa");
+        if(f.Code=="GAL"&&gender==Gender.M)
+        {
+            var fa=cupGroups.Single(g=>g.Key=="FA Cup");
+            Check(fa.Count()==1207&&fa.Count(m=>m.Stage=="Tercera ronda (64)")==32,"FA Cup cuadro completo");
+        }
+        if(f.Code=="ALO"&&gender==Gender.M)
+            Check(cupGroups.Where(g=>g.Key is "Campeonato de Alola" or "Copa de Alola").All(g=>g.Count()==3),"Cuadrangular Alola");
+
+        var oldPlayers=course.Players.ToDictionary(p=>p.Id);
+        var before=course.Fixtures.Select(f=>f.ReportJson).ToArray();
+        if(f.Code=="JHT"&&gender==Gender.M)
+        {
+            int phase=JohtoRules.Phase(course.Teams);
+            Check(phase==Math.Min(i,5),"Fase de reforma");
+            foreach(var g in course.Table.GroupBy(r=>(r.Division,r.Group)))
+            {
+                var (legs,split)=JohtoRules.Format(phase,g.Key.Division);
+                Check(g.All(r=>r.Played==(split?38:(g.Count()-1)*legs)),"Jornadas reforma");
+                if(split)
+                {
+                    Check(g.Count(r=>r.Split=="A")==6&&g.Count(r=>r.Split=="B")==6,"Split");
+                    Check(g.Where(r=>r.Split=="A").Max(r=>r.Rank)==6,"Bloque fijo");
+                    var block=g.ToDictionary(r=>r.TeamId,r=>r.Split);
+                    var games=course.Fixtures.Where(m=>m.Division==g.Key.Division&&m.Group==g.Key.Group&&m.Matchday>33).ToArray();
+                    Check(games.Length==30&&games.All(m=>block[m.HomeId]==block[m.AwayId]),"Calendario split");
+                    Check(g.All(r=>Math.Abs(course.Fixtures.Count(m=>m.Division==r.Division&&m.Group==r.Group&&m.HomeId==r.TeamId)-19)<=1),"Localías split");
+                }
+            }
+        }
+        Check(course.Table.Sum(t=>t.GoalsFor)==course.Table.Sum(t=>t.GoalsAgainst),"Balance goles sucesión");
+        Check(course.Table.Sum(t=>t.Played)==course.Fixtures.Count(x=>x.Division>0)*2,"Balance PJ sucesión");
+        var next=service.Next(course);
+        Check(next.PreviousCourseId==course.Id&&next.Year==course.Year+1,"Linaje");
+        Check(next.Teams.Count==course.Teams.Count&&next.Teams.Select(t=>t.TeamId).Distinct().Count()==next.Teams.Count,"Cupos");
+        Check(next.Players.All(p=>!oldPlayers.TryGetValue(p.Id,out var old)||p.FirstName==old.FirstName&&p.BirthYear==old.BirthYear&&p.Overall==old.Overall),"Continuidad plantilla");
+        Check(course.Fixtures.Take(before.Length).Select(x=>x.ReportJson).SequenceEqual(before),"Historial intacto");
+        Check(course.Fixtures.Skip(before.Length).All(x=>x.Division==-1&&x.Played&&x.ReportJson!=null),"Playoffs archivados");
+        Check(next.Fixtures.All(x=>!x.Played)&&next.Table.All(x=>x.Played==0),"Curso siguiente limpio");
+        var divisions=next.Teams.ToDictionary(t=>t.TeamId,t=>t.Division);
+        Check(next.Teams.All(t=>t.ParentId==null||divisions[t.ParentId]<t.Division),"Filiales separadas");
+        Console.WriteLine($"  {f.Code} {gender} {course.Year}->{next.Year}: {original.Count} equipos, {course.Fixtures.Count(x=>x.Division==-1)} playoffs, {next.Teams.Count(t=>original.TryGetValue(t.TeamId,out var old)&&old.Division!=t.Division)} movimientos, OK");
+        if(f.Code!="JHT")
+        {
+            CourseService.Simulate(next,previous:course);
+            string super=f.Code=="GAL"?"Community Shield":"Supercopa";
+            var sc=next.Fixtures.Where(m=>m.Division==0&&m.Group==super).ToArray();
+            Check(sc.Length==(f.Code is "SIN" or "TES" or "PAL"?3:1),"Supercopa "+f.Code);
+            Check(sc.Count(m=>m.Stage=="Final")==1,"Final supercopa");
+            if(f.Code=="ALO"&&gender==Gender.M)
+            {
+                foreach(string group in new[]{"Campeonato de Alola","Copa de Alola"})
+                {
+                    var final=course.Fixtures.Single(m=>m.Group==group&&m.Stage=="Final");
+                    string winner=final.HomeGoals>final.AwayGoals||(final.HomeGoals==final.AwayGoals&&final.HomePenalties>final.AwayPenalties)?final.HomeId:final.AwayId;
+                    Check(next.Fixtures.Any(m=>m.Group==group&&(m.HomeId==winner||m.AwayId==winner)),"Campeón defensor Alola");
+                }
+            }
+        }
+        course=next;
+    }
+}
+var forced=service.Create("JHT",Gender.M,2026,55);
+CourseService.Simulate(forced);
+var parent=forced.Table.Single(r=>r.TeamId=="JHT-D5-G01-02");
+var bottom=forced.Table.Where(r=>r.Division==5&&r.Group==parent.Group).MaxBy(r=>r.Rank)!;
+(parent.Rank,bottom.Rank)=(bottom.Rank,parent.Rank);
+var child=forced.Teams.Single(t=>t.TeamId=="JHT-D6-G01-10");
+var successor=service.Next(forced);
+Check(forced.Teams.Any(t=>t.TeamId==child.TeamId)&&successor.Teams.All(t=>t.TeamId!=child.TeamId),"Filial disuelto sin borrar historia");
+Check(successor.Teams.Any(t=>t.Name=="Lugia FC"&&t.Division==6&&t.ParentId==null),"Lugia por vacante");
+Console.WriteLine("Disolución en Sexta y admisión de Lugia FC: OK.");
 Console.WriteLine("Todas las comprobaciones del núcleo superadas.");
 sealed class MemoryStore : ICourseStore
 {

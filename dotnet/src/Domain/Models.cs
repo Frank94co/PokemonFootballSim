@@ -8,7 +8,7 @@ public sealed record Federation(string Code, string Name, string Slug, string Co
 public sealed record CatalogTeam(string Id, string Region, Gender Gender, string Name,
     string City, int Division, string Group, string InstitutionId, string InstitutionName,
     string? ParentId, bool CupEligible, double Attack, double Defense, string? Stadium,
-    string? History, string? Size);
+    string? History, string? Size, string? Territory = null, string? Side = null);
 
 public sealed class Course
 {
@@ -17,6 +17,7 @@ public sealed class Course
     public Gender Gender { get; set; }
     public int Year { get; set; }
     public int Seed { get; set; }
+    public Guid? PreviousCourseId { get; set; }
     public CourseStatus Status { get; set; }
     public List<CourseTeam> Teams { get; set; } = [];
     public List<Player> Players { get; set; } = [];
@@ -33,6 +34,8 @@ public sealed class CourseTeam
     public string InstitutionId { get; set; } = "";
     public string? ParentId { get; set; }
     public bool CupEligible { get; set; }
+    public string? Territory { get; set; }
+    public string? Side { get; set; }
     public int Division { get; set; }
     public string Group { get; set; } = "";
     public double Attack { get; set; }

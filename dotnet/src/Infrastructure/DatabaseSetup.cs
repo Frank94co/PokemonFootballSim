@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
+using System.Data.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PokemonFootballSim.Application;
@@ -36,7 +38,47 @@ public static class DatabaseSetup
     {
         await using var scope=services.CreateAsyncScope();
         var db=scope.ServiceProvider.GetRequiredService<FootballDb>();
-        // Initial prototype only; create a NEW dedicated database. Never reuse the Python DB.
+        // EnsureCreated handles a new database; upgrade alpha.1 using nullable, additive
+        // columns only. Existing courses and results are not reconstructed.
         await db.Database.EnsureCreatedAsync(ct);
+        await db.Database.OpenConnectionAsync(ct);
+        try
+        {
+            var connection=db.Database.GetDbConnection();
+            if(connection is SqliteConnection sqlite)
+            {
+                await using var tx=sqlite.BeginTransaction(deferred:false);
+                await AddSqliteColumn(connection,tx,"Courses","PreviousCourseId","TEXT",ct);
+                await AddSqliteColumn(connection,tx,"Teams","Territory","TEXT",ct);
+                await AddSqliteColumn(connection,tx,"Teams","Side","TEXT",ct);
+                await tx.CommitAsync(ct);
+            }
+            else
+            {
+                // SQL Server is optional; use a new dedicated database, never the Python schema.
+                await using var tx=await connection.BeginTransactionAsync(ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','PreviousCourseId') IS NULL ALTER TABLE dbo.Courses ADD PreviousCourseId uniqueidentifier NULL",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Teams','Territory') IS NULL ALTER TABLE dbo.Teams ADD Territory nvarchar(max) NULL",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Teams','Side') IS NULL ALTER TABLE dbo.Teams ADD Side nvarchar(max) NULL",ct);
+                await tx.CommitAsync(ct);
+            }
+        }
+        finally{await db.Database.CloseConnectionAsync();}
+    }
+    private static async Task AddSqliteColumn(DbConnection connection,DbTransaction tx,string table,string column,string type,CancellationToken ct)
+    {
+        await using var cmd=connection.CreateCommand();cmd.Transaction=tx;cmd.CommandText=$"PRAGMA table_info(\"{table}\")";
+        bool found=false,valid=false;
+        await using(var reader=await cmd.ExecuteReaderAsync(ct))
+            while(await reader.ReadAsync(ct))
+            {
+                valid=true;if(reader.GetString(1)==column)found=true;
+            }
+        if(!valid)throw new InvalidOperationException($"No se reconoce el esquema C# en la tabla {table}; no se modificó la base.");
+        if(!found)await Execute(connection,tx,$"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {type} NULL",ct);
+    }
+    private static async Task Execute(DbConnection connection,DbTransaction tx,string sql,CancellationToken ct)
+    {
+        await using var cmd=connection.CreateCommand();cmd.Transaction=tx;cmd.CommandText=sql;await cmd.ExecuteNonQueryAsync(ct);
     }
 }

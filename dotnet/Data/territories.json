@@ -1,0 +1,417 @@
+{
+  "KNT": {
+    "territories": [
+      "Occidental",
+      "Azulonesa",
+      "Azafranesa",
+      "Nororiental",
+      "Meridional e Insular"
+    ],
+    "districts": [
+      [
+        "Paleta",
+        "Terracota"
+      ],
+      [
+        "Verde"
+      ],
+      [
+        "Verde",
+        "Champiñón"
+      ],
+      [
+        "Plateada",
+        "Sable",
+        "Mora"
+      ],
+      [
+        "Azulona"
+      ],
+      [
+        "Azulona"
+      ],
+      [
+        "Azulona"
+      ],
+      [
+        "Azulona",
+        "HopHopHop"
+      ],
+      [
+        "Azafrán"
+      ],
+      [
+        "Azafrán"
+      ],
+      [
+        "Azafrán",
+        "Pueblo Plata"
+      ],
+      [
+        "Azafrán"
+      ],
+      [
+        "Celeste"
+      ],
+      [
+        "Celeste",
+        "Rifure"
+      ],
+      [
+        "Celeste"
+      ],
+      [
+        "Lavanda"
+      ],
+      [
+        "Carmín"
+      ],
+      [
+        "Fucsia",
+        "Grisácea"
+      ],
+      [
+        "Isla Canela",
+        "Neón",
+        "Roca",
+        "Oscura"
+      ],
+      [
+        "Prima",
+        "Secunda",
+        "Tera",
+        "Quarta",
+        "Inta",
+        "Exta",
+        "Sétima"
+      ]
+    ],
+    "width": 4
+  },
+  "HON": {
+    "territories": [
+      "Occidental",
+      "Septentrional",
+      "Central",
+      "Meridional",
+      "Oriental",
+      "Insular"
+    ],
+    "districts": [
+      [
+        "Férrica"
+      ],
+      [
+        "Rinshin"
+      ],
+      [
+        "Petalia",
+        "Petalia del Norte"
+      ],
+      [
+        "Pardal"
+      ],
+      [
+        "Lavacalda"
+      ],
+      [
+        "Pardal",
+        "Lavacalda"
+      ],
+      [
+        "Malvalona"
+      ],
+      [
+        "Malvalona"
+      ],
+      [
+        "Verdegal",
+        "Pie de la Colina"
+      ],
+      [
+        "Portual"
+      ],
+      [
+        "Portual",
+        "Azuliza"
+      ],
+      [
+        "Villa Raíz",
+        "Escaso"
+      ],
+      [
+        "Arborada"
+      ],
+      [
+        "Calagua"
+      ],
+      [
+        "Volley",
+        "Calagua"
+      ],
+      [
+        "Algaria"
+      ],
+      [
+        "Arrecípolis",
+        "Purika",
+        "Riyado"
+      ],
+      [
+        "Oromar",
+        "Colosalia"
+      ]
+    ],
+    "width": 3
+  },
+  "SIN": {
+    "territories": [
+      "Jubileense",
+      "Canalense",
+      "Vetustense",
+      "Septentrional e Insular",
+      "Corazonense",
+      "Rocavelense",
+      "Praderense",
+      "Marinense"
+    ],
+    "districts": [
+      [
+        "Jubileo",
+        "Álamos"
+      ],
+      [
+        "Canal",
+        "Hojaverde",
+        "Arena"
+      ],
+      [
+        "Vetusta",
+        "Pirita",
+        "Aromaflor"
+      ],
+      [
+        "Puntaneva",
+        "Chocovine",
+        "Refugio",
+        "Nenúfar",
+        "Estación Verde",
+        "Zona Combate",
+        "Zona Sobrevivir",
+        "Zona Descanso"
+      ],
+      [
+        "Corazón",
+        "Majolica",
+        "Cueva Esmeralda"
+      ],
+      [
+        "Rocavelo",
+        "Sosiego",
+        "Caelestis"
+      ],
+      [
+        "Pradera"
+      ],
+      [
+        "Marina",
+        "Amanecer",
+        "Camelia"
+      ]
+    ],
+    "width": 4
+  },
+  "TES": {
+    "territories": [
+      "Suroccidental",
+      "Fayencense",
+      "Porcelanense",
+      "Mayolicense",
+      "Gresense",
+      "Arcillense",
+      "Caolinense",
+      "Costera oriental"
+    ],
+    "districts": [
+      [
+        "Engobe",
+        "Hormigón",
+        "Ocre"
+      ],
+      [
+        "Fayenza",
+        "Loza",
+        "Teja",
+        "Ambiguo",
+        "Astilbe"
+      ],
+      [
+        "Porcelana",
+        "Eindoak"
+      ],
+      [
+        "Mayólica",
+        "Pueblo Mayólica",
+        "Biscuit"
+      ],
+      [
+        "Gres",
+        "Esmalte",
+        "Lujoso"
+      ],
+      [
+        "Arcilla",
+        "Terracota"
+      ],
+      [
+        "Caolín",
+        "Ladrillo",
+        "Vidriera",
+        "Puente Villa",
+        "Tiropiedra"
+      ],
+      [
+        "Marga",
+        "Arenisca",
+        "Chamota",
+        "Ciudad Negra"
+      ]
+    ],
+    "width": 4
+  },
+  "KAL": {
+    "territories": [
+      "Luminaliense",
+      "Meridional",
+      "Costera occidental",
+      "Costera septentrional",
+      "Nororiental",
+      "Oriental y suroriental"
+    ],
+    "districts": [
+      [
+        "Luminalia"
+      ],
+      [
+        "Novarte",
+        "Boceto",
+        "Acuarela",
+        "Vánitas",
+        "Odisea"
+      ],
+      [
+        "Relieve",
+        "Petroglifo",
+        "Calanthe",
+        "Salinas"
+      ],
+      [
+        "Yantra",
+        "Témpera",
+        "Crómlech",
+        "Laguna"
+      ],
+      [
+        "Romantis",
+        "Fresco"
+      ],
+      [
+        "Fluxus",
+        "Fractal",
+        "Mosaico",
+        "Batik",
+        "Florida",
+        "Gloria"
+      ]
+    ],
+    "width": 4
+  },
+  "GAL": {
+    "territories": [
+      "Wyndon",
+      "Northeast",
+      "Hammerlocke",
+      "Northwest",
+      "Motostoke",
+      "Turffield",
+      "Hulbury",
+      "Southern"
+    ],
+    "districts": [
+      [
+        "Puntera"
+      ],
+      [
+        "Auriga",
+        "Crampón",
+        "Isla de la Armadura"
+      ],
+      [
+        "Artejo"
+      ],
+      [
+        "Ladera",
+        "Plié"
+      ],
+      [
+        "Pistón"
+      ],
+      [
+        "Hoyuelo"
+      ],
+      [
+        "Amura"
+      ],
+      [
+        "Par",
+        "Yarda",
+        "Villa Helada"
+      ]
+    ],
+    "width": 4
+  },
+  "PAL": {
+    "territories": [
+      "Meseta Norte",
+      "Meseta Sur",
+      "Suroccidental",
+      "Cantarense",
+      "Occidental",
+      "Septentrional",
+      "Nororiental",
+      "Suroriental"
+    ],
+    "districts": [
+      [
+        "Meseta"
+      ],
+      [
+        "Meseta",
+        "Ataifor",
+        "Cahíz"
+      ],
+      [
+        "Alforno",
+        "Pirotín"
+      ],
+      [
+        "Cántara"
+      ],
+      [
+        "Marinada",
+        "Mestura"
+      ],
+      [
+        "Hozkailu"
+      ],
+      [
+        "Leudal",
+        "Veta"
+      ],
+      [
+        "Altamía"
+      ]
+    ],
+    "width": 4
+  }
+}

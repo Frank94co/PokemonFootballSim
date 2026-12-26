@@ -30,15 +30,15 @@ public static class MatchEngine
     }
 
     public static void Play(Fixture match, CourseTeam home, CourseTeam away,
-        IReadOnlyList<Player> homePlayers, IReadOnlyList<Player> awayPlayers, RandomSource rng, bool knockout = false)
+        IReadOnlyList<Player> homePlayers, IReadOnlyList<Player> awayPlayers, RandomSource rng, bool knockout = false, bool neutral = false)
     {
         if (match.Played) throw new InvalidOperationException("Partido ya finalizado.");
         var h = Select(home.TeamId, homePlayers);
         var a = Select(away.TeamId, awayPlayers);
         var hQuality = h.Starting.Average(x => x.Overall);
         var aQuality = a.Starting.Average(x => x.Overall);
-        var hg = Poisson(Math.Clamp(1.4 * Math.Exp((home.Attack - away.Defense + .25*(hQuality-aQuality))/45), .15, 6), rng);
-        var ag = Poisson(Math.Clamp(1.05 * Math.Exp((away.Attack - home.Defense + .25*(aQuality-hQuality))/45), .15, 6), rng);
+        var hg = Poisson(Math.Clamp((neutral?1.225:1.4) * Math.Exp((home.Attack - away.Defense + .25*(hQuality-aQuality))/45), .15, 6), rng);
+        var ag = Poisson(Math.Clamp((neutral?1.225:1.05) * Math.Exp((away.Attack - home.Defense + .25*(aQuality-hQuality))/45), .15, 6), rng);
         match.HomeGoals = hg; match.AwayGoals = ag;
         if (knockout && hg == ag)
         {
