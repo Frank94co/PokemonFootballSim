@@ -16,13 +16,15 @@ public sealed class SeasonTransition
     private readonly TerritoryRules? _territories;
     private readonly Dictionary<string, (string? Territory,string? Side)> _locations;
     private readonly CancellationToken _ct;
+    private readonly bool _projection;
+    private readonly int _projectionVariant;
     private readonly List<Fixture> _playoffs=[];
     private readonly List<(CourseTeam Team,string Replaces)> _newcomers=[];
     private int _tie;
-    public SeasonTransition(Course course,Catalog catalog,CancellationToken ct=default)
+    public SeasonTransition(Course course,Catalog catalog,CancellationToken ct=default,bool projection=false,int projectionVariant=0)
     {
-        _course=course;_ct=ct;
-        if(course.Status!=CourseStatus.Completed||course.Fixtures.Any(f=>!f.Played))
+        _course=course;_ct=ct;_projection=projection;_projectionVariant=projectionVariant;
+        if(!projection&&(course.Status!=CourseStatus.Completed||course.Fixtures.Any(f=>!f.Played)))
             throw new InvalidOperationException("Termina los partidos del curso antes de avanzar.");
         if(course.Fixtures.Any(f=>f.Division==-1))throw new InvalidOperationException("El curso ya tiene playoffs de cierre.");
         _teams=course.Teams.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
@@ -63,6 +65,8 @@ public sealed class SeasonTransition
         _ct.ThrowIfCancellationRequested();
         var f=new Fixture{CourseId=_course.Id,Sequence=_course.Fixtures.Count+_playoffs.Count+1,Division=-1,Group="Playoffs",
             Matchday=day,Stage=label,HomeId=h.TeamId,AwayId=a.TeamId};
+        // Projection only identifies entrants; never run the match engine or persist placeholder scores.
+        if(_projection){f.HomeGoals=1;f.AwayGoals=0;_playoffs.Add(f);return f;}
         var rng=new RandomSource($"playoff:{_course.Seed}:{_course.Year}:{_course.Region}:{_course.Gender}:{f.Sequence}:{h.TeamId}:{a.TeamId}");
         MatchEngine.Play(f,_teams[h.TeamId],_teams[a.TeamId],_squads[h.TeamId],_squads[a.TeamId],rng,knockout,neutral);
         _playoffs.Add(f);return f;
@@ -70,6 +74,7 @@ public sealed class SeasonTransition
     private Standing Single(Standing high,Standing low,string label,bool neutral=false)
     {
         var f=Game(high,low,label,++_tie,true,neutral);
+        if(_projection)return (_projectionVariant&1)==0?high:low;
         return f.HomeGoals>f.AwayGoals||(f.HomeGoals==f.AwayGoals&&f.HomePenalties>f.AwayPenalties)?high:low;
     }
     private Standing Two(Standing high,Standing low,string label,bool seedWinsTie=false)
@@ -77,6 +82,11 @@ public sealed class SeasonTransition
         int day=++_tie;
         var a=Game(low,high,label+" · Ida",day,false);
         var b=Game(high,low,label+" · Vuelta",day,false);
+        if(_projection)
+        {
+            int bit=label.StartsWith("Promoción",StringComparison.Ordinal)?2:label.Contains("Semifinal 2",StringComparison.Ordinal)?4:1;
+            return (_projectionVariant&bit)==0?high:low;
+        }
         int h=a.AwayGoals!.Value+b.HomeGoals!.Value,l=a.HomeGoals!.Value+b.AwayGoals!.Value;
         if(h==l&&!seedWinsTie)
         {
@@ -104,6 +114,7 @@ public sealed class SeasonTransition
             var f=Game(p[i],p[j],"Triangular de ascenso",++_tie,false,true);
             LeagueTable.Apply(scores[p[i].TeamId],scores[p[j].TeamId],f.HomeGoals!.Value,f.AwayGoals!.Value);
         }
+        if(_projection)return p[(_projectionVariant>>1)%p.Length];
         return p.OrderByDescending(r=>scores[r.TeamId].Points).ThenByDescending(r=>scores[r.TeamId].GoalDifference)
             .ThenByDescending(r=>scores[r.TeamId].GoalsFor).First();
     }

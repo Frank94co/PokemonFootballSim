@@ -102,7 +102,18 @@ foreach(var gender in Enum.GetValues<Gender>())
         }
         Check(course.Table.Sum(t=>t.GoalsFor)==course.Table.Sum(t=>t.GoalsAgainst),"Balance goles sucesión");
         Check(course.Table.Sum(t=>t.Played)==course.Fixtures.Count(x=>x.Division>0)*2,"Balance PJ sucesión");
+        var projection=TableConventions.Project(course,catalog);
+        var projectedMarks=TableConventions.Domestic(course,projection.Destinations,projection.Playoffs,true,projection.Uncertain);
+        Check(course.Fixtures.Count==before.Length&&course.Fixtures.Select(f=>f.ReportJson).SequenceEqual(before),"Previsión sin alterar partidos");
+        Check(projection.Playoffs.All(f=>f.ReportJson is null),"Previsión sin simulación");
+        Check(projectedMarks.Values.SelectMany(m=>m).Where(m=>m.Code!="winner").All(m=>m.Provisional),"Marcas provisionales");
+        Check(projectedMarks.Values.All(m=>!m.Any(x=>x.Code is "playoff" or "playoff-down")||!m.Any(x=>x.Code is "up" or "down")),"Playoff no es movimiento directo");
         var next=service.Next(course);
+        var actualPlayoffs=course.Fixtures.Where(f=>f.Division==-1).ToArray();
+        var actualMarks=TableConventions.Domestic(course,next.Teams.ToDictionary(t=>t.TeamId,t=>t.Division),actualPlayoffs,false);
+        Check(actualPlayoffs.SelectMany(f=>new[]{f.HomeId,f.AwayId}).All(id=>actualMarks[id].Any(m=>m.PlayoffDay.HasValue&&!m.Provisional)),"Enlace playoffs reales");
+        Check(actualPlayoffs.SelectMany(f=>new[]{f.HomeId,f.AwayId}).All(id=>projectedMarks.TryGetValue(id,out var marks)&&marks.Any(m=>m.Code is "playoff" or "playoff-down")),"Aspirantes de playoff proyectados "+f.Code+" "+gender);
+
         Check(next.PreviousCourseId==course.Id&&next.Year==course.Year+1,"Linaje");
         var management=ManagementEngine.Read(next);
         if(i==0)worldReady.Add(new Course{Id=next.Id,Region=next.Region,Gender=next.Gender,Year=next.Year,Seed=next.Seed,Status=next.Status,ManagementJson=next.ManagementJson,
@@ -171,6 +182,10 @@ Console.WriteLine($"Consolidación: {review.Reviews} instituciones, {review.Volu
 foreach(var g in Enum.GetValues<Gender>())
 {
     var edition=InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[]);
+    var plan=InternationalEngine.ProjectClubs(g,2027,qualifiers[g],[]);
+    Check(plan.Entrants.All(kv=>kv.Value.Select(t=>t.Id).SequenceEqual(edition.Tournaments[kv.Key].Entrants.Select(t=>t.Id))),"Proyección entradas FIFP");
+    var partial=InternationalEngine.ProjectClubs(g,2027,new(){{"JHT",qualifiers[g]["JHT"]}},[]);
+    Check(partial.Entrants.Values.SelectMany(t=>t).All(t=>t.Region=="JHT")&&partial.Entrants.Values.Sum(t=>t.Count)>0,"FIFP parcial");
     var expectedSize=g==Gender.M?32:24;
     Check(edition.Tournaments.Values.All(t=>t.Entrants.Length==expectedSize),"Cupos FIFP");
     Check(edition.Tournaments.Values.SelectMany(t=>t.Entrants).Select(t=>t.Id).Distinct().Count()==edition.Tournaments.Values.Sum(t=>t.Entrants.Length),"Exclusividad FIFP");

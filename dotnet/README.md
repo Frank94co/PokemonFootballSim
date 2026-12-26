@@ -1,4 +1,4 @@
-# Pokémon Football Sim — v2.0.0-alpha.5 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.5.1 (.NET)
  
 Quinta entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modificó ningún archivo Python, ni se importa o altera su base de datos. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
 
@@ -177,3 +177,7 @@ Compilación completa en .NET SDK 10.0.405/Linux con cero errores y advertencias
 3. Laboratorio mundial e informes de integridad estadística, optimización y almacenamiento histórico.
 4. Prioridad alpha.6: importador explícito y no destructivo de BD Python, con auditoría de campos y validación de historiales.
 5. Despliegue seguro con almacenamiento persistente y backup.
+
+### Alpha 5.1 — convenciones y playoffs
+
+Las clasificaciones regionales distinguen campeón, ascensos, descensos, playoffs de ascenso/permanencia y plazas CL/IL/CO. El borde discontinuo indica previsiones calculadas a partir de los resultados y los reglamentos, sin simular partidos ni escribir en la base. Los movimientos definitivos se obtienen del curso sucesor; las plazas FIFP confirmadas, de la edición archivada correspondiente. El acceso a playoffs muestra todos los partidos o una eliminatoria concreta; antes del cierre se muestran los aspirantes, no resultados ficticios. No requiere migración de base de datos.

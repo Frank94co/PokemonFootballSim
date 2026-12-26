@@ -45,11 +45,11 @@ public sealed class FifpService(IFifpStore store)
     }
     private static string Winner(Fixture m)=>m.HomeGoals>m.AwayGoals||(m.HomeGoals==m.AwayGoals&&m.HomePenalties>m.AwayPenalties)?m.HomeId:m.AwayId;
     private static string Loser(Fixture m)=>Winner(m)==m.HomeId?m.AwayId:m.HomeId;
-    public static DomesticQualification Qualification(Course c)
+    public static DomesticQualification Qualification(Course c,bool projection=false)
     {
         if(c.Status!=CourseStatus.Completed)throw new InvalidOperationException($"{c.Region}: termina el curso {c.Year}.");
         var groups=c.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>g.OrderBy(p=>p.Number).ToArray());
-        var all=c.Teams.Where(t=>t.ParentId is null).Select(t=>new InternationalTeam(t.TeamId,t.Name,c.Region,t.Division,t.Attack,t.Defense,groups[t.TeamId],c.Id)).ToDictionary(t=>t.Id);
+        var all=c.Teams.Where(t=>t.ParentId is null).Select(t=>new InternationalTeam(t.TeamId,t.Name,c.Region,t.Division,t.Attack,t.Defense,projection?[]:groups[t.TeamId],c.Id)).ToDictionary(t=>t.Id);
         var cupName=c.Region switch{"GAL"=>"FA Cup","KAL"=>"Coupe de Kalos","PAL"=>"Copa de Paldea","ALO"=>c.Gender==Gender.M?"Copa de Alola":"Copa femenina de Alola",_=>"Copa"};
         var cup=c.Fixtures.SingleOrDefault(m=>m.Division==0&&m.Group==cupName&&m.Stage=="Final"&&m.Played)
             ??throw new InvalidOperationException($"{c.Region}: falta la final de {cupName} {c.Year} (una edición antigua sin copa no se reconstruye).");

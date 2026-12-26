@@ -7,7 +7,7 @@ using PokemonFootballSim.Infrastructure;
 using PokemonFootballSim.Engine;
 
 namespace PokemonFootballSim.Web.Pages;
-public sealed class IndexModel(FootballDb db, CourseService service, ICourseStore store) : PageModel
+public sealed class IndexModel(FootballDb db, CourseService service, ICourseStore store, Catalog catalog) : PageModel
 {
     public IReadOnlyList<CourseSummary> Courses { get; private set; } = [];
     public CourseSummary? Selected { get; private set; }
@@ -23,7 +23,15 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     public CourseSummary? Successor {get;private set;}
     public CourseSummary? Previous {get;private set;}
     public Dictionary<string,int> Destinations {get;private set;}=[];
-    public HashSet<string> PlayoffTeams {get;private set;}=[];
+    public Dictionary<string,List<TableMark>> Marks {get;private set;}=[];
+    public int PlayoffCount {get;private set;}
+    public int PendingPlayoffCount {get;private set;}
+    public string? DomesticNotice {get;private set;}
+    public string? InternationalNotice {get;private set;}
+    public bool InternationalProvisional {get;private set;}
+    public Dictionary<string,List<string>> PendingPlayoffs {get;private set;}=[];
+    public string RowCode(string id)=>Marks.TryGetValue(id,out var a)?new[]{"down","playoff-down","up","playoff","winner","CL","IL","CO"}.FirstOrDefault(k=>a.Any(m=>m.Code==k))??"":"";
+
     public Dictionary<int,string> DayLabels {get;private set;}=[];
     public int? ReformPhase {get;private set;}
     public bool SuccessorConflict {get;private set;}
@@ -37,13 +45,6 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         Selected = Courses.FirstOrDefault(x => x.Id == course) ?? Courses.OrderByDescending(x=>x.Year).FirstOrDefault();
         if (Selected is null) return;
         var id = Selected.Id;
-        var edition=await db.FifpEditions.AsNoTracking().SingleOrDefaultAsync(e=>e.Kind=="clubs"&&e.Gender==Selected.Gender&&e.Year==Selected.Year+1,ct);
-        if(edition is not null)
-        {
-            var value=FifpService.Decode(edition);
-            if(value.DomesticCourses.GetValueOrDefault(Selected.Region)==id)
-                International=value.Tournaments.Where(t=>t.Key is "CL" or "IL" or "CO").SelectMany(kv=>kv.Value.Entrants.Where(t=>t.Region==Selected.Region).Select(t=>(t.Id,kv.Key))).ToDictionary(x=>x.Id,x=>x.Key);
-        }
         Teams = await db.Teams.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct);
         Club = Teams.ToDictionary(x=>x.TeamId);
         if(Selected.Region=="JHT"&&Selected.Gender==Gender.M)ReformPhase=JohtoRules.Phase(Teams);
@@ -55,8 +56,33 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
             Destinations=await db.Teams.AsNoTracking().Where(x=>x.CourseId==Successor.Id).ToDictionaryAsync(x=>x.TeamId,x=>x.Division,ct);
             Admitted=Destinations.Keys.Count(k=>!Club.ContainsKey(k));
         }
-        var playedPlayoffs=await db.Fixtures.AsNoTracking().Where(x=>x.CourseId==id&&x.Division==-1).Select(x=>new{x.HomeId,x.AwayId}).ToListAsync(ct);
-        PlayoffTeams=playedPlayoffs.SelectMany(x=>new[]{x.HomeId,x.AwayId}).ToHashSet();
+        var playedPlayoffs=await db.Fixtures.AsNoTracking().Where(x=>x.CourseId==id&&x.Division==-1)
+            .Select(x=>new Fixture{CourseId=x.CourseId,Sequence=x.Sequence,Division=x.Division,Group=x.Group,Matchday=x.Matchday,Stage=x.Stage,HomeId=x.HomeId,AwayId=x.AwayId}).ToListAsync(ct);
+        PlayoffCount=playedPlayoffs.Count;
+        var snapshot=new Course{Id=id,Region=Selected.Region,Gender=Selected.Gender,Year=Selected.Year,Seed=Selected.Seed,Status=Selected.Status,Teams=Teams,
+            Table=await db.Standings.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct)};
+        snapshot.Fixtures=await QualificationFixtures([id],ct);
+        IReadOnlyDictionary<string,int>? projected=Successor is null?null:Destinations;
+        IReadOnlyList<Fixture> displayPlayoffs=playedPlayoffs;
+        bool provisional=false;
+        HashSet<string>? uncertain=null;
+        if(Successor is null&&playedPlayoffs.Count==0&&Selected.Status==CourseStatus.Completed)
+        {
+            try
+            {
+                var plan=TableConventions.Project(snapshot,catalog,ct);
+                projected=plan.Destinations;uncertain=plan.Uncertain;
+                displayPlayoffs=plan.Playoffs;provisional=true;
+                PendingPlayoffs=plan.Playoffs.GroupBy(f=>f.Stage.Split(" · ")[0])
+                    .ToDictionary(g=>g.Key,g=>g.SelectMany(f=>new[]{f.HomeId,f.AwayId}).Distinct().ToList());
+                PendingPlayoffCount=PendingPlayoffs.Values.SelectMany(x=>x).Distinct().Count();
+                DomesticNotice="Previsión reglamentaria: los playoffs y los ajustes por filiales se confirman al preparar el curso siguiente.";
+            }
+            catch(InvalidOperationException){DomesticNotice="No se pudo calcular la previsión de movimientos de este curso. Los resultados guardados no se modificaron.";}
+        }
+        else if(Selected.Status!=CourseStatus.Completed)DomesticNotice="Las zonas se calculan al finalizar la liga. Todavía no hay posiciones deportivas confirmadas.";
+        Marks=TableConventions.Domestic(snapshot,projected,displayPlayoffs,provisional,uncertain);
+        if(Selected.Status==CourseStatus.Completed && (division is null || division>0))await AddInternational(snapshot,ct);
         Divisions = Teams.Select(x=>x.Division).Distinct().Order().ToArray();
         if(await db.Fixtures.AnyAsync(x=>x.CourseId==id&&x.Division==0,ct))Divisions=[..Divisions,0];
         if(playedPlayoffs.Count>0)Divisions=[..Divisions,-1];
@@ -72,8 +98,59 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
             var labels=await matches.Select(x=>new{x.Matchday,x.Stage}).Distinct().ToListAsync(ct);
             DayLabels=labels.GroupBy(x=>x.Matchday).ToDictionary(g=>g.Key,g=>g.OrderBy(x=>x.Stage).First().Stage.Replace(" · Ida",""));
         }
+        if(Division==-1){Days=[0,..Days];DayLabels[0]="Todos los playoffs";}
         Day=day.HasValue&&Days.Contains(day.Value)?day.Value:Days.FirstOrDefault();
-        Fixtures=await matches.Where(x=>x.Matchday==Day).OrderBy(x=>x.Sequence).ToListAsync(ct);
+        Fixtures=await matches.Where(x=>(Division==-1&&Day==0)||x.Matchday==Day).OrderBy(x=>x.Sequence).ToListAsync(ct);
+
+    }
+    private Task<List<Fixture>> QualificationFixtures(Guid[] ids,CancellationToken ct)=>db.Fixtures.AsNoTracking()
+        .Where(f=>ids.Contains(f.CourseId)&&f.Division==0&&(f.Stage=="Final"||(f.Group=="Campeonato de Alola"&&f.Stage=="Semifinales")))
+        .Select(f=>new Fixture{CourseId=f.CourseId,Sequence=f.Sequence,Division=f.Division,Group=f.Group,Stage=f.Stage,HomeId=f.HomeId,AwayId=f.AwayId,
+            HomeGoals=f.HomeGoals,AwayGoals=f.AwayGoals,HomePenalties=f.HomePenalties,AwayPenalties=f.AwayPenalties}).ToListAsync(ct);
+
+    private async Task AddInternational(Course snapshot,CancellationToken ct)
+    {
+        var edition=await db.FifpEditions.AsNoTracking().SingleOrDefaultAsync(e=>e.Kind=="clubs"&&e.Gender==snapshot.Gender&&e.Year==snapshot.Year+1,ct);
+        IEnumerable<(InternationalTeam Team,string Key)> entries;
+        if(edition is not null)
+        {
+            var value=FifpService.Decode(edition);
+            if(value.DomesticCourses.GetValueOrDefault(snapshot.Region)!=snapshot.Id)
+            {InternationalNotice="La edición FIFP archivada corresponde a otro curso doméstico; no se imputan sus plazas a esta tabla.";return;}
+            entries=value.Tournaments.Where(t=>InternationalEngine.Keys(snapshot.Gender).Contains(t.Key)).SelectMany(kv=>kv.Value.Entrants.Select(t=>(t,kv.Key)));
+            InternationalNotice=$"Plazas confirmadas · edición FIFP {snapshot.Year+1}.";
+        }
+        else
+        {
+            try
+            {
+                var domestic=new Dictionary<string,DomesticQualification>{{snapshot.Region,FifpService.Qualification(snapshot,projection:true)}};
+                var others=Courses.Where(c=>c.Id!=snapshot.Id&&c.Gender==snapshot.Gender&&c.Year==snapshot.Year&&c.Status==CourseStatus.Completed).ToArray();
+                var ids=others.Select(c=>c.Id).ToArray();
+                var teams=await db.Teams.AsNoTracking().Where(t=>ids.Contains(t.CourseId)).ToListAsync(ct);
+                var rows=await db.Standings.AsNoTracking().Where(t=>ids.Contains(t.CourseId)&&t.Division==1).ToListAsync(ct);
+                var finals=await QualificationFixtures(ids,ct);
+                var byTeam=teams.ToLookup(t=>t.CourseId);var byRow=rows.ToLookup(t=>t.CourseId);var byFinal=finals.ToLookup(t=>t.CourseId);
+                foreach(var c in others)
+                {
+                    try {domestic[c.Region]=FifpService.Qualification(new Course{Id=c.Id,Region=c.Region,Year=c.Year,Gender=c.Gender,Status=c.Status,
+                        Teams=byTeam[c.Id].ToList(),Table=byRow[c.Id].ToList(),Fixtures=byFinal[c.Id].ToList()},projection:true);}
+                    catch(InvalidOperationException){/* Old courses without a completed cup cannot qualify yet. */}
+                }
+                var history=(await db.FifpEditions.AsNoTracking().Where(e=>e.Kind=="clubs"&&e.Gender==snapshot.Gender&&e.Year<snapshot.Year+1).OrderByDescending(e=>e.Year).Take(5).ToListAsync(ct)).Select(FifpService.Decode).ToArray();
+                var plan=InternationalEngine.ProjectClubs(snapshot.Gender,snapshot.Year+1,domestic,history);
+                entries=plan.Entrants.SelectMany(kv=>kv.Value.Select(t=>(t,kv.Key)));
+                InternationalProvisional=true;
+                InternationalNotice=$"Proyección FIFP {snapshot.Year+1} · {domestic.Count}/{InternationalEngine.Regions.Length} federaciones con resultados válidos. Las plazas pueden variar hasta registrar la edición.";
+            }
+            catch(InvalidOperationException){InternationalNotice="No hay proyección FIFP disponible: faltan resultados válidos de copa o plazas suficientes.";return;}
+        }
+        foreach(var (t,key) in entries.Where(x=>x.Team.Region==snapshot.Region))
+        {
+            International[t.Id]=key;
+            if(!Marks.TryGetValue(t.Id,out var marks))Marks[t.Id]=marks=[];
+            marks.Add(new(key,key,InternationalProvisional,Detail:t.Qualification));
+        }
     }
     private Task<bool> GlobalActive(CancellationToken ct)=>db.SimulationJobs.AnyAsync(j=>j.Kind=="global"&&(j.Status=="queued"||j.Status=="running"),ct);
     public async Task<IActionResult> OnPostInitializeAsync(string region,Gender gender,int year,int seed,CancellationToken ct)

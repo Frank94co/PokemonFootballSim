@@ -8,3 +8,33 @@
 
 .management-page th:first-child,.management-page td:first-child{text-align:left}.management-page summary{cursor:pointer;padding:10px 0;font-weight:650}
 .job-progress{width:100%;height:18px;accent-color:#174a83}.job-log{max-height:320px;overflow:auto;white-space:pre-wrap;font:inherit;font-size:.85rem;background:#f1f5fa;padding:12px;border-radius:8px}
+
+/* Shared standings conventions: colours convey sporting status, never federation identity. */
+.league-table .standing-row td:first-child{border-left:4px solid transparent;text-align:center;font-variant-numeric:tabular-nums}
+.league-table .standing-row.mark-winner td:first-child{border-color:#b18411;background:#fff5cf}
+.league-table .standing-row.mark-up td:first-child{border-color:#287c42;background:#e0f2e3}
+.league-table .standing-row.mark-down td:first-child{border-color:#bd3541;background:#fbe3e4}
+.league-table .standing-row.mark-playoff td:first-child{border-color:#8159b1;background:#f0e7fc}
+.league-table .standing-row.mark-playoff-down td:first-child{border-color:#c16b12;background:#fff0dd}
+.league-table .standing-row.mark-CL td:first-child{border-color:#245bc0;background:#e4edff}
+.league-table .standing-row.mark-IL td:first-child{border-color:#007c86;background:#dbf2f1}
+.league-table .standing-row.mark-CO td:first-child{border-color:#607e35;background:#e9f2d9}
+.league-table .tag.winner,.legend .tag.winner{background:#fff0b9;color:#694d00}
+.league-table .tag.playoff,.legend .tag.playoff{background:#efe3fa;color:#62408b}
+.tag.playoff-down{background:#ffead5;color:#8c450b}
+.league-table .tag.IL,.legend .tag.IL{background:#d8f2f1;color:#075c64}
+.league-table .tag.CO,.legend .tag.CO{background:#e8f1d5;color:#415b23}
+.tag.provisional{border:1px dashed currentColor}
+.club-marks{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.club-marks:empty{display:none}
+.club-marks a{text-decoration:underline;text-underline-offset:2px}
+.league-table td:nth-child(2){white-space:normal;min-width:200px}
+.convention-note{font-size:.82rem;color:#526579;margin:0 0 9px}
+.playoff-banner{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:13px 15px;margin:16px 0;background:#f5f0fa;border:1px solid #e1d3f1;border-left:4px solid #8159b1;border-radius:8px}
+.playoff-banner small{display:block;margin-top:3px}
+.playoff-banner details{width:100%;margin:0}
+.playoff-banner h4{margin-bottom:5px}
+.playoff-banner ul{margin-top:5px}
+.playoff-link{font-weight:700;color:#62408b;padding:8px;border-radius:5px;background:#ebe1f6}
+.playoff-label{font-size:.86rem;padding:8px;background:#f6f3fa;border-radius:5px;color:#62408b}
+@media(max-width:650px){.league-table td:nth-child(2){min-width:145px;max-width:220px}.league-table th,.league-table td{padding:8px 6px}.club-marks .tag{white-space:normal}.playoff-banner{align-items:flex-start}.playoff-link{width:100%;text-align:center}}

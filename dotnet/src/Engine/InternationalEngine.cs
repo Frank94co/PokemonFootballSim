@@ -4,6 +4,8 @@ namespace PokemonFootballSim.Engine;
 
 public sealed record DomesticQualification(InternationalTeam[] Ranked,InternationalTeam[] Eligible,InternationalTeam? Cup,int? LeagueCap);
 
+public sealed record QualificationPlan(Dictionary<string,double> Coefficients,Dictionary<string,Dictionary<string,int>> Slots,Dictionary<string,List<InternationalTeam>> Entrants,Dictionary<string,InternationalTeam> Holders);
+
 public static class InternationalEngine
 {
     public static readonly string[] Regions=["PAL","GAL","KAL","JHT","TES","KNT","SIN","HON","ALO"];
@@ -23,8 +25,9 @@ public static class InternationalEngine
         return Regions.Select((c,i)=>(c,i)).ToDictionary(x=>x.c,x=>Math.Round(Enumerable.Range(year-5,5)
             .Sum(y=>records.TryGetValue(y,out var p)?p.Contribution.GetValueOrDefault(x.c):y<first?(g==Gender.M?MaleBase[x.i]:FemaleBase[x.i])/5d:0),3));
     }
-    public static InternationalEdition Clubs(Gender gender,int year,int seed,Dictionary<string,DomesticQualification> domestic,IReadOnlyList<InternationalEdition> history)
+    public static QualificationPlan ProjectClubs(Gender gender,int year,Dictionary<string,DomesticQualification> domestic,IReadOnlyList<InternationalEdition> history)
     {
+        history=history.Where(p=>p.Year<year).ToArray();
         var keys=Keys(gender);var coeff=Coefficients(gender,year,history);var order=Regions.OrderByDescending(c=>coeff[c]).ToArray();
         var slots=order.Select((c,i)=>(c,i)).ToDictionary(x=>x.c,x=>keys.Select((k,j)=>(k,j)).ToDictionary(y=>y.k,y=>(gender==Gender.M?MaleSlots:FemaleSlots)[x.i][y.j]));
         var last=history.OrderBy(p=>p.Year).LastOrDefault();var holders=new Dictionary<string,InternationalTeam>();
@@ -32,7 +35,7 @@ public static class InternationalEngine
         {
             var t=last.Tournaments[k];holders[k]=t.Entrants.Single(x=>x.Id==t.Champion);
         }
-        bool Active(string c,InternationalTeam t)=>domestic[c].Eligible.Any(x=>x.Id==t.Id);
+        bool Active(string c,InternationalTeam t)=>domestic.TryGetValue(c,out var qualification)&&qualification.Eligible.Any(x=>x.Id==t.Id);
         int Demand(string c)=>holders.Where(x=>x.Key is "CL" or "IL").Count(x=>x.Value.Region==c&&Active(c,x.Value));
         foreach(var c in Regions)
             while(slots[c]["CL"]<Demand(c))
@@ -48,7 +51,8 @@ public static class InternationalEngine
             var result=keys.ToDictionary(k=>k,k=>new List<InternationalTeam>());
             foreach(var c in Regions)
             {
-                var d=domestic[c];var byId=d.Eligible.ToDictionary(t=>t.Id);var used=new HashSet<string>();int leagueCount=0;
+                if(!domestic.TryGetValue(c,out var d))continue;
+                var byId=d.Eligible.ToDictionary(t=>t.Id);var used=new HashSet<string>();int leagueCount=0;
                 var reserved=holders.TryGetValue("CO",out var conference)&&conference.Region==c&&byId.ContainsKey(conference.Id)?conference.Id:null;
                 foreach(var k in keys)
                 {
@@ -75,7 +79,7 @@ public static class InternationalEngine
         List<(string Region,string Key)> Deficits(Dictionary<string,List<InternationalTeam>> q)=>keys.SelectMany(k=>Regions.SelectMany(c=>
             Enumerable.Repeat((c,k),Math.Max(0,slots[c][k]-q[k].Count(t=>t.Region==c))))).ToList();
         var qual=Qualify();var missing=Deficits(qual);
-        while(missing.Count>0)
+        while(missing.Count>0&&Regions.All(domestic.ContainsKey))
         {
             bool moved=false;
             foreach(var (donor,k) in missing)
@@ -92,9 +96,17 @@ public static class InternationalEngine
             }
             if(!moved)throw new InvalidOperationException("No hay suficientes clubes elegibles de Primera para cubrir todas las plazas FIFP.");
         }
-        var edition=new InternationalEdition{Gender=gender,Year=year,Seed=seed,Coefficients=coeff,Slots=slots};
+        return new(coeff,slots,qual,holders);
+    }
+
+    public static InternationalEdition Clubs(Gender gender,int year,int seed,Dictionary<string,DomesticQualification> domestic,IReadOnlyList<InternationalEdition> history)
+    {
+        if(!Regions.All(domestic.ContainsKey))throw new InvalidOperationException("Faltan federaciones para la edición FIFP.");
+        var plan=ProjectClubs(gender,year,domestic,history);
+        var keys=Keys(gender);var holders=plan.Holders;var qual=plan.Entrants;
+        var edition=new InternationalEdition{Gender=gender,Year=year,Seed=seed,Coefficients=plan.Coefficients,Slots=plan.Slots};
         foreach(var k in keys)edition.Tournaments[k]=PlayClub(k,qual[k].ToArray(),year,new RandomSource($"fifp:{seed}:{gender}:{year}:{k}"));
-        if(last is not null)
+        if(holders.Count>0)
         {
             var a=holders["CL"];var b=holders["IL"];
             var sc=new InternationalTournament{Key="SC",Entrants=[a,b]};
