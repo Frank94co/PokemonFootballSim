@@ -78,6 +78,8 @@ foreach(var gender in Enum.GetValues<Gender>())
 
         var oldPlayers=course.Players.ToDictionary(p=>p.Id);
         var before=course.Fixtures.Select(f=>f.ReportJson).ToArray();
+        var oldManagement=course.ManagementJson;
+        var oldPlayerJson=JsonSerializer.Serialize(course.Players);
         if(f.Code=="JHT"&&gender==Gender.M)
         {
             int phase=JohtoRules.Phase(course.Teams);
@@ -101,8 +103,16 @@ foreach(var gender in Enum.GetValues<Gender>())
         Check(course.Table.Sum(t=>t.Played)==course.Fixtures.Count(x=>x.Division>0)*2,"Balance PJ sucesión");
         var next=service.Next(course);
         Check(next.PreviousCourseId==course.Id&&next.Year==course.Year+1,"Linaje");
+        var management=ManagementEngine.Read(next);
+        ManagementEngine.Validate(next,management);
+        Check(course.ManagementJson==oldManagement&&JsonSerializer.Serialize(course.Players)==oldPlayerJson,"Archivo plantilla");
+        Check(management.Accounts.Values.All(a=>a.Closing==a.CalculatedClosing&&a.ClosingDebt==a.OpeningDebt+a.Borrowing-a.Principal),"Contabilidad");
+        foreach(var loan in ManagementEngine.Read(course).Loans)
+            Check(management.Movements.Any(m=>m.PlayerId==loan.PlayerId&&m.Kind=="Retorno de cesión"&&m.To==loan.LenderId),"Retorno al propietario");
+        Check(management.Movements.Where(m=>m.Kind=="Traspaso").Sum(m=>m.Fee)==management.Accounts.Values.Sum(a=>a.TransfersOut),"Contrapartida de traspasos");
+
         Check(next.Teams.Count==course.Teams.Count&&next.Teams.Select(t=>t.TeamId).Distinct().Count()==next.Teams.Count,"Cupos");
-        Check(next.Players.All(p=>!oldPlayers.TryGetValue(p.Id,out var old)||p.FirstName==old.FirstName&&p.BirthYear==old.BirthYear&&p.Overall==old.Overall),"Continuidad plantilla");
+        Check(next.Players.All(p=>!oldPlayers.TryGetValue(p.Id,out var old)||p.FirstName==old.FirstName&&p.LastName==old.LastName&&p.BirthYear==old.BirthYear),"Continuidad plantilla");
         Check(course.Fixtures.Take(before.Length).Select(x=>x.ReportJson).SequenceEqual(before),"Historial intacto");
         Check(course.Fixtures.Skip(before.Length).All(x=>x.Division==-1&&x.Played&&x.ReportJson!=null),"Playoffs archivados");
         Check(next.Fixtures.All(x=>!x.Played)&&next.Table.All(x=>x.Played==0),"Curso siguiente limpio");
@@ -147,6 +157,11 @@ foreach(var g in Enum.GetValues<Gender>())
     Check(serialized==JsonSerializer.Serialize(InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[])),"Semilla FIFP");
     Check(JsonSerializer.Deserialize<InternationalEdition>(serialized)!.Tournaments.Count==edition.Tournaments.Count,"Archivo FIFP");
     var later=InternationalEngine.Clubs(g,2028,2026,qualifiers[g],[edition]);
+    var row=new FifpEdition{Id=Guid.NewGuid(),Year=edition.Year,Gender=g,Kind="clubs",Payload=serialized};
+    var domestic=new Course{Year=2028,Region="JHT",Gender=g,Teams=qualifiers[g]["JHT"].Eligible.Select(t=>new CourseTeam{TeamId=t.Id}).ToList()};
+    var financial=new ManagementState();
+    Check(ManagementEngine.InternationalIncome(domestic,financial,[row]).Values.Sum()>0,"Premios FIFP");
+    Check(ManagementEngine.InternationalIncome(domestic,financial,[row]).Count==0,"Premio único");
     Check(later.Tournaments.Count>edition.Tournaments.Count,"Supercopa FIFP");
     foreach(var kind in new[]{"worldcup","nations"})
     {
@@ -156,6 +171,42 @@ foreach(var g in Enum.GetValues<Gender>())
     if(Environment.GetEnvironmentVariable("PFS_FIFP_TEST_EXPORT") is {} path&&g==Gender.M)File.WriteAllText(path,serialized);
     Console.WriteLine($"FIFP {g}: clubes 2027/2028, grupos, fichas y selecciones OK");
 }
+var women=service.Create("JHT",Gender.F,2026,2026);
+var male=service.Create("JHT",Gender.M,2026,2026);
+int admitted=0,sections=0,retired=0,loans=0,transfers=0;
+for(int i=0;i<16;i++)
+{
+    CourseService.Simulate(women);
+    var next=service.Next(women,male:male);
+    var ms=ManagementEngine.Read(next);
+    ManagementEngine.Validate(next,ms);
+    admitted+=ms.Events.Count(e=>e.Kind=="Fundación femenina");
+    sections+=ms.Events.Count(e=>e.Kind=="Sección femenina");
+    retired+=ms.Movements.Count(e=>e.Kind=="Retiro");
+    loans+=ms.Loans.Count;
+    transfers+=ms.Movements.Count(e=>e.Kind=="Traspaso");
+    Check(next.Teams.All(t=>t.ParentId==null),"Sin filiales femeninos");
+    Check(next.Teams.GroupBy(t=>t.Division).All(g=>g.Count() is 8 or 10 or 12),"Expansión válida");
+    if(next.Year==2034)Check(next.Teams.Count(t=>t.Division==2)==8,"Apertura Segunda");
+    if(next.Year==2042)Check(next.Teams.Count(t=>t.Division==3)==8,"Apertura Tercera");
+    if(women.Teams.Any(t=>t.Division==2))Check(next.Teams.Count(t=>t.Division==1&&!women.Teams.Any(x=>x.TeamId==t.TeamId&&x.Division==1))>=2,"Ascensos femeninos");
+    women=next;
+}
+Check(admitted>0&&sections>0&&retired>0,"Desarrollo femenino");
+Console.WriteLine($"Johto F 16 ciclos: {women.Teams.Count} clubes; {admitted} independientes, {sections} secciones; {retired} retiros, {loans} cesiones, {transfers} traspasos.");
+var bankrupt=service.Create("JHT",Gender.M,2026,99);
+CourseService.Simulate(bankrupt);
+var candidate=bankrupt.Teams.Where(t=>t.Division==6&&t.ParentId==null&&!bankrupt.Teams.Any(x=>x.ParentId==t.TeamId))
+    .OrderByDescending(t=>bankrupt.Table.Single(r=>r.TeamId==t.TeamId).Rank).First();
+var finance=ManagementEngine.Read(bankrupt);
+finance.Funds[candidate.TeamId].Balance=-10000000;
+finance.Funds[candidate.TeamId].Debt=1000000;
+finance.Funds[candidate.TeamId].DistressYears=4;
+bankrupt.ManagementJson=ManagementEngine.Write(finance);
+var rescued=service.Next(bankrupt);
+var rescue=ManagementEngine.Read(rescued);
+Check(rescued.Teams.All(t=>t.TeamId!=candidate.TeamId)&&rescue.Events.Any(e=>e.TeamId==candidate.TeamId&&e.Kind=="Disolución financiera"),"Disolución financiera sin alterar cupo");
+Console.WriteLine("Insolvencia sintética: refundación sin perder historial.");
 var forced=service.Create("JHT",Gender.M,2026,55);
 CourseService.Simulate(forced);
 var parent=forced.Table.Single(r=>r.TeamId=="JHT-D5-G01-02");
@@ -166,6 +217,21 @@ var successor=service.Next(forced);
 Check(forced.Teams.Any(t=>t.TeamId==child.TeamId)&&successor.Teams.All(t=>t.TeamId!=child.TeamId),"Filial disuelto sin borrar historia");
 Check(successor.Teams.Any(t=>t.Name=="Lugia FC"&&t.Division==6&&t.ParentId==null),"Lugia por vacante");
 Console.WriteLine("Disolución en Sexta y admisión de Lugia FC: OK.");
+if(args.Contains("--long"))
+{
+    var longCourse=service.Create("JHT",Gender.M,2026,2026);
+    for(int i=0;i<25;i++)
+    {
+        CourseService.Simulate(longCourse);
+        var n=service.Next(longCourse);
+        var st=ManagementEngine.Read(n);
+        ManagementEngine.Validate(n,st);
+        Check(n.Teams.Count==292,"Cupo 25 campañas");
+        Check(n.Players.All(p=>n.Year-p.BirthYear<35),"Edad 25 campañas");
+        Console.WriteLine($"LAB {n.Year}: saldo {st.Funds.Values.Sum(f=>f.Balance)}, deuda {st.Funds.Values.Sum(f=>f.Debt)}, vulnerables {st.Funds.Values.Count(f=>f.Status=="Vulnerable")}, intervenidos {st.Funds.Values.Count(f=>f.Status=="Intervenido")}, refundaciones {st.Events.Count(e=>e.Kind=="Disolución financiera")}, retiros {st.Movements.Count(e=>e.Kind=="Retiro")}, media {n.Players.Average(p=>p.Overall):0.0}");
+        longCourse=n;
+    }
+}
 Console.WriteLine("Todas las comprobaciones del núcleo superadas.");
 sealed class MemoryStore : ICourseStore
 {

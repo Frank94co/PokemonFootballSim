@@ -9,6 +9,8 @@ public interface ICourseStore
     Task<Course?> Find(string region, Gender gender, int year, CancellationToken ct);
     Task<Course?> Load(Guid id, CancellationToken ct);
     Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>Load(id,ct);
+    Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct)=>Task.FromResult<IReadOnlyList<FifpEdition>>([]);
+    Task<Course?> LoadForExpansion(string region,Gender gender,int year,CancellationToken ct)=>Find(region,gender,year,ct);
     Task Add(Course course, CancellationToken ct);
     Task Save(CancellationToken ct);
 }
@@ -37,6 +39,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             GenerateSquad(course,team);
         }
         Schedule(course);
+        course.ManagementJson=ManagementEngine.Write(ManagementEngine.Initial(course));
         return course;
     }
 
@@ -67,7 +70,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
     private static (int Legs,bool Split) Format(Course course,int division)
     {
         if(course.Region!="JHT")return (2,false);
-        if(course.Gender==Gender.F)return (4,false);
+        if(course.Gender==Gender.F)return course.Teams.Count(t=>t.Division==division)==12?(3,true):(4,false);
         return JohtoRules.Format(JohtoRules.Phase(course.Teams),division);
     }
     private static void Schedule(Course course)
@@ -80,23 +83,14 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             course.Fixtures.AddRange(Fixtures.RoundRobin(course.Id,group.OrderBy(t=>t.TeamId,StringComparer.Ordinal).ToArray(),legs,sequenceOffset:course.Fixtures.Count));
         }
     }
-    public Course Next(Course previous,CancellationToken ct=default)
+    public Course Next(Course previous,CancellationToken ct=default,Course? male=null,IReadOnlyList<FifpEdition>? international=null)
     {
         if(previous.Year>=9998)throw new InvalidOperationException("Límite de años alcanzado.");
         var transition=new SeasonTransition(previous,catalog,ct);
         var (teams,playoffs)=transition.Plan();
         var course=new Course{Id=Guid.NewGuid(),Region=previous.Region,Gender=previous.Gender,Year=previous.Year+1,Seed=previous.Seed,PreviousCourseId=previous.Id};
-        var squads=previous.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>g.ToArray());
-        foreach(var team in teams)
-        {
-            ct.ThrowIfCancellationRequested();
-            team.CourseId=course.Id;course.Teams.Add(team);
-            if(squads.TryGetValue(team.TeamId,out var players))
-                foreach(var p in players.OrderBy(p=>p.Number))
-                    course.Players.Add(new Player{CourseId=course.Id,Id=p.Id,TeamId=p.TeamId,FirstName=p.FirstName,LastName=p.LastName,
-                        Position=p.Position,Number=p.Number,BirthYear=p.BirthYear,Overall=p.Overall});
-            else GenerateSquad(course,team);
-        }
+        foreach(var team in teams){team.CourseId=course.Id;course.Teams.Add(team);}
+        ManagementEngine.Advance(previous,course,_names.Value[course.Region],GenerateSquad,male,ct,international);
         Schedule(course);
         previous.Fixtures.AddRange(playoffs); // append only after the successor passed validation
         return course;
@@ -110,7 +104,9 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             if(existing.PreviousCourseId==id)return existing;
             throw new InvalidOperationException("Ya existe un curso independiente para ese año. No se sobrescribirá.");
         }
-        var course=Next(previous,ct);
+        Course? related=await store.LoadForExpansion(previous.Region,previous.Gender==Gender.M?Gender.F:Gender.M,previous.Year,ct);
+        var international=await store.InternationalToSettle(previous.Gender,previous.Year,ct);
+        var course=Next(previous,ct,related,international);
         await store.Add(course,ct); // EF persists the successor and prior playoffs in one transaction
         return course;
     }

@@ -1,13 +1,13 @@
-# Pokémon Football Sim — v2.0.0-alpha.3 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.4 (.NET)
  
-Tercera entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modificó ningún archivo Python, ni se importa o altera su base de datos. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
+Cuarta entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modificó ningún archivo Python, ni se importa o altera su base de datos. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
 
 ## Alcance de esta entrega
 
 - 9 federaciones y 18 circuitos: 6.880 equipos iniciales, plantillas de 25 jugadores y nombres regionales.
 - Temporadas consecutivas: se conservan identificadores, clubes, futbolistas y partidos históricos. El siguiente curso hereda la semilla y las plantillas, y comienza con clasificación a cero y calendario nuevo.
 - Reforma de Johto masculina: seis fases (la última estable), 292 equipos, ampliación de Primera/Segunda hasta 20 clubes, promociones, permanencias, grupos de Tercera de 12 equipos con split de 33 + 5 jornadas y equilibrio de localías. Quinta termina con 6 grupos de 9 equipos, cuatro vueltas.
-- Movimientos y playoffs de liga basados en los reglamentos Python de Johto, Kanto, Hoenn, Sinnoh, Teselia, Kalos, Galar y Paldea. Alola conserva sus asociaciones y no tiene ascensos; Johto femenino mantiene por ahora sus ocho clubes. Sinnoh conserva la adscripción territorial existente de Puntaneva; el selector de cambio de lado queda pendiente.
+- Movimientos y playoffs de liga basados en los reglamentos Python de Johto, Kanto, Hoenn, Sinnoh, Teselia, Kalos, Galar y Paldea. Alola conserva sus asociaciones y no tiene ascensos; Johto femenino crece desde sus ocho clubes iniciales en oleadas graduales. Sinnoh conserva la adscripción territorial existente de Puntaneva; el selector de cambio de lado queda pendiente.
 - Filiales: restricciones de ascenso, descenso administrativo cuando corresponde, disolución en última categoría y nueva admisión independiente; historial de equipos desaparecidos intacto. En Johto, Lugia FC puede nacer únicamente al cubrir una vacante real.
 - Copas regionales con entrada escalonada y eliminación; FA Cup, League Cup, League Trophy, FA Trophy y FA Vase de Galar; copas territoriales de Kalos y Copa Federación de Paldea; copas insulares y campeonatos de Alola; supercopas regionales cuando existe un campeón anterior registrado. No se inventan campeones faltantes de alpha.1.
 - Web responsive: navegación entre cursos, torneos, rondas, playoffs con ida, vuelta y global; clasificación con ascenso, descenso, playoff y disolución confirmados tras el cierre.
@@ -16,9 +16,15 @@ Tercera entrega independiente del simulador en C#. La rama `main` mantiene la ap
 - FIFP: Champions, International y Conference masculinas; Champions e International femeninas; coeficientes móviles, fases de grupos y eliminatorias, Supercopa internacional, Mundial y Liga de Naciones independientes. Fichas, formaciones, plantillas y procedencia regional. Clasificación doméstica con etiquetas de acceso confirmado una vez archivada la edición FIFP.
 - Corrección Razor en las categorías visibles en Copa y playoffs (D1, D2, etc.) y en los indicadores de movilidad.
 
+- Gestión automática en cada cierre: cuentas por sección, ingresos de taquilla, TV, patrocinio, comercialización, premios domésticos e internacionales, salarios, operaciones, instalaciones, viajes, cantera, indemnizaciones, deuda e intereses. Planes de gasto ligados a ingresos recurrentes y tesorería; préstamos bancarios limitados, aportes de propietarios conocidos y dividendos condicionados.
+- Contratos plurianuales, renovaciones, agentes libres, envejecimiento, retiros, cantera, fichajes domésticos y cesiones de un curso. El registro deportivo y el propietario contractual se mantienen separados; la cesión retorna al cierre.
+- Clubes solventes, vulnerables e intervenidos; embargo de nuevos fichajes externos a las secciones con problemas. Refundaciones en última categoría ante insolvencia persistente de una institución sin otras secciones conocidas; no se borran deuda histórica ni partidos.
+- Johto femenino: se agregan dos clubes cada dos años hasta llegar a 12; cuatro años después se abre una división de ocho (máximo seis niveles). Se alternan secciones masculinas solventes e independientes cuando existen candidatas; sin filiales. Dos ascensos y dos descensos por frontera. Las divisiones de 12 juegan 33+5 jornadas y las demás cuatro vueltas.
+- Premios FIFP al primer cierre elegible tras la final internacional, una sola vez por edición y circuito. La creación de una temporada no cambia los balances ni plantillas anteriores.
+
 ### Limitaciones
 
-No hay paridad total con Python todavía: no se simulan fechas/horarios concretos en las ligas domésticas, estadios ni prórrogas (desempate directo por penaltis), tarjetas o sustituciones; algunas reglas territoriales y orden de los sorteos son aproximados, no rigen aún asignaciones temporales de Puntaneva. Los ratings y la continuidad de plantillas son provisionales: no hay envejecimiento deportivo, retiros, economía, contratos, cantera, cesiones o traspasos. Tampoco se ha portado la expansión femenina de Johto, laboratorio multitemporada ni el importador Python. La FIFP requiere los nueve cursos completos de la rama correspondiente del año anterior, con sus copas nacionales para clubes. No se importan palmarés internacionales históricos; las convocatorias usan la federación del club como aproximación provisional a nacionalidad. No hay todavía simulación mundial en un solo botón. SQL Server está configurado pero no validado con un servidor real. No publicar sin autenticación, cola persistente de trabajos, límites y backup. 
+No hay paridad total con Python todavía: no se simulan fechas/horarios concretos en las ligas domésticas, estadios ni prórrogas (desempate directo por penaltis), tarjetas o sustituciones; algunas reglas territoriales y orden de los sorteos son aproximados, no rigen aún asignaciones temporales de Puntaneva. La gestión es una primera adaptación de Python, no una réplica exacta: el presupuesto es por sección y no hay consolidación financiera transaccional entre ramas M/F, contratos comerciales plurianuales, estadios detallados, compraventa de instituciones, atrasos bancarios con calendario de amortización ni mercado interregional. Los nombres de canteranos de Alola usan el repertorio regional hawaiano; la nacionalidad explícita queda pendiente. El laboratorio web multitemporada y el importador Python siguen pendientes. La FIFP requiere los nueve cursos completos de la rama correspondiente del año anterior, con sus copas nacionales para clubes. No se importan palmarés internacionales históricos; las convocatorias usan la federación del club como aproximación provisional a nacionalidad. No hay todavía simulación mundial en un solo botón. SQL Server está configurado pero no validado con un servidor real. No publicar sin autenticación, cola persistente de trabajos, límites y backup. 
 
 ## Arquitectura
 
@@ -99,7 +105,7 @@ dotnet run --project src/Worker -- JHT M 2027 2026
 
 El primer curso se crea una sola vez por región y rama. Si alpha.1 ya tenía un curso independiente para el año siguiente, se bloquea el avance: no se sobrescribe ni se intenta fusionarlo. Repetir un cierre ya efectuado devuelve el mismo sucesor.
 
-### Actualizar desde alpha.1 o alpha.2
+### Actualizar desde alpha.1, alpha.2 o alpha.3
 
 Cierra Web y Worker. Haz una copia de seguridad de la carpeta `%LOCALAPPDATA%\PokemonFootballSim\v2` (si existe). Desde el worktree C#:
 
@@ -112,7 +118,7 @@ dotnet build
 dotnet run --project src/Web -- --urls http://localhost:5080
 ```
 
-Al arrancar se crea también la tabla FifpEditions de forma aditiva. Para alpha.1 se añaden tres columnas anulables al esquema anterior: PreviousCourseId, Territory y Side. No se borran cursos ni se vuelven a calcular partidos. Si la versión anterior dejó un circuito terminado sin copa, su historial permanece tal cual; en su sucesor se disputan las copas nuevas y se omite la supercopa si falta el campeón previo. El catálogo original permite recuperar la adscripción de los equipos de alpha.1 en los nuevos cursos.
+Alpha.4 añade una columna anulable ManagementJson en Courses, donde se archiva el estado de gestión propio de la temporada. La información no se reconstruye para temporadas históricas: al preparar el sucesor de un curso sin gestión, se inicializan capital y contratos de referencia y se contabiliza solamente el curso que se está cerrando. Al arrancar se crea también la tabla FifpEditions de forma aditiva. Para alpha.1 se añaden tres columnas anulables al esquema anterior: PreviousCourseId, Territory y Side. No se borran cursos ni se vuelven a calcular partidos. Si la versión anterior dejó un circuito terminado sin copa, su historial permanece tal cual; en su sucesor se disputan las copas nuevas y se omite la supercopa si falta el campeón previo. El catálogo original permite recuperar la adscripción de los equipos de alpha.1 en los nuevos cursos.
 
 
 ### Base de datos
@@ -129,7 +135,7 @@ dotnet run --project src/Web -- --urls http://localhost:5080
 
 Crea primero el directorio de destino. Para que Web y Worker compartan una BD personalizada, usa la misma variable en ambos terminales.
 
-SQL Server es opcional y requerirá una base **nueva** y sus credenciales de conexión; no usar la de Python. Configura `Database__Provider=SqlServer` y `ConnectionStrings__Football` mediante variables de entorno (no publiques credenciales). Para nuevas bases usamos EnsureCreated; la actualización alpha.1 → alpha.2 aplica una migración aditiva idempotente. No se reutiliza ninguna base Python.
+SQL Server es opcional y requerirá una base **nueva** y sus credenciales de conexión; no usar la de Python. Configura `Database__Provider=SqlServer` y `ConnectionStrings__Football` mediante variables de entorno (no publiques credenciales). Para nuevas bases usamos EnsureCreated; las actualizaciones de alpha.1 a alpha.4 aplican una migración aditiva idempotente. No se reutiliza ninguna base Python.
 
 ### Actualizaciones Git
 Desde el directorio correspondiente:
@@ -143,13 +149,19 @@ Main y v2-dotnet se actualizan independientemente. No intercambies ramas dentro 
 
 En la cabecera de la web, abre **Competiciones FIFP**. Para una edición de 2027, completa los nueve circuitos regionales de la rama seleccionada en 2026. Selecciona Clubes, Mundial o Liga de Naciones, año y semilla. Las ediciones posteriores siguen la cadencia anual, cuatrienal y bienal respectivamente; cada edición queda archivada sin modificar las temporadas domésticas. Una edición existente con la misma semilla se reutiliza.
 
+## Gestión
+
+En la temporada regional pulsa **Gestión de clubes y mercado**, o el nombre de un equipo en una tabla. El panel muestra situación financiera, balance contable, compromisos salariales, contratos, plantilla, cantera, cesiones y movimientos. La pestaña del curso Y muestra el mercado de Y y la cuenta liquidada de Y-1. La gestión se ejecuta automáticamente una única vez al preparar el siguiente curso; nunca al consultar la ficha. Los importes son créditos ficticios, no dinero real. En la consulta de un curso antiguo sin gestión se muestra una advertencia y no se fabrican cuentas históricas.
+
+La liquidación no reduce cupos: la nueva institución recibe un nuevo identificador y capital externo; las obligaciones y resultados de la institución anterior permanecen en el archivo. El embargo permite completar plantillas mediante cantera y renovar contratos existentes. Los clubes nuevos reciben capital fundador externo y no se carga dinero retroactivamente a sus posibles secciones masculinas.
+
 ## Verificación
 
-Compilación completa en .NET SDK 10.0.405/Linux con cero errores y advertencias. El banco ejecutable comprueba calendarios de los 18 circuitos, 23 cierres de temporada (seis de Johto masculino), cupos, filiales, playoff, cronología, continuidad de jugadores, copas y supercopas, incluyendo la FA Cup (1.207 partidos), campeón defensor de Alola y disolución sintética de un filial con admisión de Lugia FC. Los demás circuitos simulan también el curso sucesor para comprobar las supercopas. Se comprobó mediante SQLite la actualización de un esquema equivalente a alpha.1, la continuidad de dos cursos, la repetición del cierre sin duplicación y la conservación por hash de los 5.217 resultados y fichas de Johto 2026. La web respondió correctamente a los filtros de playoffs y Jornada 38. Alpha.3: se verificaron también las ediciones de clubes masculina y femenina de dos campañas con campeones defensores, exclusividad de equipos, tamaños de grupos, sorteo territorial, tablas, fichas y reproducibilidad; Mundial y Liga de Naciones de ambas ramas. En SQLite de prueba, la web renderizó etiquetas D1–D6 en Copa y mostró una edición FIFP de prueba, su tabla de grupo, ficha y final. Windows/Android y SQL Server pendientes de prueba real.
+Compilación completa en .NET SDK 10.0.405/Linux con cero errores y advertencias. El banco ejecutable comprueba calendarios de los 18 circuitos, 23 cierres de temporada (seis de Johto masculino), cupos, filiales, playoff, cronología, continuidad de jugadores, copas y supercopas, incluyendo la FA Cup (1.207 partidos), campeón defensor de Alola y disolución sintética de un filial con admisión de Lugia FC. Los demás circuitos simulan también el curso sucesor para comprobar las supercopas. Se comprobó mediante SQLite la actualización de un esquema equivalente a alpha.1, la continuidad de dos cursos, la repetición del cierre sin duplicación y la conservación por hash de los 5.217 resultados y fichas de Johto 2026. La web respondió correctamente a los filtros de playoffs y Jornada 38. Alpha.3: se verificaron también las ediciones de clubes masculina y femenina de dos campañas con campeones defensores, exclusividad de equipos, tamaños de grupos, sorteo territorial, tablas, fichas y reproducibilidad; Mundial y Liga de Naciones de ambas ramas. En SQLite de prueba, la web renderizó etiquetas D1–D6 en Copa y mostró una edición FIFP de prueba, su tabla de grupo, ficha y final. Alpha.4 añade validaciones de contratos, propiedad de cesiones, contrapartidas de traspasos, saldo y deuda, maduración y retiro, apertura de divisiones femeninas y refundación sintética. En la BD SQLite de alpha.3 se preservaron 10.352 fichas de partidos anteriores, se creó el curso sucesor y se repitió el cierre sin duplicaciones. Se comprobó la página Gestión y la ficha de un club. El comando opcional `dotnet run --project tests/Engine.Tests -- --long` ejecuta también 25 ciclos masculinos de Johto sin tocar bases de datos. Semilla 2026: 292 clubes conservados, 8 refundaciones financieras, 9.152 retiros, 5 clubes vulnerables y 2 intervenidos al cierre de 2050 (curso 2051). La prueba femenina de 16 ciclos terminó con 32 equipos (12 fundaciones independientes y 12 secciones nuevas). Son resultados de una única semilla, no una validación estadística completa. Windows/Android y SQL Server pendientes de prueba real.
 
 ## Próximos pasos
 1. Completar calendario doméstico y sedes, palmarés históricos, nacionalidad, simulación global coordinada.
-2. Economía, contratos, traspasos, cesiones, cantera y ciclo de vida de clubes y jugadores; expansión del fútbol femenino johtoísta.
-3. Laboratorio de 25+ temporadas, ejecuciones aisladas, informes de integridad y rendimiento.
+2. Consolidación institucional, adquisiciones, mercado entre regiones, contratos comerciales y control financiero más detallado.
+3. Laboratorio web de 25+ temporadas, ejecuciones aisladas, informes de integridad y rendimiento.
 4. Importador explícito y no destructivo de BD Python.
 5. Despliegue seguro con almacenamiento persistente y backup.

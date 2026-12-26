@@ -53,6 +53,8 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
     public Task<Course?> Find(string region,Gender gender,int year,CancellationToken ct)=>
         Complete.SingleOrDefaultAsync(c=>c.Region==region&&c.Gender==gender&&c.Year==year,ct);
     public Task<Course?> Load(Guid id,CancellationToken ct)=>Complete.SingleOrDefaultAsync(c=>c.Id==id,ct);
+    public async Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct)=>await db.FifpEditions.AsNoTracking().Where(e=>e.Kind=="clubs"&&e.Gender==gender&&e.Year<year).OrderBy(e=>e.Year).ToListAsync(ct);
+    public Task<Course?> LoadForExpansion(string region,Gender gender,int year,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).Where(c=>c.Region==region&&c.Gender==gender&&c.Year<=year).OrderByDescending(c=>c.Year).FirstOrDefaultAsync(ct);
     public Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).Include(c=>c.Table)
         .Include(c=>c.Fixtures.Where(f=>f.Division==0&&f.Stage=="Final")).AsSplitQuery().SingleOrDefaultAsync(c=>c.Id==id,ct);
     public async Task Add(Course course,CancellationToken ct)

@@ -18,6 +18,7 @@ public sealed class Course
     public int Year { get; set; }
     public int Seed { get; set; }
     public Guid? PreviousCourseId { get; set; }
+    public string? ManagementJson { get; set; }
     public CourseStatus Status { get; set; }
     public List<CourseTeam> Teams { get; set; } = [];
     public List<Player> Players { get; set; } = [];

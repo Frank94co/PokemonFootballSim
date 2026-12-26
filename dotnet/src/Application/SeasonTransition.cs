@@ -385,7 +385,10 @@ public sealed class SeasonTransition
             case "GAL":Galar();break;
             case "PAL":Paldea();break;
             case "SIN":Sinnoh();break;
-            case "JHT":case "ALO":break; // Johto F expansion and Alola championship are future work.
+            case "JHT":
+                for(int d=1;d<Last;d++){MoveAll(_tables[d][0].TakeLast(2),d+1);MoveAll(_tables[d+1][0].Take(2),d);}
+                break;
+            case "ALO":break;
             default:throw new InvalidOperationException("Región sin reglamento de cierre.");
         }
         SettleReserves(johto);

@@ -51,6 +51,7 @@ public static class DatabaseSetup
             {
                 await using var tx=sqlite.BeginTransaction(deferred:false);
                 await AddSqliteColumn(connection,tx,"Courses","PreviousCourseId","TEXT",ct);
+                await AddSqliteColumn(connection,tx,"Courses","ManagementJson","TEXT",ct);
                 await AddSqliteColumn(connection,tx,"Teams","Territory","TEXT",ct);
                 await AddSqliteColumn(connection,tx,"Teams","Side","TEXT",ct);
                 await Execute(connection,tx,"CREATE TABLE IF NOT EXISTS FifpEditions (Id TEXT NOT NULL PRIMARY KEY, Kind TEXT NOT NULL, Gender INTEGER NOT NULL, Year INTEGER NOT NULL, Seed INTEGER NOT NULL, Payload TEXT NOT NULL)",ct);
@@ -62,6 +63,7 @@ public static class DatabaseSetup
                 // SQL Server is optional; use a new dedicated database, never the Python schema.
                 await using var tx=await connection.BeginTransactionAsync(ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','PreviousCourseId') IS NULL ALTER TABLE dbo.Courses ADD PreviousCourseId uniqueidentifier NULL",ct);
+                await Execute(connection,tx,"IF COL_LENGTH('dbo.Courses','ManagementJson') IS NULL ALTER TABLE dbo.Courses ADD ManagementJson nvarchar(max) NULL",ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Teams','Territory') IS NULL ALTER TABLE dbo.Teams ADD Territory nvarchar(max) NULL",ct);
                 await Execute(connection,tx,"IF COL_LENGTH('dbo.Teams','Side') IS NULL ALTER TABLE dbo.Teams ADD Side nvarchar(max) NULL",ct);
                 await Execute(connection,tx,"IF OBJECT_ID('dbo.FifpEditions','U') IS NULL BEGIN CREATE TABLE dbo.FifpEditions (Id uniqueidentifier NOT NULL PRIMARY KEY, Kind nvarchar(16) NOT NULL, Gender int NOT NULL, Year int NOT NULL, Seed int NOT NULL, Payload nvarchar(max) NOT NULL); CREATE UNIQUE INDEX IX_FifpEditions_Kind_Gender_Year ON dbo.FifpEditions(Kind,Gender,Year); END",ct);

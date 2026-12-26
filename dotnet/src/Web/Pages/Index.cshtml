@@ -30,6 +30,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 @if(c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
 @if(Model.ReformPhase is int phase){<p class="notice">Reforma de Johto · @(phase==5?"Pirámide definitiva":$"Fase {phase+1} de 6")</p>}
 <div class="season-actions">
+<a asp-page="/Management" asp-route-course="@c.Id">Gestión de clubes y mercado →</a>
 @if(Model.Previous is {} previous){<a asp-route-course="@previous.Id">← Temporada @previous.Year</a>}
 @if(Model.Successor is {} next){
 <a asp-route-course="@next.Id">Temporada @next.Year →</a>
@@ -38,7 +39,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 <form method="post" asp-page-handler="Advance" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Preparando…';"><input type="hidden" name="course" value="@c.Id"><button>Preparar temporada @(c.Year+1)</button></form>
 }else if(Model.SuccessorConflict){<p class="notice">Ya existe un curso independiente del año siguiente. No se sobrescribirá.</p>}
 </div>
-@if(c.Region=="JHT" && c.Gender==Gender.F){<p class="muted">Continuidad de plantillas. La expansión de la pirámide femenina de Johto queda pendiente.</p>}
+@if(c.Region=="JHT" && c.Gender==Gender.F){<p class="muted">La pirámide femenina se amplía gradualmente al cierre de las temporadas.</p>}
 
 <form method="get" class="filters"><input type="hidden" name="course" value="@c.Id">
 <label>Competición<select name="division" onchange="this.form.submit()">@foreach(var x in Model.Divisions){<option value="@x" selected="@(x==Model.Division)">@(x==-1?"Playoffs":x==0?"Copa":"División "+x)</option>}</select></label>
@@ -49,7 +50,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 @if(Model.Successor is not null){<div class="legend"><span class="tag up">↑ Ascenso</span><span class="tag down">↓ Descenso</span><span class="tag playoff">Playoff</span><span class="tag down">Disuelto</span></div>}
 @if(Model.International.Count>0){<div class="legend"><span class="tag CL">Champions League</span><span class="tag IL">International League</span><span class="tag CO">Conference League</span></div>}
 @if(Model.Table.Any(r=>r.Split!=null)){<p class="muted">A: grupo de campeonato · B: grupo de permanencia (posiciones fijas tras J33).</p>}<div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Club</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
-@foreach(var r in Model.Table){<tr class="@(c.Status==CourseStatus.Completed&&r.Rank==1?"champion":"")"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td>@Model.Club[r.TeamId].Name
+@foreach(var r in Model.Table){<tr class="@(c.Status==CourseStatus.Completed&&r.Rank==1?"champion":"")"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td><a asp-page="/Management" asp-route-course="@c.Id" asp-route-club="@r.TeamId">@Model.Club[r.TeamId].Name</a>
 @if(r.Split is not null){<span class="tag">@r.Split</span>}
 @if(Model.Successor is not null){
 if(!Model.Destinations.TryGetValue(r.TeamId,out int d)){<span class="tag down">Disuelto</span>}

@@ -1,0 +1,65 @@
+@page
+@model ManagementModel
+@using System.Globalization
+@functions {
+    string Money(long value)=>value.ToString("N0",CultureInfo.GetCultureInfo("es-CO"));
+    string StatusClass(string status)=>status=="Solvente"?"up":status=="Intervenido"?"down":"playoff";
+}
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestión de clubes · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+<body class="management-page"><header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
+<main class="shell">
+<h1>Gestión de clubes</h1>
+@if(Model.Selected is {} c){
+var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
+<section class="panel" style="--accent:@federation.Color">
+<div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><a asp-page="/Index" asp-route-course="@c.Id">Volver a competiciones</a></div>
+<form method="get" class="filters"><label>Curso<select name="course" onchange="this.form.submit()">@foreach(var x in Model.Courses){<option value="@x.Id" selected="@(x.Id==c.Id)">@Catalog.Federations.First(f=>f.Code==x.Region).Name · @x.Gender · @x.Year</option>}</select></label><button>Consultar</button></form>
+@if(Model.State is not {} s){<p class="notice">Este curso es anterior a alpha.4. Sus cuentas no se reconstruyen. La gestión se inicializará al preparar la próxima temporada.</p>}
+else{
+<p class="muted">Créditos ficticios. @if(s.SettledYear.HasValue){<span>Cuentas de @s.SettledYear y mercado de @c.Year.</span>}else{<span>Capital inicial y contratos; todavía no hay cierre contable.</span>}</p>
+<div class="management-stats">
+<article><small>Clubes solventes</small><strong>@s.Funds.Values.Count(f=>f.Status=="Solvente")</strong></article>
+<article><small>Vulnerables</small><strong class="risk">@s.Funds.Values.Count(f=>f.Status=="Vulnerable")</strong></article>
+<article><small>Intervenidos</small><strong class="negative">@s.Funds.Values.Count(f=>f.Status=="Intervenido")</strong></article>
+<article><small>Deuda bancaria</small><strong>@Money(s.Funds.Values.Sum(f=>f.Debt))</strong></article>
+<article><small>Traspasos</small><strong>@s.Movements.Count(m=>m.Kind=="Traspaso")</strong></article>
+<article><small>Cesiones activas</small><strong>@s.Loans.Count</strong></article>
+</div>
+<form method="get" class="filters"><input type="hidden" name="course" value="@c.Id"><label>División<select name="division" onchange="this.form.submit()"><option value="0">Todas</option>@foreach(var d in Model.Teams.Select(t=>t.Division).Distinct()){<option value="@d" selected="@(Model.Division==d)">D@(d)</option>}</select></label><label>Club<select name="club" onchange="this.form.submit()"><option value="">Todos</option>@foreach(var t in Model.Teams.Where(t=>Model.Division==0||t.Division==Model.Division)){<option value="@t.TeamId" selected="@(t.TeamId==Model.Club)">@t.Name</option>}</select></label><button>Ver</button></form>
+@if(Model.Team is {} team){
+var f=s.Funds[team.TeamId];
+<div class="heading"><h2>@team.Name</h2><span class="tag @StatusClass(f.Status)">@f.Status</span></div>
+<p class="muted">@team.City · División @team.Division · @if(team.ParentId is not null){<span>Filial de @Model.Name(team.ParentId)</span>}else{<span>Equipo principal</span>}</p>
+<p class="muted">Propiedad: @f.OwnerType · @f.OwnerName @if(f.OwnerType!="Asociación"){<span>· Reserva externa @Money(f.OwnerReserve)</span>}</p>
+<div class="management-stats"><article><small>Saldo</small><strong class="@(f.Balance<0?"negative":"")">@Money(f.Balance)</strong></article><article><small>Deuda</small><strong>@Money(f.Debt)</strong></article><article><small>Presupuesto salarial</small><strong>@Money(f.PayrollLimit)</strong></article><article><small>Compromiso salarial</small><strong>@Money(Model.Payroll(team.TeamId))</strong></article><article><small>Límite de fichajes</small><strong>@Money(f.TransferLimit)</strong></article><article><small>Reserva de caja</small><strong>@Money(f.CashReserve)</strong></article></div>
+@if(s.Accounts.TryGetValue(team.TeamId,out var a)){
+<h3>Cuentas de @s.SettledYear</h3><div class="table-scroll"><table><thead><tr><th>Ingresos</th><th>Créditos</th><th>Gastos</th><th>Créditos</th></tr></thead><tbody>
+@foreach(var pair in new[]{("Taquilla",a.Gate,"Salarios",a.Wages),("TV",a.TV,"Operaciones",a.Operations),("Patrocinadores",a.Sponsors,"Instalaciones",a.Facilities),("Comercial",a.Commercial,"Viajes",a.Travel),("Premios domésticos",a.Prizes,"Cantera",a.Academy),("Premios FIFP",a.International,"Compras",a.TransfersOut),("Ventas",a.TransfersIn,"Indemnizaciones",a.Severance),("",0L,"Intereses",a.Interest),("",0L,"Inversión en instalaciones",a.CapitalExpenditure)}){<tr><td>@pair.Item1</td><td>@Money(pair.Item2)</td><td>@pair.Item3</td><td>@Money(pair.Item4)</td></tr>}
+<tr><th>Total</th><th>@Money(a.Income)</th><th>Total</th><th>@Money(a.Expenses)</th></tr></tbody></table></div>
+<div class="management-stats"><article><small>Saldo inicial</small><strong>@Money(a.Opening)</strong></article><article><small>Resultado</small><strong class="@(a.Result<0?"negative":"")">@Money(a.Result)</strong></article><article><small>Préstamos recibidos</small><strong>@Money(a.Borrowing)</strong></article><article><small>Amortización</small><strong>@Money(a.Principal)</strong></article><article><small>Aportes de propietarios</small><strong>@Money(a.OwnerFunding)</strong></article><article><small>Dividendos</small><strong>@Money(a.Dividends)</strong></article><article><small>Saldo final</small><strong>@Money(a.Closing)</strong></article></div>
+}
+<h3>Plantilla y contratos</h3><div class="table-scroll"><table><thead><tr><th>Jugador</th><th>Pos.</th><th>Edad</th><th>Nivel</th><th>Propietario</th><th>Registro</th><th>Vence</th><th>Salario anual</th></tr></thead><tbody>
+@foreach(var p in Model.Players){var contract=s.Contracts[p.Id];<tr><td>@p.FirstName @p.LastName</td><td>@p.Position</td><td>@(c.Year-p.BirthYear)</td><td>@p.Overall.ToString("0.0")</td><td>@Model.Name(contract.OwnerId)</td><td>@Model.Name(p.TeamId)</td><td>@contract.EndYear</td><td>@Money(contract.Wage)</td></tr>}
+</tbody></table></div>
+<h3>Cantera · Nivel @f.AcademyLevel</h3><div class="table-scroll"><table><thead><tr><th>Jugador</th><th>Pos.</th><th>Edad</th><th>Nivel</th><th>Potencial</th></tr></thead><tbody>@foreach(var p in s.Academy.Where(p=>p.TeamId==team.TeamId)){<tr><td>@p.FirstName @p.LastName</td><td>@p.Position</td><td>@(c.Year-p.BirthYear)</td><td>@p.Overall.ToString("0.0")</td><td>@p.Potential.ToString("0.0")</td></tr>}</tbody></table></div>
+}else{
+<h3>Situación financiera por club</h3><div class="table-scroll"><table><thead><tr><th>Club</th><th>Div.</th><th>Estado</th><th>Saldo</th><th>Deuda</th><th>Resultado anterior</th><th>Presupuesto salarial</th></tr></thead><tbody>
+@foreach(var t in Model.Teams.Where(t=>Model.Division==0||t.Division==Model.Division)){var f=s.Funds[t.TeamId];var a=s.Accounts.GetValueOrDefault(t.TeamId);<tr><td><a asp-route-course="@c.Id" asp-route-division="@Model.Division" asp-route-club="@t.TeamId">@t.Name</a></td><td>D@(t.Division)</td><td><span class="tag @StatusClass(f.Status)">@f.Status</span></td><td class="@(f.Balance<0?"negative":"")">@Money(f.Balance)</td><td>@Money(f.Debt)</td><td>@(a is null?"—":Money(a.Result))</td><td>@Money(f.PayrollLimit)</td></tr>}
+</tbody></table></div>}
+}
+</section>
+@if(Model.State is {} state){
+<section class="panel"><h2>Mercado de @c.Year</h2>
+<form method="get" class="filters"><input type="hidden" name="course" value="@c.Id"><input type="hidden" name="club" value="@Model.Club"><input type="hidden" name="division" value="@Model.Division"><label>Movimiento<select name="movement" onchange="this.form.submit()"><option value="">Todos</option>@foreach(var kind in state.Movements.Select(m=>m.Kind).Distinct().Order()){<option value="@kind" selected="@(kind==Model.Movement)">@kind</option>}</select></label><button>Filtrar</button></form>
+@{var movements=state.Movements.Where(m=>(Model.Club==""||m.From==Model.Club||m.To==Model.Club)&&(Model.Movement==""||m.Kind==Model.Movement)).ToArray();}
+<p class="muted">@movements.Length movimientos · @state.FreeAgents.Count agentes libres disponibles. @(movements.Length>250?"Se muestran los primeros 250; filtra por club o tipo para consultar el resto.":"")</p>
+<div class="table-scroll"><table><thead><tr><th>Jugador</th><th>Tipo</th><th>Origen</th><th>Destino</th><th>Importe</th></tr></thead><tbody>@foreach(var m in movements.Take(250)){<tr><td>@m.Name</td><td>@m.Kind</td><td>@Model.Name(m.From)</td><td>@Model.Name(m.To)</td><td>@(m.Fee>0?Money(m.Fee):"—")</td></tr>}</tbody></table></div>
+@if(state.Loans.Any(l=>Model.Club==""||l.LenderId==Model.Club||l.BorrowerId==Model.Club)){<h3>Cesiones vigentes</h3><div class="table-scroll"><table><thead><tr><th>Jugador</th><th>Propietario</th><th>Destino</th><th>Regreso</th><th>Salario a cargo del receptor</th></tr></thead><tbody>@foreach(var l in state.Loans.Where(l=>Model.Club==""||l.LenderId==Model.Club||l.BorrowerId==Model.Club)){<tr><td>@(state.Movements.FirstOrDefault(m=>m.PlayerId==l.PlayerId&&m.Kind=="Cesión")?.Name??l.PlayerId)</td><td>@Model.Name(l.LenderId)</td><td>@Model.Name(l.BorrowerId)</td><td>@l.EndYear</td><td>@Money(l.WageShare)</td></tr>}</tbody></table></div>}
+@if(state.FreeAgents.Count>0){<details><summary>Agentes libres (@state.FreeAgents.Count)</summary><p class="muted">Listado de hasta 100 agentes; el mercado doméstico evalúa su contratación al preparar el curso siguiente.</p><div class="table-scroll"><table><thead><tr><th>Jugador</th><th>Pos.</th><th>Edad</th><th>Nivel</th><th>Último club</th></tr></thead><tbody>@foreach(var a in state.FreeAgents.OrderByDescending(a=>a.Player.Overall).Take(100)){<tr><td>@a.Player.FirstName @a.Player.LastName</td><td>@a.Player.Position</td><td>@(c.Year-a.Player.BirthYear)</td><td>@a.Player.Overall.ToString("0.0")</td><td>@Model.Name(a.LastTeam)</td></tr>}</tbody></table></div></details>}
+</section>
+@if(state.Accounts.Values.Any(a=>!state.Funds.ContainsKey(a.TeamId))){<section class="panel"><h2>Cuentas archivadas de clubes desaparecidos</h2><div class="table-scroll"><table><thead><tr><th>Club</th><th>Saldo inicial</th><th>Resultado</th><th>Saldo final</th><th>Deuda final</th></tr></thead><tbody>@foreach(var a in state.Accounts.Values.Where(a=>!state.Funds.ContainsKey(a.TeamId))){<tr><td>@a.TeamName</td><td>@Money(a.Opening)</td><td>@Money(a.Result)</td><td>@Money(a.Closing)</td><td>@Money(a.ClosingDebt)</td></tr>}</tbody></table></div></section>}
+@if(state.Events.Count>0){<section class="panel"><h2>Ciclo de vida de clubes</h2><div class="table-scroll"><table><thead><tr><th>Club</th><th>Evento</th><th>Detalle</th></tr></thead><tbody>@foreach(var e in state.Events.Where(e=>Model.Club==""||e.TeamId==Model.Club||e.SuccessorId==Model.Club)){<tr><td>@Model.Name(e.TeamId)</td><td>@e.Kind</td><td>@e.Description</td></tr>}</tbody></table></div></section>}
+}
+}else{<p>Inicializa una federación desde <a asp-page="/Index">Competiciones regionales</a>.</p>}
+</main></body></html>
