@@ -1,4 +1,4 @@
-# Pokémon Football Sim — v2.0.0-alpha.6 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.6.1 (.NET)
  
 Sexta entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modifica ningún archivo Python ni su base de datos. Alpha.6 permite migrar a una nueva base .NET mediante el importador de solo lectura. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
 
@@ -204,3 +204,10 @@ El diagnóstico convierte y valida temporalmente sin dejar una base de destino. 
 - Los resultados futuros usan el motor .NET y su semilla 2026; no reproducen la secuencia aleatoria de Python. SQL Server no es destino de este importador.
 
 Prueba reproducible (usa el esquema del fichero Python del repositorio, genera datos sintéticos en un directorio temporal; no accede a tus datos): `python tests/import-python-smoke.py`.
+
+
+### Alpha 6.1 — corrección de la validación de Johto masculino
+
+La validación de la pirámide femenina se ejecutaba por error dentro de la comprobación de grupos masculinos. Se ha separado explícitamente cada rama. Para repetir una importación efectuada con alpha.6, usa el SQLite de Python o la copia `.python-archive.db` como origen y **otro destino que no exista**. No habilites manualmente el curso bloqueado: la importación anterior no trasladó su plantilla ni su gestión económica.
+
+Prueba de regresión: `python tests/import-python-johto-smoke.py` (requiere compilar Worker previamente). Reproduce el formato de 292 clubes, 5154 encuentros de liga y 32 cruces iniciales de copa; comprueba tanto la importación continuable como el rechazo de un calendario incompleto.

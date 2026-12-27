@@ -348,9 +348,14 @@ public static class PythonImporter
         if(c.Teams.Any(t=>t.ParentId is {} p&&!c.Teams.Any(parent=>parent.TeamId==p&&parent.Division<t.Division)))throw new InvalidOperationException("Filiaciones incompatibles con la pirámide .NET.");
         int phase=c.Region=="JHT"&&c.Gender==Gender.M?JohtoRules.Phase(c.Teams):-1;
         if(phase>=0)
+        {
             foreach(var d in c.Teams.GroupBy(t=>t.Division))
-                if(!d.GroupBy(t=>t.Group).OrderBy(g=>int.Parse(g.Key)).Select(g=>g.Count()).SequenceEqual(JohtoRules.Capacity(phase,d.Key)))throw new InvalidOperationException("Grupos de Johto incompatibles con la reforma.");
-        else if(c.Region=="JHT")
+            {
+                if(!d.GroupBy(t=>t.Group).OrderBy(g=>int.Parse(g.Key)).Select(g=>g.Count()).SequenceEqual(JohtoRules.Capacity(phase,d.Key)))
+                    throw new InvalidOperationException("Grupos de Johto incompatibles con la reforma.");
+            }
+        }
+        else if(c.Region=="JHT"&&c.Gender==Gender.F)
         {
             var divs=c.Teams.GroupBy(t=>t.Division).OrderBy(g=>g.Key).ToArray();
             if(divs.Length>6||divs.Any(d=>d.Select(t=>t.Group).Distinct().Count()!=1||d.Count() is <8 or >12)||!divs.Select(d=>d.Key).SequenceEqual(Enumerable.Range(1,divs.Length)))throw new InvalidOperationException("Pirámide femenina de Johto incompatible.");
