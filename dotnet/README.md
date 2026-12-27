@@ -1,4 +1,6 @@
-# Pokémon Football Sim — v2.0.0-alpha.6.2 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.6.3 (.NET)
+
+**alpha.6.3:** la Supercopa Mundial utiliza las plantillas domésticas del curso de referencia, no las plantillas históricas de los campeones. Se puede repetir el global tras un fallo FIFP sin recrear cursos completados.
  
 Sexta entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modifica ningún archivo Python ni su base de datos. Alpha.6 permite migrar a una nueva base .NET mediante el importador de solo lectura. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
 

@@ -19,7 +19,7 @@ public static class MatchEngine
                 .Concat((byPosition.GetValueOrDefault(Position.FWD) ?? []).Take(shape.Fwd)).ToArray()))
             .Where(x => x.players.Length == 11)
             .OrderByDescending(x => x.players.Sum(p => p.Overall)).ToArray();
-        if (candidates.Length == 0) throw new InvalidOperationException("Plantilla sin once válido.");
+        if (candidates.Length == 0) throw new InvalidOperationException($"Plantilla sin once válido: {teamId} ({squad.Count} jugadores; {string.Join(", ", Enum.GetValues<Position>().Select(pos=>$"{pos}: {squad.Count(p=>p.Position==pos)}"))}).");
         var chosen = candidates[0];
         var ids = chosen.players.Select(p => p.Id).ToHashSet();
         static PlayerSnapshot Snapshot(Player p) =>

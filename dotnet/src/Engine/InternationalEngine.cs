@@ -108,7 +108,16 @@ public static class InternationalEngine
         foreach(var k in keys)edition.Tournaments[k]=PlayClub(k,qual[k].ToArray(),year,new RandomSource($"fifp:{seed}:{gender}:{year}:{k}"));
         if(holders.Count>0)
         {
-            var a=holders["CL"];var b=holders["IL"];
+            // Retain the sporting entitlement, not the historical roster (which may
+            // be absent in a Python archive). Use the same domestic snapshots
+            // as the other competitions of this edition.
+            InternationalTeam CurrentHolder(string key)
+            {
+                var holder=holders[key];
+                return domestic[holder.Region].Eligible.SingleOrDefault(t=>t.Id==holder.Id)
+                    ??throw new InvalidOperationException($"Supercopa Mundial {year}: el campeón {holder.Name} ({holder.Region}, {holder.Id}) no está inscrito en el curso doméstico de referencia.");
+            }
+            var a=CurrentHolder("CL");var b=CurrentHolder("IL");
             var sc=new InternationalTournament{Key="SC",Entrants=[a,b]};
             var runner=new TournamentRunner(sc,new RandomSource($"supercup:{seed}:{gender}:{year}"));
             sc.Champion=runner.Single(a,b,"Final",new DateOnly(year,8,19),Venues[year%9]);sc.RunnerUp=sc.Champion==a.Id?b.Id:a.Id;

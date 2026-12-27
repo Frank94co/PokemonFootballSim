@@ -201,6 +201,22 @@ foreach(var g in Enum.GetValues<Gender>())
     Check(serialized==JsonSerializer.Serialize(InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[])),"Semilla FIFP");
     Check(JsonSerializer.Deserialize<InternationalEdition>(serialized)!.Tournaments.Count==edition.Tournaments.Count,"Archivo FIFP");
     var later=InternationalEngine.Clubs(g,2028,2026,qualifiers[g],[edition]);
+    // Imported FIFP winners may have no historical squad. Their new match
+    // must use the current domestic registration without editing the archive.
+    var imported=JsonSerializer.Deserialize<InternationalEdition>(serialized)!;
+    foreach(var key in new[]{"CL","IL"})
+    {
+        var tournament=imported.Tournaments[key];
+        tournament.Entrants=tournament.Entrants.Select(t=>t.Id==tournament.Champion?t with{Squad=[]}:t).ToArray();
+    }
+    var archived=JsonSerializer.Serialize(imported);
+    var resumed=InternationalEngine.Clubs(g,2028,2026,qualifiers[g],[imported]);
+    var supercup=resumed.Tournaments["SC"];
+    Check(supercup.Entrants.Select(t=>t.Id).SequenceEqual(new[]{"CL","IL"}.Select(k=>imported.Tournaments[k].Champion)),"Supercopa conserva derechos históricos");
+    Check(supercup.Entrants.All(t=>t.Squad.SequenceEqual(qualifiers[g][t.Region].Eligible.Single(x=>x.Id==t.Id).Squad)),"Supercopa usa plantillas vigentes");
+    Check(supercup.Matches.Single().Report.Home.Starting.Count==11&&supercup.Matches.Single().Report.Away.Starting.Count==11,"Supercopa desde archivo sin plantilla");
+    Check(JsonSerializer.Serialize(imported)==archived,"Archivo FIFP importado intacto");
+
     var row=new FifpEdition{Id=Guid.NewGuid(),Year=edition.Year,Gender=g,Kind="clubs",Payload=serialized};
     var domestic=new Course{Year=2028,Region="JHT",Gender=g,Teams=qualifiers[g]["JHT"].Eligible.Select(t=>new CourseTeam{TeamId=t.Id}).ToList()};
     var financial=new ManagementState();
