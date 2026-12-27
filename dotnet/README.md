@@ -1,4 +1,4 @@
-# Pokémon Football Sim — v2.0.0-alpha.6.1 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.6.2 (.NET)
  
 Sexta entrega independiente del simulador en C#. La rama `main` mantiene la aplicación Python 1.17.0; no se modifica ningún archivo Python ni su base de datos. Alpha.6 permite migrar a una nueva base .NET mediante el importador de solo lectura. El catálogo es el mismo del repositorio, no una nueva lista de clubes.
 
@@ -211,3 +211,9 @@ Prueba reproducible (usa el esquema del fichero Python del repositorio, genera d
 La validación de la pirámide femenina se ejecutaba por error dentro de la comprobación de grupos masculinos. Se ha separado explícitamente cada rama. Para repetir una importación efectuada con alpha.6, usa el SQLite de Python o la copia `.python-archive.db` como origen y **otro destino que no exista**. No habilites manualmente el curso bloqueado: la importación anterior no trasladó su plantilla ni su gestión económica.
 
 Prueba de regresión: `python tests/import-python-johto-smoke.py` (requiere compilar Worker previamente). Reproduce el formato de 292 clubes, 5154 encuentros de liga y 32 cruces iniciales de copa; comprueba tanto la importación continuable como el rechazo de un calendario incompleto.
+
+### Alpha 6.2 — capacidad flexible de la última categoría de Sinnoh
+
+El catálogo contiene los cupos iniciales, pero el cierre territorial de Sinnoh puede dejar grupos de diferente tamaño en la última categoría. El importador admite la redistribución reglamentaria equilibrada dentro de cada lado, conservando el total de clubes, los grupos, la adscripción y todos los encuentros; los cupos de categorías superiores siguen siendo fijos. No se aceptan grupos cruzados Este/Oeste ni calendarios incompletos.
+
+Regresión: `python tests/import-python-sinnoh-smoke.py` (Worker compilado). Construye una rama femenina con 78 clubes, tercera de 10/9 y 11/10, 808 partidos y 1950 jugadores; comprueba que se acepte y que se siga rechazando una adscripción errónea. Para repetir la migración, usa el archivo bruto Python anterior y un destino nuevo; no modifiques manualmente ArchiveOnly.

@@ -363,7 +363,42 @@ public static class PythonImporter
         else if(c.Region!="JHT")
         {
             var expected=catalog.Load(c.Region).Where(t=>t.Gender==c.Gender).GroupBy(t=>(t.Division,t.Group)).ToDictionary(g=>g.Key,g=>g.Count());
-            if(!c.Teams.GroupBy(t=>(t.Division,t.Group)).ToDictionary(g=>g.Key,g=>g.Count()).OrderBy(k=>k.Key).SequenceEqual(expected.OrderBy(k=>k.Key)))throw new InvalidOperationException("Pirámide o grupos distintos del reglamento .NET.");
+            var actual=c.Teams.GroupBy(t=>(t.Division,t.Group)).ToDictionary(g=>g.Key,g=>g.Count());
+            if(c.Region=="SIN")
+            {
+                // The final tier absorbs east/west relegation imbalances. Both
+                // the Python and .NET season transitions redistribute its groups
+                // within each side, rather than resetting them to the catalogue.
+                int last=expected.Keys.Max(k=>k.Division);
+                if(!expected.Keys.ToHashSet().SetEquals(actual.Keys)||
+                    expected.Any(kv=>kv.Key.Division!=last&&actual[kv.Key]!=kv.Value)||
+                    actual.Where(kv=>kv.Key.Division==last).Sum(kv=>kv.Value)!=expected.Where(kv=>kv.Key.Division==last).Sum(kv=>kv.Value))
+                    throw new InvalidOperationException("Pirámide de Sinnoh incompatible: categorías, grupos o cupo total incorrectos.");
+                foreach(var d in c.Teams.GroupBy(t=>t.Division))
+                {
+                    int n=expected.Keys.Count(k=>k.Division==d.Key);
+                    if(d.Any(t=>t.Side is not ("W" or "E")))
+                        throw new InvalidOperationException($"Sinnoh D{d.Key}: falta adscripción Este/Oeste.");
+                    if(n==1)continue;
+                    if(d.Any(t=>t.Side!=(int.Parse(t.Group,CultureInfo.InvariantCulture)<=n/2?"W":"E")))
+                        throw new InvalidOperationException($"Sinnoh D{d.Key}: un grupo mezcla adscripciones Este/Oeste.");
+                    if(d.Key==last)
+                    {
+                        foreach(var side in new[]{"W","E"})
+                        {
+                            int count=d.Count(t=>t.Side==side),half=n/2,offset=side=="W"?0:half;
+                            for(int i=0;i<half;i++)
+                            {
+                                int cap=count/half+(i<count%half?1:0);
+                                if(cap<2||actual[(d.Key,(offset+i+1).ToString(CultureInfo.InvariantCulture))]!=cap)
+                                    throw new InvalidOperationException($"Sinnoh D{last}: reparto territorial de última categoría incompatible.");
+                            }
+                        }
+                    }
+                }
+            }
+            else if(!actual.OrderBy(k=>k.Key).SequenceEqual(expected.OrderBy(k=>k.Key)))
+                throw new InvalidOperationException("Pirámide o grupos distintos del reglamento .NET.");
         }
         foreach(var g in c.Teams.GroupBy(t=>(t.Division,t.Group)))
         {
