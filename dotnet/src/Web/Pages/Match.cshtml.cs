@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using PokemonFootballSim.Domain;
+using PokemonFootballSim.Application;
 using PokemonFootballSim.Infrastructure;
 
 namespace PokemonFootballSim.Web.Pages;
@@ -12,6 +13,7 @@ public sealed class MatchModel(FootballDb db):PageModel
     public CourseTeam Home {get;private set;}=null!;
     public CourseTeam Away {get;private set;}=null!;
     public MatchReport? Report {get;private set;}
+    public MatchNarrative? Chronicle {get;private set;}
     public async Task<IActionResult> OnGetAsync(Guid course,int sequence,CancellationToken ct)
     {
         var fixture=await db.Fixtures.AsNoTracking().SingleOrDefaultAsync(x=>x.CourseId==course&&x.Sequence==sequence,ct);
@@ -20,6 +22,11 @@ public sealed class MatchModel(FootballDb db):PageModel
         Home=await db.Teams.AsNoTracking().SingleAsync(x=>x.CourseId==course&&x.TeamId==fixture.HomeId,ct);
         Away=await db.Teams.AsNoTracking().SingleAsync(x=>x.CourseId==course&&x.TeamId==fixture.AwayId,ct);
         if(fixture.ReportJson is not null)Report=JsonSerializer.Deserialize<MatchReport>(fixture.ReportJson);
+        if(fixture.Played)
+        {
+            string region=await db.Courses.AsNoTracking().Where(c=>c.Id==course).Select(c=>c.Region).SingleAsync(ct);
+            Chronicle=MatchNarrativeEngine.Domestic(fixture,Home,Away,Report,region);
+        }
         return Page();
     }
 }

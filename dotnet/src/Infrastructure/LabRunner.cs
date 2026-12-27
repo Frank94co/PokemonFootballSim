@@ -48,7 +48,7 @@ public sealed class LabRunner(Catalog catalog)
                     Math.Round(next.Players.Average(p=>p.Overall),2),state.Funds.Values.Sum(f=>f.Balance),state.Funds.Values.Sum(f=>f.Debt),state.Funds.Values.Count(f=>f.Status=="Vulnerable"),
                     state.Funds.Values.Count(f=>f.Status=="Intervenido"),state.Movements.Count(m=>m.Kind=="Retiro"),state.Movements.Count(m=>m.Kind=="Traspaso"),state.Loans.Count,
                     state.Events.Count(e=>e.Kind=="Disolución financiera"),next.Teams.Count(t=>!clubs.ContainsKey(t.TeamId)),course.Teams.GroupBy(t=>t.Division).ToDictionary(g=>g.Key,g=>g.Count()),
-                    course.Table.Where(r=>r.Rank==1&&r.Division==1).OrderBy(r=>r.Group).Select(r=>clubs[r.TeamId].Name).ToArray(),categories));
+                    course.Table.Where(r=>r.Rank==1&&r.Division==1).OrderBy(r=>r.Group).Select(r=>clubs[r.TeamId].Name).ToArray(),categories,MarketMetrics.Summarize(next.Region,next.Gender,next.Year,next.Teams,state,next.Players.ToDictionary(p=>p.Id,p=>p.BirthYear))));
                 prior=course;course=next;if(checkpoint is not null)await checkpoint(new LabReport(options,runs));await progress($"Curso {run.Seasons[^1].Year} validado.",++done,total);
             }
         }

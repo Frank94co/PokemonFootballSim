@@ -27,7 +27,7 @@ public sealed class SimulationJob
 }
 public sealed record JobOptions(int Year,int Seed,string Region="JHT",Gender Gender=Gender.M,int Seasons=25,int Runs=1);
 public sealed record LabSeason(int Year,int Clubs,int Players,int Matches,int Goals,double AverageOverall,long Cash,long Debt,int Vulnerable,int Intervention,
-    int Retirements,int Transfers,int Loans,int Dissolutions,int Admissions,Dictionary<int,int> Divisions,string[] Champions,List<LabDivision>? Categories=null);
+    int Retirements,int Transfers,int Loans,int Dissolutions,int Admissions,Dictionary<int,int> Divisions,string[] Champions,List<LabDivision>? Categories=null,CourseMarketMetrics? Market=null);
 public sealed record LabDivision(int Division,int Clubs,int Players,int Matches,int Goals,double Overall,long Cash,long Debt,int Promotions,int Relegations,int Dissolutions);
 public sealed record LabRun(int Seed,List<LabSeason> Seasons);
 public sealed record LabReport(JobOptions Config,List<LabRun> Runs);

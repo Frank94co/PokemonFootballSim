@@ -4,6 +4,9 @@ namespace PokemonFootballSim.Domain;
 public sealed class ManagementState
 {
     public int Version {get;set;}=1;
+    // Optional: older economic snapshots remain readable without audit data.
+    public MarketWindowAudit? InternationalMarket {get;set;}
+    public MarketWindowAudit? DomesticMarket {get;set;}
     public int Year {get;set;}
     public int? SettledYear {get;set;}
     public int LastWomenIntake {get;set;}
@@ -81,3 +84,27 @@ public sealed class AnnualAccount
     public long Result=>Income-Expenses;
     public long CalculatedClosing=>Opening+Result+Borrowing-Principal+OwnerFunding-Dividends+InternalIn-InternalOut;
 }
+
+
+public sealed class MarketWindowAudit
+{
+    public int Considered {get;set;}
+    public int EligibleBuyers {get;set;}
+    public int BuyersActive {get;set;}
+    public int NoDeal {get;set;}
+    public int NoBudget {get;set;}
+    public int LiquidityRejected {get;set;}
+    public int PayrollRejected {get;set;}
+    public int ForeignLimitRejected {get;set;}
+    public int NoCandidate {get;set;}
+    public int PaidPurchases {get;set;}
+    public int FreePurchases {get;set;}
+    public int PaidSales {get;set;}
+}
+
+public sealed record MarketDivisionMetrics(int Division,int Clubs,int Solvent,int WithBudget,int ActiveBuyers,
+    int DomesticTransfers,int DomesticFree,int Loans,int InternationalTransfers,int InternationalFree,
+    int DomesticSales,int InternationalSales,long DomesticFees,long InternationalFees,
+    long AvailableBudget,long Cash,long Debt,double? AverageArrivalAge);
+public sealed record CourseMarketMetrics(string Region,string Gender,int Year,int? SettledYear,
+    IReadOnlyList<MarketDivisionMetrics> Divisions,MarketWindowAudit? InternationalAudit,MarketWindowAudit? DomesticPaidAudit=null);

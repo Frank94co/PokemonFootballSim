@@ -243,14 +243,16 @@ public static class ManagementEngine
         var offers=rosters.SelectMany(k=>k.Value.Where(p=>!starters[k.Key].Contains(p.Id)&&next.Year-p.BirthYear<=30&&!traded.Contains(p.Id)).Select(p=>(Seller:k.Key,Player:p)))
             .GroupBy(x=>x.Player.Position).ToDictionary(g=>g.Key,g=>g.OrderByDescending(x=>x.Player.Overall).ThenBy(x=>x.Player.Id,StringComparer.Ordinal).ToArray());
         var sold=new Dictionary<string,int>();
+        var audit=new MarketWindowAudit();state.DomesticMarket=audit;
         foreach(var t in next.Teams.OrderBy(t=>t.Division).ThenBy(t=>t.TeamId,StringComparer.Ordinal))
         {
-            ct.ThrowIfCancellationRequested();
+            ct.ThrowIfCancellationRequested();audit.Considered++;
             if(!Recruitable(t)||!state.Accounts.TryGetValue(t.TeamId,out var account))continue;
-            var f=state.Funds[t.TeamId];var roster=rosters[t.TeamId];
+            audit.EligibleBuyers++;var f=state.Funds[t.TeamId];var roster=rosters[t.TeamId];
             var weak=roster.Where(p=>!starters[t.TeamId].Contains(p.Id)&&!traded.Contains(p.Id)).OrderBy(p=>p.Overall).FirstOrDefault();
-            if(weak is null)continue;
+            if(weak is null){audit.NoCandidate++;audit.NoDeal++;continue;}
             long budget=Math.Max(0,Math.Min(f.TransferLimit,f.Balance-f.CashReserve-(long)(f.Debt*.27)));
+            if(budget<=0)audit.NoBudget++;bool bought=false;
             foreach(var (seller,p) in offers.GetValueOrDefault(weak.Position)??[])
             {
                 if(p.Overall<weak.Overall+3)break;
@@ -259,14 +261,16 @@ public static class ManagementEngine
                 long sellerBase=Tier(next.Region,next.Gender,st.Division);
                 long fee=Math.Max(250,(long)Math.Min(460*Math.Pow(Math.Max(15,p.Overall)/25,5)*Math.Clamp(Math.Pow(sellerBase/1500000d,.35),.16,1.15),sellerBase*.22));
                 var wc=state.Contracts[weak.Id];long severance=wc.Wage*Math.Max(0,wc.EndYear-next.Year)/4;
-                if(fee+severance>budget||runningWages[t.TeamId]-wc.Wage+Sign(next,t,p,f).Wage>Math.Max(f.PayrollLimit,runningWages[t.TeamId]))continue;
+                if(fee+severance>budget){audit.LiquidityRejected++;continue;}
+                if(runningWages[t.TeamId]-wc.Wage+Sign(next,t,p,f).Wage>Math.Max(f.PayrollLimit,runningWages[t.TeamId])){audit.PayrollRejected++;continue;}
                 roster.Remove(weak);runningWages[t.TeamId]-=wc.Wage;Release(weak,"Rescisión",t.TeamId);
                 account.Severance+=severance;account.TransfersOut+=fee;f.Balance-=fee+severance;
                 sale.TransfersIn+=fee;state.Funds[seller].Balance+=fee;
                 runningWages[seller]-=state.Contracts[p.Id].Wage;rosters[seller].Remove(p);
                 Add(t,p,"Traspaso",seller);state.Movements[^1]=state.Movements[^1] with{Fee=fee};Fill(st,p.Position);
-                sold[seller]=sold.GetValueOrDefault(seller)+1;break;
+                sold[seller]=sold.GetValueOrDefault(seller)+1;audit.PaidPurchases++;audit.PaidSales++;audit.BuyersActive++;bought=true;break;
             }
+            if(!bought){audit.NoDeal++;audit.NoCandidate++;}
         }
         // One full-season loan per participating club, owner remains contract holder.
         var used=new HashSet<string>();

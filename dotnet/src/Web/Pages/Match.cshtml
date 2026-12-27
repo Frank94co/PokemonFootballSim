@@ -5,6 +5,8 @@
 <a asp-page="/Index" asp-route-course="@Model.Fixture.CourseId" asp-route-division="@Model.Fixture.Division" asp-route-group="@Model.Fixture.Group" asp-route-day="@Model.Fixture.Matchday">← Volver a la competición</a>
 <section class="panel score"><p class="muted">@Model.Fixture.Stage · @(Model.Fixture.Division==-1?"Playoffs":Model.Fixture.Division==0?Model.Fixture.Group:"División "+Model.Fixture.Division) · Jornada @Model.Fixture.Matchday</p><div class="match"><h2>@Model.Home.Name</h2><strong>@(Model.Fixture.Played?$"{Model.Fixture.HomeGoals} : {Model.Fixture.AwayGoals}":"–")</strong><h2>@Model.Away.Name</h2></div>@if(Model.Fixture.HomePenalties.HasValue){<p>Penaltis: @Model.Fixture.HomePenalties : @Model.Fixture.AwayPenalties</p>}</section>
 @if(Model.Fixture.LegacyMatchId is not null){<p class="muted">Archivo Python · Partido #@Model.Fixture.LegacyMatchId · @Model.Fixture.LegacyDate · Estado de origen: @Model.Fixture.LegacyStatus</p>}
+@if(Model.Chronicle is {} chronicle){
+<section class="panel chronicle"><h2>Crónica del partido</h2><h3>@chronicle.Headline</h3>@foreach(var paragraph in chronicle.Paragraphs){<p>@paragraph</p>}<small>Crónica automática basada en el acta y el marcador archivados.</small></section>}
 @if(Model.Report is {} report){
 @if(report.Home.Starting.Count>0||report.Away.Starting.Count>0){
 <section class="panel"><h2>Alineaciones</h2><div class="lineups">

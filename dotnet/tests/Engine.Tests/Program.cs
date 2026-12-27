@@ -52,6 +52,17 @@ void CheckEvents(MatchReport report,int homeGoals,int awayGoals)
     }
 }
 
+// Narratives are deterministic and may not invent an archived scorer.
+var nHome=new CourseTeam{TeamId="H",Name="CA Trigal",Division=1};
+var nAway=new CourseTeam{TeamId="A",Name="Sporting Dragonite",Division=1};
+var nFixture=new Fixture{HomeId="H",AwayId="A",Division=1,Stage="Liga",HomeGoals=2,AwayGoals=1};
+var nReport=new MatchReport(new("H","4-4-2",[],[]),new("A","4-4-2",[],[]),
+    [new(5,"A","a","Tanaka","Gol"),new(60,"H","h","Sato","Gol"),new(89,"H","h","Sato","Gol")]);
+var narrative=MatchNarrativeEngine.Domestic(nFixture,nHome,nAway,nReport,"JHT");
+Check(narrative.Headline.Contains("remonta")&&narrative.Paragraphs.Any(p=>p.Contains("89")&&p.Contains("Sato")),"Crónica remontada por acta");
+Check(JsonSerializer.Serialize(narrative)==JsonSerializer.Serialize(MatchNarrativeEngine.Domestic(nFixture,nHome,nAway,nReport,"JHT")),"Crónica determinista");
+var noAct=MatchNarrativeEngine.Domestic(nFixture,nHome,nAway,null,"JHT");
+Check(noAct.Paragraphs.Any(p=>p.Contains("no conserva"))&&!string.Join(" ",noAct.Paragraphs).Contains("Sato"),"No se inventa crónica histórica");
 foreach(var f in Catalog.Federations)
 {
     var teams=catalog.Load(f.Code);
@@ -238,6 +249,12 @@ foreach(var g in Enum.GetValues<Gender>())
     Check(group.Sum(c=>c.Players.Count)==ids,"Mercado conserva registros");
     Check(market.Transfers+market.FreeSignings>0,"Mercado internacional no vacío");
     foreach(var c in group)ManagementEngine.Validate(c,ManagementEngine.Read(c));
+    var audits=group.Select(c=>ManagementEngine.Read(c).InternationalMarket!).ToArray();
+    Check(audits.Sum(a=>a.PaidPurchases)==market.Transfers&&audits.Sum(a=>a.FreePurchases)==market.FreeSignings&&audits.Sum(a=>a.PaidSales)==market.Transfers,"Auditoría mercado internacional");
+    var marketRows=group.SelectMany(c=>MarketMetrics.Summarize(c.Region,c.Gender,c.Year,c.Teams,ManagementEngine.Read(c),c.Players.ToDictionary(p=>p.Id,p=>p.BirthYear)).Divisions).ToArray();
+    Check(marketRows.Sum(m=>m.InternationalTransfers)==market.Transfers&&marketRows.Sum(m=>m.InternationalSales)==market.Transfers&&marketRows.Sum(m=>m.InternationalFees)==market.Volume,"Exportación interregional sin doble conteo");
+    Check(marketRows.Sum(m=>m.InternationalFree)==market.FreeSignings&&marketRows.Sum(m=>m.DomesticTransfers)>0,"Exportación doméstica e internacional");
+
     var squad=FifpService.NationalTeams(g,group);
     Check(squad.All(t=>t.Squad.All(p=>WorldMarket.Nation(p,t.Region)==t.Region)),"Selecciones por nacionalidad");
     Console.WriteLine($"Mercado {g}: {market.Transfers} pagados, {market.FreeSignings} libres, {market.Volume} créditos.");

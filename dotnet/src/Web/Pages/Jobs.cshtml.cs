@@ -58,6 +58,32 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
         else if(j.Status=="running")j.CancelRequested=true;
         await db.SaveChangesAsync(ct);return RedirectToPage(new{id});
     }
+    // Export compact summaries from existing snapshots, without changing them or
+    // loading historical match reports. Read one economic snapshot at a time.
+    public async Task<IActionResult> OnGetMarketsAsync(CancellationToken ct)
+    {
+        if(await db.SimulationJobs.AnyAsync(j=>j.Status=="running"||j.Status=="queued",ct))
+            return BadRequest("Espera a que termine la simulación antes de exportar.");
+        await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var courses=await db.Courses.AsNoTracking().Where(c=>c.ManagementJson!=null&&!c.ArchiveOnly)
+            .OrderBy(c=>c.Year).ThenBy(c=>c.Region).ThenBy(c=>c.Gender).Select(c=>new{c.Id,c.Year,c.Region,c.Gender}).ToListAsync(ct);
+        var summaries=new List<CourseMarketMetrics>();
+        foreach(var c in courses)
+        {
+            ct.ThrowIfCancellationRequested();
+            var json=await db.Courses.AsNoTracking().Where(x=>x.Id==c.Id).Select(x=>x.ManagementJson).SingleAsync(ct);
+            var state=JsonSerializer.Deserialize<ManagementState>(json!)!;
+            var teams=await db.Teams.AsNoTracking().Where(t=>t.CourseId==c.Id).ToListAsync(ct);
+            var births=await db.Players.AsNoTracking().Where(p=>p.CourseId==c.Id).Select(p=>new{p.Id,p.BirthYear}).ToDictionaryAsync(p=>p.Id,p=>p.BirthYear,ct);
+            summaries.Add(MarketMetrics.Summarize(c.Region,c.Gender,c.Year,teams,state,births));
+        }
+        var windows=await db.WorldWindows.AsNoTracking().OrderBy(w=>w.Year).ThenBy(w=>w.Kind).ToListAsync(ct);
+        await tx.CommitAsync(ct);
+        var payload=JsonSerializer.Serialize(new{schemaVersion=1,generatedUtc=DateTime.UtcNow,
+            scope="Movimientos registrados por curso de incorporación; excluye filiales de métricas por división; ventanas internacionales completas por año; auditoría solo alpha.8 en adelante.",
+            courses=summaries,windows},new JsonSerializerOptions{WriteIndented=true});
+        return File(Encoding.UTF8.GetBytes(payload),"application/json",$"mercados-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json");
+    }
     public async Task<IActionResult> OnGetDownloadAsync(Guid id,string format="json",CancellationToken ct=default)
     {
         var job=await db.SimulationJobs.AsNoTracking().SingleOrDefaultAsync(j=>j.Id==id,ct);if(job is null)return NotFound();

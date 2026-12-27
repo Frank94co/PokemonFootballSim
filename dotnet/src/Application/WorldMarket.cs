@@ -33,24 +33,25 @@ public static class WorldMarket
         var clubs=new List<Club>();
         foreach(var c in courses)
         {
-            var s=states[c.Id];var squads=c.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>g.ToList());
-            var involved=s.Loans.SelectMany(l=>new[]{l.LenderId,l.BorrowerId}).ToHashSet();
-            clubs.AddRange(c.Teams.Where(t=>t.ParentId is null&&s.Accounts.ContainsKey(t.TeamId)&&!involved.Contains(t.TeamId)).Select(t=>new Club(c,t,s,squads[t.TeamId])));
+            var s=states[c.Id];s.InternationalMarket=new MarketWindowAudit();
+            var squads=c.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>g.ToList());
+            clubs.AddRange(c.Teams.Where(t=>t.ParentId is null&&s.Accounts.ContainsKey(t.TeamId)).Select(t=>new Club(c,t,s,squads[t.TeamId])));
         }
         var starters=clubs.ToDictionary(c=>c.Team.TeamId,c=>MatchEngine.Select(c.Team.TeamId,c.Roster).Starting.Select(p=>p.Id).ToHashSet());
         var traded=states.Values.SelectMany(s=>s.Movements.Where(m=>m.Kind is "Traspaso" or "Agente libre" or "Cantera" or "Retorno de cesión" or "Cesión").Select(m=>m.PlayerId)).ToHashSet();
-        var offers=clubs.SelectMany(c=>c.Roster.Where(p=>!starters[c.Team.TeamId].Contains(p.Id)&&!traded.Contains(p.Id)&&year-p.BirthYear<=30).Select(p=>(Club:c,Player:p)))
+        bool Owned(Club c,Player p)=>c.State.Contracts.TryGetValue(p.Id,out var contract)&&contract.OwnerId==c.Team.TeamId;
+        var offers=clubs.SelectMany(c=>c.Roster.Where(p=>Owned(c,p)&&!traded.Contains(p.Id)&&year-p.BirthYear<=33).Select(p=>(Club:c,Player:p)))
             .GroupBy(x=>x.Player.Position).ToDictionary(g=>g.Key,g=>g.OrderByDescending(x=>x.Player.Overall).ThenBy(x=>x.Player.Id,StringComparer.Ordinal).ToArray());
         var agents=courses.SelectMany(c=>states[c.Id].FreeAgents.Select(a=>(Course:c,Agent:a))).GroupBy(x=>x.Agent.Player.Position)
             .ToDictionary(g=>g.Key,g=>g.OrderByDescending(x=>x.Agent.Player.Overall).ThenBy(x=>x.Agent.Player.Id,StringComparer.Ordinal).ToArray());
-        var used=new HashSet<string>();var signed=new HashSet<string>();
+        var sold=new Dictionary<string,int>();
         var result=new WorldWindow{Year=year,Kind=gender.ToString()};
         static string Label(Player p)=>p.FirstName+" "+p.LastName;
         void Debit(Club c,long amount){c.Fund.Balance-=amount;c.Account.Closing=c.Account.CalculatedClosing;}
         void Credit(Club c,long amount){c.Fund.Balance+=amount;c.Account.Closing=c.Account.CalculatedClosing;}
         void Release(Club c,Player p,long severance)
         {
-            c.Roster.Remove(p);c.Course.Players.Remove(p);c.State.Contracts.Remove(p.Id);
+            c.Roster.Remove(p);c.Course.Players.Remove(p);c.State.Contracts.Remove(p.Id);traded.Add(p.Id);
             c.State.FreeAgents.Add(new(new Player{Id=p.Id,FirstName=p.FirstName,LastName=p.LastName,Nationality=Nation(p,c.Course.Region),Position=p.Position,BirthYear=p.BirthYear,Overall=p.Overall,CourseId=c.Course.Id},year,c.Team.TeamId));
             c.Account.Severance+=severance;Debit(c,severance);
             c.State.Movements.Add(new(p.Id,Label(p),"Rescisión interregional",c.Team.TeamId,null));
@@ -58,51 +59,109 @@ public static class WorldMarket
         void Hire(Club c,Player p,int number,string origin,long salary)
         {
             var n=Copy(p,c,number,origin);c.Course.Players.Add(n);c.Roster.Add(n);
-            c.State.Contracts[n.Id]=new(n.Id,c.Team.TeamId,year,year+3,salary);
+            c.State.Contracts[n.Id]=new(n.Id,c.Team.TeamId,year,year+3,salary);traded.Add(n.Id);
         }
         void Adjust(Club c,double before)
         {
             double delta=Math.Clamp((c.Roster.Average(p=>p.Overall)-before)*.45,-2,2);
             c.Team.Attack=Math.Clamp(c.Team.Attack+delta,25,99);c.Team.Defense=Math.Clamp(c.Team.Defense+delta,25,99);
+            starters[c.Team.TeamId]=MatchEngine.Select(c.Team.TeamId,c.Roster).Starting.Select(p=>p.Id).ToHashSet();
         }
-        foreach(var c in clubs.Where(c=>c.Team.Division<=3&&Eligible(c)).OrderBy(c=>c.Team.Division).ThenBy(c=>c.Team.TeamId,StringComparer.Ordinal))
+        foreach(var c in clubs.OrderBy(c=>c.Team.Division).ThenBy(c=>c.Team.TeamId,StringComparer.Ordinal))
         {
             ct.ThrowIfCancellationRequested();
-            if(used.Contains(c.Team.TeamId)||c.Roster.Count(p=>Nation(p,c.Course.Region)!=c.Course.Region)>=5)continue;
-            var weak=c.Roster.Where(p=>!starters[c.Team.TeamId].Contains(p.Id)&&!traded.Contains(p.Id)).MinBy(p=>p.Overall);
-            if(weak is null)continue;
-            long oldWage=c.State.Contracts[weak.Id].Wage, payroll=c.Wages;
-            long severance=oldWage*Math.Max(0,c.State.Contracts[weak.Id].EndYear-year)/4;
-            if(severance>c.Budget)continue;
-            double before=c.Roster.Average(p=>p.Overall);
-            bool CanHire(Player p)=>p.Overall>=weak.Overall+5&&payroll-oldWage+Quote(c,p)<=Math.Max(c.Fund.PayrollLimit,payroll)&&!signed.Contains(p.Id);
-            var agent=(agents.GetValueOrDefault(weak.Position)??[]).FirstOrDefault(x=>x.Course.Region!=c.Course.Region&&CanHire(x.Agent.Player)&&year-x.Agent.Player.BirthYear<=32&&states[x.Course.Id].FreeAgents.Contains(x.Agent));
-            if(agent.Agent is not null)
+            var audit=c.State.InternationalMarket!;
+            audit.Considered++;
+            bool ambitious=c.Fund.OwnerType!="Asociación"||(c.Fund.Debt==0&&c.Fund.Balance>=1.8*c.Fund.ExpectedRevenue);
+            bool promoted=c.Team.Division<c.Account.Division;
+            if(!Eligible(c)||c.Team.Division>(ambitious?5:4))continue;
+            audit.EligibleBuyers++;
+            if(c.Budget<=0)audit.NoBudget++;
+            int limit=c.Team.Division<=2?3:c.Team.Division<=3?2:1;
+            if(ambitious||promoted)limit=Math.Min(4,limit+1);
+            int arrivals=0;
+            var rng=new RandomSource($"world-market:{c.Course.Seed}:{year}:{c.Team.TeamId}");
+            for(int attempt=0;attempt<limit;attempt++)
             {
-                var p=agent.Agent.Player;states[agent.Course.Id].FreeAgents.Remove(agent.Agent);
-                Release(c,weak,severance);Hire(c,p,weak.Number,agent.Course.Region,Quote(c,p));
-                var move=new MarketMovement(p.Id,Label(p),"Agente libre interregional",agent.Agent.LastTeam,c.Team.TeamId);
-                c.State.Movements.Add(move);states[agent.Course.Id].Movements.Add(move);
-                signed.Add(p.Id);used.Add(c.Team.TeamId);result.FreeSignings++;Adjust(c,before);continue;
+                ct.ThrowIfCancellationRequested();
+                long payroll=c.Wages;int foreign=c.Roster.Count(p=>Nation(p,c.Course.Region)!=c.Course.Region);
+                // Consider the weakest reserve at every position, not just one position.
+                var currentXI=MatchEngine.Select(c.Team.TeamId,c.Roster).Starting.Select(p=>p.Id).ToHashSet();
+                var needs=c.Roster.Where(p=>Owned(c,p)&&!currentXI.Contains(p.Id)&&!traded.Contains(p.Id))
+                    .GroupBy(p=>p.Position).Select(g=>g.OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).First())
+                    .OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
+                bool bought=false;
+                // The transfer strategy varies with club resources, but neither channel is mandatory.
+                bool paidFirst=rng.NextDouble()<(ambitious ? .80 : .65);
+                foreach(var paid in new[]{paidFirst,!paidFirst})
+                {
+                    foreach(var weak in needs)
+                    {
+                        var contract=c.State.Contracts[weak.Id];
+                        long severance=contract.Wage*Math.Max(0,contract.EndYear-year)/4;
+                        int improvement=c.Team.Division<=2?3:2;
+                        bool CanHire(Player p,string origin)
+                        {
+                            if(p.Overall<weak.Overall+improvement||traded.Contains(p.Id))return false;
+                            if(foreign-(Nation(weak,c.Course.Region)!=c.Course.Region?1:0)+(Nation(p,origin)!=c.Course.Region?1:0)>Math.Max(5,foreign))
+                            {audit.ForeignLimitRejected++;return false;}
+                            if(payroll-contract.Wage+Quote(c,p)>Math.Max(c.Fund.PayrollLimit,payroll))
+                            {audit.PayrollRejected++;return false;}
+                            return true;
+                        }
+                        if(severance>c.Budget){audit.LiquidityRejected++;continue;}
+                        double before=c.Roster.Average(p=>p.Overall);
+                        if(!paid)
+                        {
+                            var agent=(agents.GetValueOrDefault(weak.Position)??[]).FirstOrDefault(x=>x.Course.Region!=c.Course.Region&&year-x.Agent.Player.BirthYear<=33&&
+                                !traded.Contains(x.Agent.Player.Id)&&states[x.Course.Id].FreeAgents.Contains(x.Agent)&&CanHire(x.Agent.Player,x.Course.Region));
+                            if(agent.Agent is null)continue;
+                            var p=agent.Agent.Player;states[agent.Course.Id].FreeAgents.Remove(agent.Agent);
+                            Release(c,weak,severance);Hire(c,p,weak.Number,agent.Course.Region,Quote(c,p));
+                            var move=new MarketMovement(p.Id,Label(p),"Agente libre interregional",agent.Agent.LastTeam,c.Team.TeamId);
+                            c.State.Movements.Add(move);states[agent.Course.Id].Movements.Add(move);
+                            result.FreeSignings++;audit.FreePurchases++;Adjust(c,before);bought=true;
+                        }
+                        else
+                        {
+                            foreach(var (seller,p) in offers.GetValueOrDefault(weak.Position)??[])
+                            {
+                                if(p.Overall<weak.Overall+improvement)break;
+                                if(seller.Course.Region==c.Course.Region||sold.GetValueOrDefault(seller.Team.TeamId)>=2||traded.Contains(p.Id)||!seller.Roster.Contains(p))continue;
+                                bool starter=starters[seller.Team.TeamId].Contains(p.Id);
+                                var sc=seller.State.Contracts[p.Id];
+                                // A starter is negotiable for a sufficiently stronger destination,
+                                // an expiring contract, or a seller under financial pressure.
+                                if(starter&&seller.Fund.Status=="Solvente"&&sc.EndYear>year+1&&c.Team.Attack<seller.Team.Attack+5)continue;
+                                if(!CanHire(p,seller.Course.Region))continue;
+                                long sellerBase=ManagementEngine.Tier(seller.Course.Region,gender,seller.Team.Division);
+                                double relative=Math.Clamp(Math.Pow(sellerBase/1500000d,.35),.16,1.15);
+                                double term=Math.Clamp(.55+.15*(sc.EndYear-year),.65,1.20);
+                                double age=year-p.BirthYear>=30 ? .70 : 1;
+                                long fee=Math.Max(250,(long)Math.Min(460*Math.Pow(Math.Max(15,p.Overall)/25,5)*relative*term*age*(starter?1.35:1)*(seller.Fund.Status=="Solvente"?1:.8),sellerBase*(starter ? .32 : .22)));
+                                if(fee+severance>c.Budget){audit.LiquidityRejected++;continue;}
+                                double sellerBefore=seller.Roster.Average(x=>x.Overall);
+                                Release(c,weak,severance);seller.Roster.Remove(p);seller.Course.Players.Remove(p);seller.State.Contracts.Remove(p.Id);
+                                Hire(c,p,weak.Number,seller.Course.Region,Quote(c,p));
+                                c.Account.ForeignTransfersOut+=fee;Debit(c,fee);seller.Account.ForeignTransfersIn+=fee;Credit(seller,fee);
+                                var move=new MarketMovement(p.Id,Label(p),"Traspaso interregional",seller.Team.TeamId,c.Team.TeamId,fee);
+                                c.State.Movements.Add(move);seller.State.Movements.Add(move);
+                                int sale=sold.GetValueOrDefault(seller.Team.TeamId)+1;sold[seller.Team.TeamId]=sale;
+                                var pool=names[seller.Course.Region];var replacementRng=new RandomSource($"international-replacement:{seller.Course.Seed}:{year}:{seller.Team.TeamId}:{sale}");
+                                var junior=new Player{Id=$"{seller.Team.TeamId}:X{year}:{sale}",FirstName=replacementRng.Pick(gender==Gender.M?pool.Male:pool.Female),LastName=replacementRng.Pick(pool.Surnames),Nationality=seller.Course.Region,Position=p.Position,BirthYear=year-18,Overall=Math.Round(Math.Clamp(sellerBefore-5-replacementRng.NextDouble()*9,25,79),1)};
+                                Hire(seller,junior,p.Number,seller.Course.Region,Math.Min(sc.Wage,Quote(seller,junior)));seller.State.Movements.Add(new(junior.Id,Label(junior),"Cantera",null,seller.Team.TeamId));
+                                result.Transfers++;result.Volume+=fee;audit.PaidPurchases++;seller.State.InternationalMarket!.PaidSales++;
+                                Adjust(c,before);Adjust(seller,sellerBefore);bought=true;break;
+                            }
+                        }
+                        if(bought)break;
+                    }
+                    if(bought)break;
+                }
+                if(!bought){audit.NoCandidate++;break;}
+                arrivals++;
             }
-            foreach(var (seller,p) in offers.GetValueOrDefault(weak.Position)??[])
-            {
-                if(p.Overall<weak.Overall+5)break;
-                if(seller.Course.Region==c.Course.Region||seller.Team.Division<c.Team.Division||used.Contains(seller.Team.TeamId)||!seller.Roster.Contains(p)||!CanHire(p))continue;
-                long baseValue=ManagementEngine.Tier(seller.Course.Region,gender,seller.Team.Division);
-                long fee=Math.Max(250,(long)Math.Min(460*Math.Pow(Math.Max(15,p.Overall)/25,5),baseValue*.25));
-                if(fee+severance>c.Budget)continue;
-                double sellerBefore=seller.Roster.Average(x=>x.Overall);
-                Release(c,weak,severance);seller.Roster.Remove(p);seller.Course.Players.Remove(p);seller.State.Contracts.Remove(p.Id);
-                Hire(c,p,weak.Number,seller.Course.Region,Quote(c,p));
-                c.Account.ForeignTransfersOut+=fee;Debit(c,fee);seller.Account.ForeignTransfersIn+=fee;Credit(seller,fee);
-                var move=new MarketMovement(p.Id,Label(p),"Traspaso interregional",seller.Team.TeamId,c.Team.TeamId,fee);
-                c.State.Movements.Add(move);seller.State.Movements.Add(move);
-                var pool=names[seller.Course.Region];var rng=new RandomSource($"international-replacement:{seller.Course.Seed}:{year}:{seller.Team.TeamId}");
-                var junior=new Player{Id=$"{seller.Team.TeamId}:X{year}",FirstName=rng.Pick(gender==Gender.M?pool.Male:pool.Female),LastName=rng.Pick(pool.Surnames),Nationality=seller.Course.Region,Position=p.Position,BirthYear=year-18,Overall=Math.Round(Math.Clamp(sellerBefore-5-rng.NextDouble()*9,25,79),1)};
-                Hire(seller,junior,p.Number,seller.Course.Region,Quote(seller,junior));seller.State.Movements.Add(new(junior.Id,Label(junior),"Cantera",null,seller.Team.TeamId));
-                signed.Add(p.Id);used.Add(c.Team.TeamId);used.Add(seller.Team.TeamId);result.Transfers++;result.Volume+=fee;Adjust(c,before);Adjust(seller,sellerBefore);break;
-            }
+            if(arrivals>0)audit.BuyersActive++;else audit.NoDeal++;
         }
         foreach(var c in courses)
         {
