@@ -53,7 +53,6 @@ public static class InternationalEngine
             {
                 if(!domestic.TryGetValue(c,out var d))continue;
                 var byId=d.Eligible.ToDictionary(t=>t.Id);var used=new HashSet<string>();int leagueCount=0;
-                var reserved=holders.TryGetValue("CO",out var conference)&&conference.Region==c&&byId.ContainsKey(conference.Id)?conference.Id:null;
                 foreach(var k in keys)
                 {
                     int count=0;
@@ -71,7 +70,10 @@ public static class InternationalEngine
                         if(target==k&&h.Value.Region==c&&byId.TryGetValue(h.Value.Id,out var current))Take(current,"Campeón internacional vigente");
                     }
                     if(k=="IL")Take(d.Cup,"Campeón de copa regional");
-                    foreach(var t in d.Ranked)if(k!="CL"||t.Id!=reserved)Take(t,"Clasificación liguera");
+                    // Champions is allocated first; an overlapping cup/Conference entitlement
+                    // cannot force a club into a lower competition. Take skips used IDs,
+                    // so the freed International slot rolls down the league.
+                    foreach(var t in d.Ranked)Take(t,"Clasificación liguera");
                 }
             }
             return result;
@@ -282,7 +284,11 @@ public static class InternationalEngine
         {
             var a=Play(low,high,stage,date,false,leg:1);var b=Play(high,low,stage,date.AddDays(7),false,leg:2);
             int h=a.AwayGoals+b.HomeGoals,l=a.HomeGoals+b.AwayGoals;int? hp=null,lp=null;
-            if(h==l){hp=rng.Next(2,6);lp=rng.Next(2,6);if(hp==lp){if(rng.NextDouble()<.5)hp++;else lp++;}}
+            if(h==l)
+            {
+                var result=MatchEngine.Shootout(b.Report,rng);
+                hp=result.Home;lp=result.Away;b=b with{Report=result.Report};
+            }
             string winner=h>l||(h==l&&hp>lp)?high.Id:low.Id;
             tournament.Matches[^1]=b with{AggregateHome=h,AggregateAway=l,HomePenalties=hp,AwayPenalties=lp,Winner=winner};
             return winner;

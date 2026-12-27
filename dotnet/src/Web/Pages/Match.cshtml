@@ -9,6 +9,14 @@
 @if(report.Home.Starting.Count>0||report.Away.Starting.Count>0){
 <section class="panel"><h2>Alineaciones</h2><div class="lineups">
 @foreach(var side in new[]{report.Home,report.Away}){<article><h3>@(side.TeamId==Model.Home.TeamId?Model.Home.Name:Model.Away.Name) <span class="status">@side.Formation</span></h3><div class="pitch">@foreach(var p in new[]{Position.FWD,Position.MID,Position.DEF,Position.GK}){<div class="pitch-line">@foreach(var player in side.Starting.Where(x=>x.Position==p)){<div><b>@player.Number</b><small>@player.Name</small></div>}</div>}</div><h4>Once titular</h4><ul class="players">@foreach(var p in side.Starting){<li><b>@p.Number</b> @p.Name <small>@p.Position</small></li>}</ul><h4>Suplentes</h4><ul class="players">@foreach(var p in side.Bench){<li><b>@p.Number</b> @p.Name <small>@p.Position</small></li>}</ul></article>}
-</div></section>}else{<p>Las alineaciones históricas no se conservaron.</p>}<section class="panel"><h2>Cronología</h2>@if(report.Events.Count==0){<p>@(Model.Fixture.LegacyMatchId.HasValue?"No hay eventos archivados.":"Sin eventos.")</p>}@foreach(var e in report.Events){<div class="event"><b>@e.Minute'</b><span>@e.Kind — @e.PlayerName</span><small>@(e.TeamId==Model.Home.TeamId?Model.Home.Name:Model.Away.Name)</small></div>}</section>
+</div></section>}else{<p>Las alineaciones históricas no se conservaron.</p>}<section class="panel"><h2>Cronología</h2>@if(report.Events.Count==0){<p>@(Model.Fixture.LegacyMatchId.HasValue?"No hay eventos archivados.":"Sin eventos.")</p>}@foreach(var e in report.Events){<div class="event" data-kind="@e.Kind"><b>@e.Minute'</b><span>@e.Kind — @e.PlayerName @if(e.PlayerOutName is not null){<small>Sale @e.PlayerOutName</small>}</span><small>@(e.TeamId==Model.Home.TeamId?Model.Home.Name:Model.Away.Name)</small></div>}</section>
 }else{<p>@(Model.Fixture.Played?"Ficha histórica no disponible.":"Partido pendiente de simulación.")</p>}
+@if(Model.Fixture.HomePenalties.HasValue){
+<section class="panel"><h2>Tanda de penaltis</h2>
+@if(Model.Report?.Shootout is {Count:>0} kicks){
+<div class="table-scroll"><table class="shootout"><thead><tr><th>Turno</th><th>Lanzador</th><th>Club</th><th>Resultado</th></tr></thead><tbody>
+@foreach(var kick in kicks){<tr><td>@kick.Number</td><td>@kick.PlayerName</td><td>@(kick.TeamId==Model.Home.TeamId?Model.Home.Name:Model.Away.Name)</td><td><span class="kick @(kick.Scored?"scored":"missed")">@(kick.Scored?"✓ Gol":"✗ Fallado")</span></td></tr>}
+</tbody></table></div>
+}else{<p class="muted">El archivo conserva el marcador de la tanda, pero no sus lanzamientos individuales.</p>}
+</section>}
 </main></body></html>

@@ -9,7 +9,9 @@ using PokemonFootballSim.Engine;
 namespace PokemonFootballSim.Web.Pages;
 public sealed class IndexModel(FootballDb db, CourseService service, ICourseStore store, Catalog catalog) : PageModel
 {
+    private IReadOnlyList<CourseSummary> AllCourses { get; set; } = [];
     public IReadOnlyList<CourseSummary> Courses { get; private set; } = [];
+    public Federation? Federation { get; private set; }
     public CourseSummary? Selected { get; private set; }
     public List<CourseTeam> Teams { get; private set; } = [];
     public List<Standing> Table { get; private set; } = [];
@@ -39,10 +41,15 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     public Dictionary<string,string> International {get;private set;}=[];
     [TempData] public string? Message { get; set; }
     public Dictionary<string,CourseTeam> Club { get; private set; } = [];
-    public async Task OnGetAsync(Guid? course, int? division, string? group, int? day, CancellationToken ct)
+    public async Task OnGetAsync(Guid? course, string? region, int? division, string? group, int? day, CancellationToken ct)
     {
-        Courses = await store.List(ct);
-        Selected = Courses.FirstOrDefault(x => x.Id == course) ?? Courses.OrderByDescending(x=>x.Year).FirstOrDefault();
+        AllCourses = await store.List(ct);
+        var requested=AllCourses.FirstOrDefault(x=>x.Id==course);
+        var federation=Catalog.Federations.FirstOrDefault(f=>f.Code==(region??requested?.Region));
+        Federation=federation;
+        if(federation is null)return;
+        Courses=AllCourses.Where(c=>c.Region==federation.Code).ToArray();
+        Selected = Courses.FirstOrDefault(x => x.Id == course) ?? Courses.OrderByDescending(x=>x.Year).ThenBy(x=>x.Gender).FirstOrDefault();
         if (Selected is null) return;
         var id = Selected.Id;
         Teams = await db.Teams.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct);
@@ -127,7 +134,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
             try
             {
                 var domestic=new Dictionary<string,DomesticQualification>{{snapshot.Region,FifpService.Qualification(snapshot,projection:true)}};
-                var others=Courses.Where(c=>c.Id!=snapshot.Id&&c.Gender==snapshot.Gender&&c.Year==snapshot.Year&&c.Status==CourseStatus.Completed&&!c.ArchiveOnly).ToArray();
+                var others=AllCourses.Where(c=>c.Id!=snapshot.Id&&c.Gender==snapshot.Gender&&c.Year==snapshot.Year&&c.Status==CourseStatus.Completed&&!c.ArchiveOnly).ToArray();
                 var ids=others.Select(c=>c.Id).ToArray();
                 var teams=await db.Teams.AsNoTracking().Where(t=>ids.Contains(t.CourseId)).ToListAsync(ct);
                 var rows=await db.Standings.AsNoTracking().Where(t=>ids.Contains(t.CourseId)&&t.Division==1).ToListAsync(ct);
@@ -157,11 +164,11 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     private Task<bool> GlobalActive(CancellationToken ct)=>db.SimulationJobs.AnyAsync(j=>j.Kind=="global"&&(j.Status=="queued"||j.Status=="running"),ct);
     public async Task<IActionResult> OnPostInitializeAsync(string region,Gender gender,int year,int seed,CancellationToken ct)
     {
-        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage();}
-        if(!ModelState.IsValid || !Enum.IsDefined(gender)) { Message="Parámetros incorrectos."; return RedirectToPage(); }
+        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage(new{region});}
+        if(!ModelState.IsValid || !Enum.IsDefined(gender)) { Message="Parámetros incorrectos."; return RedirectToPage(new{region}); }
         try { var course=await service.Initialize(region,gender,year,seed,ct); return RedirectToPage(new{course=course.Id}); }
         catch(Exception ex) when(ex is ArgumentException or InvalidOperationException or DbUpdateException)
-        { Message="No se pudo crear el curso: "+ex.Message; return RedirectToPage(); }
+        { Message="No se pudo crear el curso: "+ex.Message; return RedirectToPage(new{region}); }
     }
     public async Task<IActionResult> OnPostAdvanceAsync(Guid course,CancellationToken ct)
     {

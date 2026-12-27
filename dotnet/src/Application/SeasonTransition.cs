@@ -91,8 +91,7 @@ public sealed class SeasonTransition
         if(h==l&&!seedWinsTie)
         {
             var rng=new RandomSource($"penalties:{_course.Seed}:{_course.Year}:{b.Sequence}");
-            int hp=rng.Next(2,6),lp=rng.Next(2,6);if(hp==lp){if(rng.NextDouble()<.5)hp++;else lp++;}
-            b.HomePenalties=hp;b.AwayPenalties=lp;
+            var (hp,lp)=MatchEngine.ResolveShootout(b,rng);
             b.Stage+=$" (global {h}:{l}, pen. {hp}:{lp})";
             return hp>lp?high:low;
         }

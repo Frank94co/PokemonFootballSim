@@ -102,5 +102,9 @@ public sealed class Standing
 public sealed record PlayerSnapshot(string Id, string Name, Position Position, int Number, double Overall);
 public sealed record SideReport(string TeamId, string Formation, IReadOnlyList<PlayerSnapshot> Starting,
     IReadOnlyList<PlayerSnapshot> Bench);
-public sealed record MatchEvent(int Minute, string TeamId, string PlayerId, string PlayerName, string Kind);
-public sealed record MatchReport(SideReport Home, SideReport Away, IReadOnlyList<MatchEvent> Events);
+public sealed record MatchEvent(int Minute, string TeamId, string PlayerId, string PlayerName, string Kind,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? PlayerOutId=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? PlayerOutName=null);
+public sealed record PenaltyKick(int Number,string TeamId,string PlayerId,string PlayerName,bool Scored);
+public sealed record MatchReport(SideReport Home, SideReport Away, IReadOnlyList<MatchEvent> Events,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PenaltyKick>? Shootout=null);

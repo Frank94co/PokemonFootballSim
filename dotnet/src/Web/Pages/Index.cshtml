@@ -2,20 +2,20 @@
 @model IndexModel
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FIFP | Football Simulator</title><link rel="stylesheet" href="/style.css"></head>
-<body>
-<header><div class="shell"><a href="/Fifp" class="brand">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@(Model.Federation?.Name ?? "FIFP") | Football Simulator</title><link rel="stylesheet" href="/style.css"></head>
+<body style="--accent:@(Model.Federation?.Color ?? "#174a7c")">
+<header style="border-bottom:4px solid var(--accent)"><div class="shell"><a asp-page="/Index" class="brand">@(Model.Federation?.Name ?? "FIFP") <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
 <main class="shell">
-<h1>Competiciones regionales</h1>
-<a asp-page="/Jobs">Simulación global y laboratorio →</a>
+<h1>@(Model.Federation?.Name ?? "Federaciones regionales")</h1>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
 <nav class="regions" aria-label="Federaciones">
-@foreach(var f in Catalog.Federations){<a style="--accent:@f.Color" href="#create" onclick="document.getElementById('region').value='@f.Code'">@f.Name</a>}
+@foreach(var f in Catalog.Federations){<a style="--accent:@f.Color" class="@(Model.Federation?.Code==f.Code?"active-region":"")" asp-route-region="@f.Code">@f.Name</a>}
 </nav>
+@if(Model.Federation is {} region){
 <section class="panel" id="create">
-<h2>Inicializar federación y rama</h2>
+<h2>Inicializar @region.Name</h2>
 <form method="post" asp-page-handler="Initialize" class="filters">
-<label>Federación<select id="region" name="region">@foreach(var f in Catalog.Federations){<option value="@f.Code">@f.Name</option>}</select></label>
+<input type="hidden" name="region" value="@region.Code">
 <label>Rama<select name="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label>
 <label>Año<input type="number" name="year" value="2026" min="1900" max="9998" required></label>
 <label>Semilla<input type="number" name="seed" value="2026" required></label>
@@ -23,11 +23,12 @@
 </form>
 <p class="muted">Inicializa cada circuito una sola vez. Los cursos siguientes se preparan desde la temporada terminada.</p>
 </section>
+}
 @if(Model.Selected is {} c){
 var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 <section class="panel" style="--accent:@federation.Color">
 <div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><span class="status">@(c.ArchiveOnly?"Archivo · solo lectura":c.Status==CourseStatus.Completed?"Finalizado":"Preparado")</span></div>
-<form method="get" class="filters"><label>Curso<select name="course" onchange="this.form.submit()">@foreach(var x in Model.Courses){<option value="@x.Id" selected="@(x.Id==c.Id)">@Catalog.Federations.Single(f=>f.Code==x.Region).Name · @x.Gender · @x.Year</option>}</select></label><button>Ver</button></form>
+<form method="get" class="filters"><label>Curso<select name="course" onchange="this.form.submit()">@foreach(var x in Model.Courses){<option value="@x.Id" selected="@(x.Id==c.Id)">@(x.Gender==Gender.M?"Masculina":"Femenina") · @x.Year</option>}</select></label><button>Ver</button></form>
 @if(c.ImportNote is not null){<p class="notice">@c.ImportNote</p>}
 @if(!c.ArchiveOnly&&c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
 @if(Model.ReformPhase is int phase){<p class="notice">Reforma de Johto · @(phase==5?"Pirámide definitiva":$"Fase {phase+1} de 6")</p>}

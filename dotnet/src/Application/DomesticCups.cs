@@ -23,7 +23,11 @@ public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,b
         return f is null?null:(Winner(f),Winner(f)==f.HomeId?f.AwayId:f.HomeId);
     }
 
-    private sealed class Bracket(DomesticCups owner,string group)
+    // Categories take precedence; sporting strength breaks ties within a category.
+    public static CourseTeam[] StrongestFirst(IEnumerable<CourseTeam> teams)=>teams.OrderBy(t=>t.Division)
+        .ThenByDescending(t=>t.Attack+t.Defense).ThenBy(t=>t.TeamId,StringComparer.Ordinal).ToArray();
+
+    private sealed class Bracket(DomesticCups owner,string group,bool seeded=false)
     {
         private readonly RandomSource _rng=new($"domestic:{owner._course.Seed}:{owner._course.Year}:{owner._course.Region}:{owner._course.Gender}:{group}");
         private int _round;
@@ -36,14 +40,18 @@ public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,b
         public List<string> Round(List<string> entries,int next,string label,bool priority=false,bool neutral=false,bool shuffle=true)
         {
             if(next==entries.Count)return entries;
-            if(shuffle)_rng.Shuffle(entries);
-            if(priority)entries=entries.OrderByDescending(owner.Div).ToList();
+            if(seeded)entries=StrongestFirst(entries.Select(id=>owner._teams[id])).Reverse().Select(t=>t.TeamId).ToList();
+            else
+            {
+                if(shuffle)_rng.Shuffle(entries);
+                if(priority)entries=entries.OrderByDescending(owner.Div).ToList();
+            }
             int count=entries.Count-next;
             if(count<0||count*2>entries.Count)throw new InvalidOperationException($"{group}: cuadro inválido {entries.Count}->{next}.");
             var result=entries.Skip(count*2).ToList();++_round;
             for(int i=0;i<count;i++)
             {
-                var home=entries[i*2];var away=entries[i*2+1];
+                var home=seeded?entries[i]:entries[i*2];var away=seeded?entries[count*2-1-i]:entries[i*2+1];
                 if(!neutral&&owner.Div(home)<owner.Div(away))(home,away)=(away,home);
                 result.Add(Winner(Add(home,away,label,_round,true,neutral)));
             }
@@ -70,19 +78,17 @@ public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,b
         }
         private List<string> TwoSemis(List<string> p)
         {
-            _rng.Shuffle(p);int round=++_round;var result=new List<string>();
+            if(seeded)p=StrongestFirst(p.Select(id=>owner._teams[id])).Select(t=>t.TeamId).ToList();else _rng.Shuffle(p);int round=++_round;var result=new List<string>();
             for(int i=0;i<4;i+=2)
             {
-                var a=p[i];var b=p[i+1];if(owner.Div(a)>owner.Div(b))(a,b)=(b,a);
+                var a=seeded?p[i/2]:p[i];var b=seeded?p[3-i/2]:p[i+1];if(owner.Div(a)>owner.Div(b))(a,b)=(b,a);
                 var ida=Add(b,a,$"Semifinal {i/2+1} · Ida",round,false,false);
                 var vuelta=Add(a,b,$"Semifinal {i/2+1} · Vuelta",round+1,false,false);
                 var h=ida.AwayGoals!.Value+vuelta.HomeGoals!.Value;var l=ida.HomeGoals!.Value+vuelta.AwayGoals!.Value;
                 vuelta.Stage+=$" (global {h}:{l})";
                 if(h==l)
                 {
-                    int hp=_rng.Next(2,6),lp=_rng.Next(2,6);
-                    if(hp==lp){if(_rng.NextDouble()<.5)hp++;else lp++;}
-                    vuelta.HomePenalties=hp;vuelta.AwayPenalties=lp;
+                    var (hp,lp)=MatchEngine.ResolveShootout(vuelta,_rng);
                     result.Add(hp>lp?a:b);
                 }
                 else result.Add(h>l?a:b);
@@ -168,7 +174,7 @@ public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,b
     }
     private void Paldea()
     {
-        var bracket=new Bracket(this,"Copa de Paldea");
+        var bracket=new Bracket(this,"Copa de Paldea",seeded:true);
         var direct=Eligible(t=>t.Division<=2);
         direct.AddRange(bracket.Reduce(Eligible(t=>t.Division>2),64-direct.Count,"Preliminar"));
         bracket.Finish(direct,twoSemis:Male);

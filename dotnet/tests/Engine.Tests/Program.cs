@@ -7,6 +7,51 @@ var catalog=new Catalog(Path.Combine(AppContext.BaseDirectory,"Catalogs"));
 var service=new CourseService(catalog,new MemoryStore());
 var expected=new Dictionary<string,int>{{"JHT",300},{"KNT",598},{"HON",558},{"SIN",864},{"TES",1540},{"KAL",708},{"ALO",28},{"GAL",1592},{"PAL",692}};
 void Check(bool result,string message){if(!result)throw new Exception(message);}
+void CheckTanda(MatchReport report,int? home,int? away)
+{
+    if(home is null){Check(report.Shootout is null,"Sin tanda ficticia");return;}
+    var kicks=report.Shootout??throw new Exception("Falta detalle de tanda");
+    var scores=new Dictionary<string,int>{{report.Home.TeamId,0},{report.Away.TeamId,0}};
+    var attempts=scores.ToDictionary(k=>k.Key,k=>0);
+    bool Finished()
+    {
+        int h=scores[report.Home.TeamId],a=scores[report.Away.TeamId];
+        int ht=attempts[report.Home.TeamId],at=attempts[report.Away.TeamId];
+        return ht<=5&&at<=5?h>a+5-at||a>h+5-ht:ht==at&&h!=a;
+    }
+    foreach(var kick in kicks)
+    {
+        Check(!Finished(),"Tanda detenida tan pronto queda decidida");
+        Check(kick.Number==attempts.Values.Sum()+1,"Orden de lanzamientos");
+        if(kick.Number>1)Check(kicks[kick.Number-2].TeamId!=kick.TeamId,"Alternancia");
+        attempts[kick.TeamId]++;if(kick.Scored)scores[kick.TeamId]++;
+    }
+    Check(Finished()&&scores[report.Home.TeamId]==home&&scores[report.Away.TeamId]==away,"Marcador de tanda reconstruible");
+    Check(!(home==5&&away==2||home==2&&away==5),"Tanda 5-2 imposible");
+}
+void CheckEvents(MatchReport report,int homeGoals,int awayGoals)
+{
+    foreach(var side in new[]{report.Home,report.Away})
+    {
+        var active=side.Starting.Select(p=>p.Id).ToHashSet();var used=active.ToHashSet();
+        foreach(var e in report.Events.Where(e=>e.TeamId==side.TeamId))
+        {
+            if(e.Kind=="Sustitución")
+            {
+                Check(e.PlayerOutId is not null&&active.Remove(e.PlayerOutId)&&used.Add(e.PlayerId)&&side.Bench.Any(p=>p.Id==e.PlayerId),"Cambio de jugadores elegibles");
+                active.Add(e.PlayerId);
+            }
+            else
+            {
+                Check(active.Contains(e.PlayerId),"Evento de jugador en el campo");
+                if(e.Kind=="Tarjeta roja")active.Remove(e.PlayerId);
+            }
+        }
+        Check(report.Events.Count(e=>e.Kind=="Gol"&&e.TeamId==side.TeamId)==(side.TeamId==report.Home.TeamId?homeGoals:awayGoals),"Goles coherentes");
+        Check(report.Shootout?.Where(k=>k.TeamId==side.TeamId).All(k=>active.Contains(k.PlayerId))!=false,"Lanzadores permanecen en cancha");
+    }
+}
+
 foreach(var f in Catalog.Federations)
 {
     var teams=catalog.Load(f.Code);
@@ -42,6 +87,8 @@ foreach(var f in Catalog.Federations)
                 Check(report.Home.Starting.Count==11&&report.Away.Starting.Count==11,"Alineaciones");
                 Check(report.Home.Starting.Count(x=>x.Position==Position.GK)==1,"Portero");
                 Check(report.Events.Count(x=>x.Kind=="Gol")==match.HomeGoals+match.AwayGoals,"Eventos");
+                CheckEvents(report,match.HomeGoals!.Value,match.AwayGoals!.Value);
+                CheckTanda(report,match.HomePenalties,match.AwayPenalties);
             }
             var twin=service.Create(f.Code,gender,2026,2026);
             CourseService.Simulate(twin);
@@ -69,6 +116,23 @@ foreach(var gender in Enum.GetValues<Gender>())
         Check(cupGroups.Length==expectedCups,"Cantidad copas "+f.Code);
         Check(cupGroups.All(g=>g.Count(m=>m.Stage=="Final")==1),"Una final por copa");
         Check(cupGroups.SelectMany(g=>g).All(m=>original[m.HomeId].CupEligible&&original[m.AwayId].CupEligible),"Filial en copa");
+        if(f.Code=="PAL")
+        {
+            foreach(var m in cupGroups.Single(g=>g.Key=="Copa de Paldea"))
+            {
+                var report=JsonSerializer.Deserialize<MatchReport>(m.ReportJson!)!;
+                CheckEvents(report,m.HomeGoals!.Value,m.AwayGoals!.Value);
+                CheckTanda(report,m.HomePenalties,m.AwayPenalties);
+            }
+            foreach(var round in cupGroups.Single(g=>g.Key=="Copa de Paldea").GroupBy(m=>m.Matchday))
+            {
+                var pairs=round.Select(m=>new[]{m.HomeId,m.AwayId}).ToArray();
+                var ranked=pairs.SelectMany(x=>x).Distinct().Select(id=>original[id]).OrderBy(t=>t.Division)
+                    .ThenByDescending(t=>t.Attack+t.Defense).ThenBy(t=>t.TeamId,StringComparer.Ordinal).Select(t=>t.TeamId).ToArray();
+                for(int j=0;j<ranked.Length/2;j++)
+                    Check(pairs.Any(p=>p.Contains(ranked[j])&&p.Contains(ranked[^(j+1)])),"Paldea fuerte contra débil");
+            }
+        }
         if(f.Code=="GAL"&&gender==Gender.M)
         {
             var fa=cupGroups.Single(g=>g.Key=="FA Cup");
@@ -182,6 +246,35 @@ Console.WriteLine($"Consolidación: {review.Reviews} instituciones, {review.Volu
 foreach(var g in Enum.GetValues<Gender>())
 {
     var edition=InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[]);
+    // A cup winner ranked first may never be relegated to IL, including
+    // when holding the Conference title from the preceding edition.
+    var pal=qualifiers[g]["PAL"];
+    var cupWinner=pal.Ranked[0];
+    var overlap=new Dictionary<string,DomesticQualification>{{"PAL",pal with{Cup=cupWinner}}};
+    var oldChampion=new InternationalEdition{Gender=g,Kind="clubs",Year=2026};
+    foreach(var key in InternationalEngine.Keys(g))
+    {
+        var holder=key=="CO"?cupWinner:qualifiers[g][key=="CL"?"GAL":"KAL"].Ranked[0];
+        oldChampion.Tournaments[key]=new InternationalTournament{Key=key,Champion=holder.Id,Entrants=[holder]};
+    }
+    foreach(var history in new[]{Array.Empty<InternationalEdition>(),new[]{oldChampion}})
+    {
+        var access=InternationalEngine.ProjectClubs(g,2027,overlap,history);
+        Check(access.Entrants["CL"].Any(t=>t.Id==cupWinner.Id)&&!access.Entrants["IL"].Any(t=>t.Id==cupWinner.Id),"Champions prioritaria sobre Copa y Conference");
+        Check(access.Entrants["IL"].Select(t=>t.Id).SequenceEqual(pal.Ranked.Skip(access.Slots["PAL"]["CL"]).Take(access.Slots["PAL"]["IL"]).Select(t=>t.Id)),"Cupo de Copa corre por Liga");
+    }
+    var firstAct=edition.Tournaments["CL"].Matches[0].Report;
+    var withoutNewFields=JsonSerializer.Deserialize<MatchReport>(JsonSerializer.Serialize(new{firstAct.Home,firstAct.Away,Events=Array.Empty<MatchEvent>()}))!;
+    Check(withoutNewFields.Shootout is null,"Acta anterior compatible");
+    bool sudden=false;
+    for(int i=0;i<500;i++)
+    {
+        var shoot=MatchEngine.Shootout(withoutNewFields,new RandomSource($"regression-tanda:{g}:{i}"));
+        CheckTanda(shoot.Report,shoot.Home,shoot.Away);
+        sudden|=shoot.Report.Shootout!.Count>10;
+    }
+    Check(sudden,"Muerte súbita");
+
     var plan=InternationalEngine.ProjectClubs(g,2027,qualifiers[g],[]);
     Check(plan.Entrants.All(kv=>kv.Value.Select(t=>t.Id).SequenceEqual(edition.Tournaments[kv.Key].Entrants.Select(t=>t.Id))),"Proyección entradas FIFP");
     var partial=InternationalEngine.ProjectClubs(g,2027,new(){{"JHT",qualifiers[g]["JHT"]}},[]);
@@ -196,6 +289,7 @@ foreach(var g in Enum.GetValues<Gender>())
         Check(t.Tables.Values.All(table=>table.All(r=>r.Played==6)),"Tabla grupos");
         Check(t.Matches.Count(m=>m.Stage=="Final")==1&&teams.ContainsKey(t.Champion),"Final FIFP");
         Check(t.Matches.All(m=>m.Report.Home.Starting.Count==11&&m.Report.Away.Starting.Count==11),"Fichas FIFP");
+        foreach(var m in t.Matches){CheckEvents(m.Report,m.HomeGoals,m.AwayGoals);CheckTanda(m.Report,m.HomePenalties,m.AwayPenalties);}
     }
     var serialized=JsonSerializer.Serialize(edition);
     Check(serialized==JsonSerializer.Serialize(InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[])),"Semilla FIFP");
