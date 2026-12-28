@@ -9,6 +9,7 @@ public sealed class ManagementModel(FootballDb db,ICourseStore store):PageModel
 {
     public IReadOnlyList<CourseSummary> Courses {get;private set;}=[];
     public CourseSummary? Selected {get;private set;}
+    public string? Region {get;private set;}
     public List<CourseTeam> Teams {get;private set;}=[];
     public ManagementState? State {get;private set;}
     public string Club {get;private set;}="";
@@ -28,10 +29,14 @@ public sealed class ManagementModel(FootballDb db,ICourseStore store):PageModel
             -State.Loans.Where(l=>l.LenderId==team).Sum(l=>l.WageShare)+State.Loans.Where(l=>l.BorrowerId==team).Sum(l=>l.WageShare);
     }
     public string Name(string? id)=>id is null?"—":Names.GetValueOrDefault(id,id);
-    public async Task OnGetAsync(Guid? course,string? club,int? division,string? movement,CancellationToken ct)
+    public async Task OnGetAsync(Guid? course,string? region,Gender? gender,int? year,string? club,int? division,string? movement,CancellationToken ct)
     {
-        Courses=await store.List(ct);
-        Selected=Courses.FirstOrDefault(x=>x.Id==course)??Courses.OrderByDescending(x=>x.Year).FirstOrDefault();
+        var all=await store.List(ct);
+        var selectedRegion=region??all.FirstOrDefault(x=>x.Id==course)?.Region??all.OrderByDescending(x=>x.Year).ThenBy(x=>x.Region).FirstOrDefault()?.Region;
+        Region=selectedRegion;
+        Courses=all.Where(x=>x.Region==selectedRegion).ToArray();
+        if(selectedRegion is null)return;
+        Selected=RegionalCourseSelector.Select(Courses,selectedRegion,course,gender,year);
         if(Selected is null)return;
         var id=Selected.Id;
         var json=await db.Courses.AsNoTracking().Where(c=>c.Id==id).Select(c=>c.ManagementJson).SingleAsync(ct);

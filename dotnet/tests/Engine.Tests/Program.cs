@@ -7,6 +7,18 @@ var catalog=new Catalog(Path.Combine(AppContext.BaseDirectory,"Catalogs"));
 var service=new CourseService(catalog,new MemoryStore());
 var expected=new Dictionary<string,int>{{"JHT",300},{"KNT",598},{"HON",558},{"SIN",864},{"TES",1540},{"KAL",708},{"ALO",28},{"GAL",1592},{"PAL",692}};
 void Check(bool result,string message){if(!result)throw new Exception(message);}
+// Course navigation preserves direct links and never crosses regions.
+var selectM=new CourseSummary(Guid.NewGuid(),"JHT",Gender.M,2026,2026,CourseStatus.Completed);
+var selectF=new CourseSummary(Guid.NewGuid(),"JHT",Gender.F,2026,2026,CourseStatus.Completed);
+var selectFNew=selectF with{Id=Guid.NewGuid(),Year=2028};
+var selectOther=selectM with{Id=Guid.NewGuid(),Region="KNT",Year=2030};
+CourseSummary[] selectSet=[selectM,selectF,selectFNew,selectOther];
+Check(RegionalCourseSelector.Select(selectSet,"JHT",null,Gender.F,2026)==selectF,"Selector conserva año de la rama");
+Check(RegionalCourseSelector.Select(selectSet,"JHT",null,Gender.F,2027)==selectFNew,"Selector último curso de la rama");
+Check(RegionalCourseSelector.Select(selectSet,"JHT",selectM.Id,null,null)==selectM,"Selector enlace directo");
+Check(RegionalCourseSelector.Select(selectSet,"JHT",selectOther.Id,Gender.M,null)==selectM,"Selector no cruza regiones");
+Check(RegionalCourseSelector.Select(selectSet,"HON",null,Gender.M,null) is null,"Selector región sin cursos");
+
 void CheckTanda(MatchReport report,int? home,int? away)
 {
     if(home is null){Check(report.Shootout is null,"Sin tanda ficticia");return;}

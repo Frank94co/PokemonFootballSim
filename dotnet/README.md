@@ -1,4 +1,6 @@
-# Pokémon Football Sim — v2.0.0-alpha.8 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.8.1 (.NET)
+
+**alpha.8.1:** selectores separados de rama y temporada en competiciones regionales y gestión, con conservación del año si existe y selección del último curso de la rama en caso contrario. Sin cambios en la base de datos.
 
 **alpha.8:** crónicas en las fichas domésticas y FIFP, generadas bajo demanda solo con marcador, acta, rivalidades conocidas y contexto disponible (sin API ni almacenaje adicional de texto). Mercado doméstico conserva su algoritmo y recibe auditoría de búsquedas pagadas; el interregional amplía el número de operaciones, posiciones, proyectos y negociación de titulares, con sueldos, reserva, límite de fichajes, embargo, cupo extranjero y contrapartida contable. No obliga a gastar: si los requisitos no se cumplen, no se cierra el trato. En Simulación y laboratorio → Auditoría del mercado se descarga `mercados-*.json` con temporadas de la partida ya archivadas, por rama/región/división, y eventos por comprador/vendedor sin doble conteo; la edad se estima solo si el jugador sigue registrado en ese curso. El informe JSON del laboratorio añade `Market`, del curso sucesor que recibe las incorporaciones. Los rechazos son comprobaciones de candidatos, no ofertas únicas; los diagnósticos nuevos solo existen en cierres/ventanas ejecutados con alpha.8. No hay cambios de esquema SQL ni reapertura automática de ventanas antiguas. Pruebas C# nuevas pendientes de ejecución con SDK.
 

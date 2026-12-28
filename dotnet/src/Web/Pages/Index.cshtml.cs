@@ -41,7 +41,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     public Dictionary<string,string> International {get;private set;}=[];
     [TempData] public string? Message { get; set; }
     public Dictionary<string,CourseTeam> Club { get; private set; } = [];
-    public async Task OnGetAsync(Guid? course, string? region, int? division, string? group, int? day, CancellationToken ct)
+    public async Task OnGetAsync(Guid? course, string? region, int? division, string? group, int? day, Gender? gender, int? year, CancellationToken ct)
     {
         AllCourses = await store.List(ct);
         var requested=AllCourses.FirstOrDefault(x=>x.Id==course);
@@ -49,7 +49,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         Federation=federation;
         if(federation is null)return;
         Courses=AllCourses.Where(c=>c.Region==federation.Code).ToArray();
-        Selected = Courses.FirstOrDefault(x => x.Id == course) ?? Courses.OrderByDescending(x=>x.Year).ThenBy(x=>x.Gender).FirstOrDefault();
+        Selected=RegionalCourseSelector.Select(Courses,federation.Code,course,gender,year);
         if (Selected is null) return;
         var id = Selected.Id;
         Teams = await db.Teams.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct);

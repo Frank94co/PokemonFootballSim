@@ -28,7 +28,19 @@
 var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 <section class="panel" style="--accent:@federation.Color">
 <div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><span class="status">@(c.ArchiveOnly?"Archivo · solo lectura":c.Status==CourseStatus.Completed?"Finalizado":"Preparado")</span></div>
-<form method="get" class="filters"><label>Curso<select name="course" onchange="this.form.submit()">@foreach(var x in Model.Courses){<option value="@x.Id" selected="@(x.Id==c.Id)">@(x.Gender==Gender.M?"Masculina":"Femenina") · @x.Year</option>}</select></label><button>Ver</button></form>
+<form method="get" class="filters">
+<input type="hidden" name="region" value="@c.Region">
+<label>Rama<select name="gender" onchange="this.form.submit()">
+@foreach(var branch in Enum.GetValues<Gender>()){
+<option value="@branch" selected="@(branch==c.Gender)" disabled="@(!Model.Courses.Any(x=>x.Gender==branch))">@(branch==Gender.M?"Masculina":"Femenina")</option>
+}
+</select></label>
+<label>Temporada<select name="year" onchange="this.form.submit()">
+@foreach(var x in Model.Courses.Where(x=>x.Gender==c.Gender).OrderByDescending(x=>x.Year)){
+<option value="@x.Year" selected="@(x.Year==c.Year)">@x.Year</option>
+}
+</select></label><button>Consultar</button>
+</form>
 @if(c.ImportNote is not null){<p class="notice">@c.ImportNote</p>}
 @if(!c.ArchiveOnly&&c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
 @if(Model.ReformPhase is int phase){<p class="notice">Reforma de Johto · @(phase==5?"Pirámide definitiva":$"Fase {phase+1} de 6")</p>}
