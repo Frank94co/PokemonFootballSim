@@ -46,6 +46,8 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 @if(Model.ReformPhase is int phase){<p class="notice">Reforma de Johto · @(phase==5?"Pirámide definitiva":$"Fase {phase+1} de 6")</p>}
 <div class="season-actions">
 <a asp-page="/Management" asp-route-course="@c.Id">Gestión de clubes y mercado →</a>
+<a asp-page="/Statistics" asp-route-course="@c.Id">Estadísticas del curso →</a>
+<a asp-page="/Honours" asp-route-course="@c.Id">Palmarés regional →</a>
 @if(Model.Previous is {} previous){<a asp-route-course="@previous.Id">← Temporada @previous.Year</a>}
 @if(Model.Successor is {} next){
 <a asp-route-course="@next.Id">Temporada @next.Year →</a>
@@ -66,6 +68,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 <label>Competición<select name="division" onchange="this.form.submit()">@foreach(var x in Model.Divisions){<option value="@x" selected="@(x==Model.Division)">@(x==-1?"Playoffs":x==0?"Copa":"División "+x)</option>}</select></label>
 <label>@(Model.Division<=0?"Torneo":"Grupo")<select name="group" onchange="this.form.submit()">@foreach(var x in Model.Groups){<option selected="@(x==Model.Group)">@x</option>}</select></label>
 <label>Jornada / ronda<select name="day" onchange="this.form.submit()">@foreach(var x in Model.Days){<option selected="@(x==Model.Day)" value="@x">@(Model.DayLabels.GetValueOrDefault(x)??x.ToString())</option>}</select></label><button>Consultar</button></form>
+<p><a asp-page="/Statistics" asp-route-course="@c.Id" asp-route-division="@Model.Division" asp-route-group="@Model.Group">Estadísticas de esta competición / grupo →</a></p>
 @if(Model.Table.Count>0){
 <h3>Clasificación</h3>
 <div class="legend" aria-label="Convenciones de la clasificación">

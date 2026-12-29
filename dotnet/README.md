@@ -1,4 +1,6 @@
-# Pokémon Football Sim — v2.0.0-alpha.8.1 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.9 (.NET)
+
+**alpha.9:** archivo deportivo de solo lectura: estadísticas de actas por curso, competición, grupo y club (PJ registrados, titularidades, goleadores y tarjetas); estadísticas por torneo FIFP; palmarés regional e internacional y trayectoria doméstica por identidad archivada, incluida la movilidad interregional. No se contabilizan tandas ni autogoles como goles personales. Los archivos incompletos se identifican y no se completan artificialmente. No se modifica el esquema ni el motor de simulación; las sanciones entre encuentros, asistencias y minutos precisos quedan pendientes. Se preservan las temporadas.
 
 **alpha.8.1:** selectores separados de rama y temporada en competiciones regionales y gestión, con conservación del año si existe y selección del último curso de la rama en caso contrario. Sin cambios en la base de datos.
 

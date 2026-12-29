@@ -1,0 +1,15 @@
+@page
+@model CareerModel
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trayectoria · FIFP</title><link rel="stylesheet" href="/style.css"></head><body style="--accent:@Model.Color"><header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
+<a asp-page="/Index" asp-route-course="@Model.CourseId">← Volver al curso</a>
+@if(Model.Player is {} player){
+<h1>@player.FirstName @player.LastName</h1>
+<section class="panel"><h2>Trayectoria doméstica</h2>
+<p>@player.Position · Nacimiento: @player.BirthYear @if(player.Nationality is {} nation){<span>· @FifpModel.RegionName(nation)</span>}</p>
+<div class="management-stats"><article><small>Temporadas registradas</small><strong>@Model.Seasons.Select(s=>s.Year).Distinct().Count()</strong></article><article><small>PJ registrados</small><strong>@Model.Seasons.Sum(s=>s.Appearances)</strong></article><article><small>Goles registrados</small><strong>@Model.Seasons.Sum(s=>s.Goals)</strong></article></div>
+<p class="muted">Se consultan inscripciones con la misma identidad y rama, incluso en otras regiones. No incluye FIFP ni periodos sin inscripción archivada. PJ, goles y tarjetas proceden únicamente de las actas identificables, no de estimaciones.</p>
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>Club</th><th>Región</th><th>D</th><th>Edad</th><th>Nivel</th><th>PJ</th><th>Tit.</th><th>Goles</th><th>TA</th><th>TR</th><th>Actas / partidos del club</th></tr></thead><tbody>
+@foreach(var s in Model.Seasons){<tr><td>@s.Year</td><td><a asp-page="/Statistics" asp-route-course="@s.CourseId" asp-route-club="@s.TeamId">@s.Team</a></td><td>@FifpModel.RegionName(s.Region)</td><td>@s.Division</td><td>@s.Age</td><td>@s.Overall.ToString("0.0")</td><td>@s.Appearances</td><td>@s.Starts</td><td>@s.Goals</td><td>@s.Yellow</td><td>@s.Red</td><td>@s.Reports / @s.Matches</td></tr>}
+</tbody></table></div></section>
+}else{<h1>Trayectoria no disponible</h1><p class="notice">El acta conserva este identificador, pero no hay inscripción del jugador en el curso seleccionado. No se reconstruirá una identidad ni una trayectoria ficticia.</p>}
+</main></body></html>

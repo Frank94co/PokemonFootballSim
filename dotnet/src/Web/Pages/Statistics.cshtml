@@ -1,0 +1,31 @@
+@page
+@model StatisticsModel
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estadísticas · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+<body style="--accent:@Model.Color"><header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
+@if(Model.Course is {} c){<a asp-page="/Index" asp-route-course="@c.Id" asp-route-division="@Model.Division" asp-route-group="@Model.Group">← Volver a la competición</a>}
+else{<a asp-page="/Fifp" asp-route-id="@Model.Edition?.Id" asp-route-tournament="@Model.Tournament">← Volver a la FIFP</a>}
+<h1>Estadísticas deportivas</h1><section class="panel"><h2>@Model.Title</h2>
+<p class="muted">@(Model.Division switch{null=>"Todas las competiciones",0=>"Copas",-1=>"Playoffs",_=>"División "+Model.Division}) @Model.Group @if(Model.Club is {} club){<span>· @Model.Names.GetValueOrDefault(club,club)</span>}</p>
+@if(Model.Course is {} course){<nav class="regions"><a asp-route-course="@course.Id">Todo el curso</a><a asp-route-course="@course.Id" asp-route-division="1">Primera</a><a asp-route-course="@course.Id" asp-route-division="0">Copas</a><a asp-route-course="@course.Id" asp-route-division="-1">Playoffs</a><a asp-page="/Honours" asp-route-course="@course.Id">Palmarés regional</a></nav>}
+<div class="management-stats">
+<article><small>Partidos disputados</small><strong>@Model.Stats.Matches</strong></article>
+<article><small>Actas disponibles</small><strong>@Model.Stats.Reports</strong></article>
+<article><small>Actas con dos onces completos</small><strong>@Model.Stats.FullLineups</strong></article>
+<article><small>Goles del marcador</small><strong>@Model.Stats.ScoreGoals</strong></article>
+<article><small>Goles registrados en acta</small><strong>@Model.Stats.RecordedGoals</strong></article>
+</div>
+<p class="muted">PJ y titularidades son registros comprobables, no estimaciones. Los autogoles (@Model.Stats.OwnGoals) no computan como goles del jugador; las tandas ni las anotaciones ambiguas de penalti tampoco. Goles sin identificador (@Model.Stats.UnidentifiedGoals) no se atribuyen a ningún jugador. Un cero significa que no hay anotaciones registradas en esta consulta, no que el archivo sea necesariamente completo.</p>
+<form method="get" class="filters"><input type="hidden" name="course" value="@Model.Course?.Id"><input type="hidden" name="edition" value="@Model.Edition?.Id"><input type="hidden" name="tournament" value="@Model.Tournament"><input type="hidden" name="division" value="@Model.Division"><input type="hidden" name="group" value="@Model.Group">
+<label>Club<select name="club"><option value="">Todos</option>@foreach(var team in Model.Names.OrderBy(t=>t.Value)){<option value="@team.Key" selected="@(team.Key==Model.Club)">@team.Value</option>}</select></label>
+<label>Ordenar por<select name="sort"><option value="goals" selected="@(Model.Sort=="goals")">Goles</option><option value="appearances" selected="@(Model.Sort=="appearances")">Partidos</option><option value="yellow" selected="@(Model.Sort=="yellow")">Amarillas</option><option value="red" selected="@(Model.Sort=="red")">Rojas</option></select></label><button>Consultar</button></form>
+@if(Model.Rows.Length==0){<p>No hay estadísticas individuales identificables para esta selección.</p>}
+else{<div class="table-scroll"><table><thead><tr><th>Jugador</th><th>Club / selección</th><th>PJ</th><th>Tit.</th><th>Goles</th><th>TA</th><th>TR</th></tr></thead><tbody>
+@foreach(var r in Model.Rows){
+<tr><td>@if(Model.Course is {} current){<a asp-page="/Career" asp-route-course="@current.Id" asp-route-player="@r.PlayerId">@r.Name</a>}else if(Model.DomesticCourses.TryGetValue(r.TeamId,out var domestic)&&domestic!=Guid.Empty){<a asp-page="/Career" asp-route-course="@domestic" asp-route-player="@r.PlayerId">@r.Name</a>}else{@r.Name}</td><td>@Model.Names.GetValueOrDefault(r.TeamId,r.TeamId) @if(Model.Regions.TryGetValue(r.TeamId,out var region)){<small class="region-mark">@FifpModel.RegionName(region)</small>}</td><td>@r.Appearances</td><td>@r.Starts</td><td><strong>@r.Goals</strong></td><td>@r.Yellow</td><td>@r.Red</td></tr>}
+</tbody></table></div>
+<nav class="season-actions" aria-label="Paginación">
+@if(Model.PageNumber>1){<a asp-route-course="@Model.Course?.Id" asp-route-edition="@Model.Edition?.Id" asp-route-tournament="@Model.Tournament" asp-route-division="@Model.Division" asp-route-group="@Model.Group" asp-route-club="@Model.Club" asp-route-sort="@Model.Sort" asp-route-p="@(Model.PageNumber-1)">← Anterior</a>}
+<span>Página @Model.PageNumber de @((Model.Total+StatisticsModel.PageSize-1)/StatisticsModel.PageSize) · @Model.Total registros</span>
+@if(Model.PageNumber*StatisticsModel.PageSize<Model.Total){<a asp-route-course="@Model.Course?.Id" asp-route-edition="@Model.Edition?.Id" asp-route-tournament="@Model.Tournament" asp-route-division="@Model.Division" asp-route-group="@Model.Group" asp-route-club="@Model.Club" asp-route-sort="@Model.Sort" asp-route-p="@(Model.PageNumber+1)">Siguiente →</a>}
+</nav>}
+</section></main></body></html>

@@ -1,0 +1,26 @@
+@page
+@model HonoursModel
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Palmarés · FIFP</title><link rel="stylesheet" href="/style.css"></head><body style="--accent:@Model.Color">
+<header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
+@if(Model.Course is {} c){<a asp-page="/Index" asp-route-course="@c.Id">← Volver a @FifpModel.RegionName(c.Region)</a>}else{<a asp-page="/Fifp">← Volver a la FIFP</a>}
+<h1>Palmarés · @(Model.International?"FIFP":FifpModel.RegionName(Model.Course!.Region))</h1>
+<section class="panel"><form method="get" class="filters"><input type="hidden" name="course" value="@Model.Course?.Id">
+@if(Model.International){<label>Rama<select name="gender" onchange="this.form.submit()"><option value="M" selected="@(Model.Gender==Gender.M)">Masculina</option><option value="F" selected="@(Model.Gender==Gender.F)">Femenina</option></select></label>}
+else{<p>@(Model.Gender==Gender.M?"Masculina":"Femenina")</p>}
+<label>Competición<select name="competition"><option value="">Todas</option>@foreach(var comp in Model.Competitions){<option selected="@(comp==Model.Competition)">@comp</option>}</select></label><button>Consultar</button></form>
+<p class="muted">Solo títulos confirmados que constan en las temporadas y ediciones archivadas. No se inventan títulos anteriores a la partida ni resultados de finales sin vencedor verificable.</p>
+@if(Model.Titles.Count==0){<p>Todavía no hay títulos registrados para esta selección.</p>}
+else{
+<h2>Cuadro de honor</h2>
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>Competición</th><th>Campeón</th><th>Subcampeón</th></tr></thead><tbody>
+@foreach(var t in Model.Titles.OrderByDescending(t=>t.Year).ThenBy(t=>t.Competition)){
+<tr><td>@t.Year</td><td>@if(Model.International){<a asp-page="/Fifp" asp-route-id="@t.Link" asp-route-tournament="@t.Tournament">@t.Competition</a>}else if(t.Sequence is int seq){<a asp-page="/Match" asp-route-course="@t.Link" asp-route-sequence="@seq">@t.Competition</a>}else{<a asp-page="/Index" asp-route-course="@t.Link" asp-route-division="1">@t.Competition</a>}</td><td><strong>@t.Winner</strong></td><td>@t.Runner</td></tr>}
+</tbody></table></div>
+<h2>Títulos por competición</h2>
+@foreach(var competition in Model.Titles.GroupBy(t=>t.Competition).OrderBy(g=>g.Key)){
+<h3>@competition.Key</h3><div class="table-scroll"><table><thead><tr><th>Club / selección</th><th>Títulos</th><th>Último</th></tr></thead><tbody>
+@foreach(var group in competition.GroupBy(t=>t.WinnerId).OrderByDescending(g=>g.Count()).ThenBy(g=>g.OrderByDescending(t=>t.Year).First().Winner)){
+<tr><td>@group.OrderByDescending(t=>t.Year).First().Winner</td><td>@group.Count()</td><td>@group.Max(t=>t.Year)</td></tr>}
+</tbody></table></div>}
+}
+</section></main></body></html>

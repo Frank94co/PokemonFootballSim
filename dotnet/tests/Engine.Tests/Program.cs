@@ -19,6 +19,28 @@ Check(RegionalCourseSelector.Select(selectSet,"JHT",selectM.Id,null,null)==selec
 Check(RegionalCourseSelector.Select(selectSet,"JHT",selectOther.Id,Gender.M,null)==selectM,"Selector no cruza regiones");
 Check(RegionalCourseSelector.Select(selectSet,"HON",null,Gender.M,null) is null,"Selector región sin cursos");
 
+// Alpha 9: the archive counts only recorded evidence. Substitution and goal
+// for the same player never count as two appearances; shootouts and own goals
+// cannot increase an individual's goal total.
+var statReport=new MatchReport(
+    new("H","4-4-2",[new("h","Haru",Position.FWD,9,70)],[new("s","Sora",Position.FWD,18,65)]),
+    new("A","4-4-2",[new("a","Aki",Position.DEF,4,70)],[]),
+    [new(11,"H","h","Haru","Gol"),new(30,"A","a","Aki","Autogol"),
+     new(55,"H","s","Sora","Sustitución","h","Haru"),new(70,"H","s","Sora","Gol"),
+     new(80,"H","s","Sora","Tarjeta amarilla"),new(85,"A","a","Aki","Tarjeta roja"),
+     new(89,"A","","Sin ID","Gol")],
+    [new(1,"H","s","Sora",true)]);
+var archive=new SportArchive();
+archive.Add(3,1,statReport);
+archive.Add(2,0,null);
+var sora=archive.Players.Single(p=>p.PlayerId=="s");
+Check(sora.Appearances==1&&sora.Starts==0&&sora.Goals==1&&sora.Yellow==1,"Archivo: suplente, gol y amarilla sin duplicar PJ ni tanda");
+Check(archive.Players.Single(p=>p.PlayerId=="a").Goals==0&&archive.OwnGoals==1,"Archivo: autogol no es gol personal");
+Check(archive.Matches==2&&archive.Reports==1&&archive.FullLineups==0&&archive.ScoreGoals==6&&archive.RecordedGoals==4&&archive.UnidentifiedGoals==1,"Archivo: cobertura independiente del resultado");
+Check(SportArchive.Read("{no-json")==null&&SportArchive.Read(null)==null,"Archivo: acta ausente o inválida");
+Check(SportArchive.FinalWinner(new(){HomeId="H",AwayId="A",HomeGoals=1,AwayGoals=1}) is null,"Palmarés: empate sin tanda no da título");
+Check(SportArchive.FinalWinner(new(){HomeId="H",AwayId="A",HomeGoals=1,AwayGoals=1,HomePenalties=3,AwayPenalties=4})=="A","Palmarés: vencedor tras tanda");
+
 void CheckTanda(MatchReport report,int? home,int? away)
 {
     if(home is null){Check(report.Shootout is null,"Sin tanda ficticia");return;}

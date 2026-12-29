@@ -6,6 +6,7 @@
 <body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Competiciones internacionales</span></a><a class="header-link" asp-page="/Index">Federaciones regionales</a></div></header>
 <main class="shell">
 <h1>Federación Internacional de Fútbol Pokémon</h1>
+<p><a asp-page="/Honours">Palmarés internacional →</a></p>
 <section class="panel"><h2>Simulación global</h2><form method="post" asp-page="/Jobs" asp-page-handler="Global" class="filters"><label>Curso doméstico<input type="number" name="year" value="@Model.GlobalYear" min="1900" max="9996" required></label><label>Semilla<input type="number" name="seed" value="2026" required></label><button>Simular todas las regiones</button></form><a asp-page="/Jobs">Consultar ejecuciones y laboratorio →</a></section>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
 <section class="panel">
@@ -23,6 +24,7 @@
 @if(Model.Edition is {} edition&&Model.Tournament is {} t){
 <div class="heading"><h2>@FifpModel.KindName(edition.Kind) · @edition.Year · @(edition.Gender==Gender.M?"Masculina":"Femenina")</h2></div>
 <nav class="regions" aria-label="Torneos">@foreach(var k in edition.Tournaments.Keys){<a class="@(k==t.Key?"active-region":"")" asp-route-id="@Model.EditionId" asp-route-tournament="@k">@InternationalEngine.Label(k)</a>}</nav>
+<p><a asp-page="/Statistics" asp-route-edition="@Model.EditionId" asp-route-tournament="@t.Key">Estadísticas del torneo →</a></p>
 <div class="heading"><h3>@InternationalEngine.Label(t.Key)</h3><div class="status">Campeón: @Model.Teams[t.Champion].Name</div></div>
 @if(t.Groups.Count>0){
 <form method="get" class="filters"><input type="hidden" name="id" value="@Model.EditionId"><input type="hidden" name="tournament" value="@t.Key"><label>Fase<select name="stage" onchange="this.form.submit()">@foreach(var s in t.Matches.Select(m=>m.Stage).Distinct()){<option value="@s" selected="@(Model.Stage==s)">@s</option>}</select></label><label>Grupo<select name="group" onchange="this.form.submit()">@foreach(var g in t.Groups.Keys){<option value="@g" selected="@(Model.Group==g)">@g</option>}</select></label><button>Ver</button></form>
@@ -53,7 +55,7 @@
 }
 </section>}
 @if(Model.Club is {} selected){
-<section class="panel"><div class="heading"><h3>@selected.Name · @FifpModel.RegionName(selected.Region)</h3><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group">Cerrar</a></div><p>@selected.Qualification</p><ul class="players">@foreach(var p in selected.Squad.OrderBy(p=>p.Number)){<li><b>@p.Number</b> @(p.FirstName+" "+p.LastName)<small>@p.Position · @WorldMarket.Nation(p,selected.Region) · @p.Overall.ToString("0.0")</small></li>}</ul></section>}
+<section class="panel"><div class="heading"><h3>@selected.Name · @FifpModel.RegionName(selected.Region)</h3><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group">Cerrar</a></div><p>@selected.Qualification</p><ul class="players">@foreach(var p in selected.Squad.OrderBy(p=>p.Number)){<li><b>@p.Number</b> @if(edition.Kind=="clubs"&&selected.DomesticCourseId!=Guid.Empty){<a asp-page="/Career" asp-route-course="@selected.DomesticCourseId" asp-route-player="@p.Id">@(p.FirstName+" "+p.LastName)</a>}else{@(p.FirstName+" "+p.LastName)}<small>@p.Position · @WorldMarket.Nation(p,selected.Region) · @p.Overall.ToString("0.0")</small></li>}</ul></section>}
 <details><summary>Participantes (@t.Entrants.Length)</summary><div class="table-scroll"><table><thead><tr><th>Región</th><th>Equipo</th><th>Acceso</th></tr></thead><tbody>@foreach(var club in t.Entrants.OrderBy(x=>x.Region).ThenBy(x=>x.Name)){<tr><td>@FifpModel.RegionName(club.Region)</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-club="@club.Id">@club.Name</a></td><td>@club.Qualification</td></tr>}</tbody></table></div></details>
 }
 </section>
