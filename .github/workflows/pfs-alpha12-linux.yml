@@ -1,0 +1,42 @@
+name: PFS alpha 12 - Linux validation
+on:
+  push:
+    branches: [v2-dotnet-alpha12]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pfs-alpha12-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: dotnet
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build
+        run: dotnet build
+      - name: Engine tests
+        run: dotnet run --no-build --project tests/Engine.Tests
+      - name: Storage and production tests
+        run: |
+          python3 tests/storage-smoke.py
+          python3 tests/performance-codec-smoke.py
+          python3 tests/production-smoke.py
+          python3 tests/import-python-smoke.py
+          python3 tests/import-python-johto-smoke.py
+          python3 tests/import-python-sinnoh-smoke.py
+      - name: Docker rehearsal (3 GiB, 2 CPU limit)
+        run: bash tests/linux-rehearsal.sh
