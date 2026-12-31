@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DLL = ROOT / "src/Web/bin/Debug/net10.0/Web.dll"
@@ -58,7 +59,7 @@ def wait_ready(process, base):
         time.sleep(.2)
     raise AssertionError("No se alcanzó healthz")
 
-with tempfile.TemporaryDirectory(prefix="pfs-alpha12-") as tmp:
+with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
     folder = pathlib.Path(tmp)
     db = folder / "test.db"
     backup = folder / "backup.db"
@@ -85,6 +86,9 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha12-") as tmp:
             assert status==200 and "Inicializar Alola" not in page
             assert "Simular todas las regiones" not in request(anon,base+"/Fifp")[1]
             assert request(anon,base+"/Jobs")[0] in (302,401,403)
+            for route in ("/Admin/Control","/Admin/Control?handler=Diagnostics","/Admin/Control?handler=Backup&name=missing.db"):
+                assert request(anon,base+route)[0] in (302,401,403),route
+            assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true"})[0]==403
             assert request(anon,base+"/Jobs?handler=Markets")[0] in (302,401,403)
             for route in ("/?handler=Initialize","/?handler=Advance","/?handler=Simulate","/Fifp?handler=Simulate","/Jobs?handler=Global","/Jobs?handler=Lab","/Jobs?handler=Cancel"):
                 assert request(anon,base+route,{})[0]==403,route
@@ -140,6 +144,32 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha12-") as tmp:
                 "ReturnUrl":"https://example.org/","__RequestVerificationToken":csrf})
             assert status==302 and not headers.get("Location","").startswith("https://example.org")
             assert request(anon,base+"/Jobs")[0]==200
+            status,control_page,_=request(anon,base+"/Admin/Control")
+            assert status==200 and "Centro de control" in control_page and "Memoria del proceso" in control_page
+            status,diagnostics,_=request(anon,base+"/Admin/Control?handler=Diagnostics")
+            diagnostics=json.loads(diagnostics)
+            assert status==200 and diagnostics["schemaVersion"]==1 and diagnostics["resources"]["workingSet"]>0
+            assert diagnostics["backupKeep"]==2 and not diagnostics["maintenance"]
+            assert str(folder) not in json.dumps(diagnostics) and hashed not in json.dumps(diagnostics)
+            name=diagnostics["backups"][0]["name"]
+            route=base+"/Admin/Control?"+urllib.parse.urlencode({"handler":"Backup","name":name})
+            assert request(client(),route)[0] in (302,401,403)
+            with anon.open(route,timeout=30) as response:
+                assert response.status==200 and response.headers["Cache-Control"]=="no-store"
+                saved=folder/"downloaded.db"
+                with saved.open("wb") as target:shutil.copyfileobj(response,target)
+            with closing(sqlite3.connect(saved)) as con:assert con.execute("PRAGMA quick_check").fetchone()[0]=="ok"
+            assert request(anon,base+"/Admin/Control?handler=Backup&name=..%2Ftest.db")[0]==404
+            assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true"})[0]==400
+            assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true","__RequestVerificationToken":token(control_page)})[0]==302
+            assert request(client(),base+"/Fifp")[0]==503
+            assert request(client(),base+"/Lab?handler=Start",configuration)[0]==503
+            assert request(client(),base+"/Admin/Login")[0]==200
+            assert request(client(),base+"/healthz")[0]==200
+            status,control_page,_=request(anon,base+"/Admin/Control")
+            assert status==200 and "Reabrir sitio" in control_page
+            assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"false","__RequestVerificationToken":token(control_page)})[0]==302
+            assert request(client(),base+"/Fifp")[0]==200
             assert request(anon,base+"/?handler=Initialize",{"region":"ALO","gender":"F","year":"2026","seed":"2026"})[0]==400
             status,page,_=request(anon,base+"/?region=ALO")
             assert status==200 and "Inicializar Alola" in page
@@ -195,15 +225,65 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha12-") as tmp:
             assert request(client(),base+"/Jobs?"+urllib.parse.urlencode({"handler":"Download","id":job[0],"format":"performance"}))[0] in (302,401,403)
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==1
+            _,control_page,_=request(anon,base+"/Admin/Control")
+            assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true","__RequestVerificationToken":token(control_page)})[0]==302
             _,page,_=request(anon,base+"/Fifp")
             assert request(anon,base+"/Admin/Logout",{"__RequestVerificationToken":token(page)})[0]==302
-            assert request(anon,base+"/Jobs")[0] in (302,401,403)
+            assert request(anon,base+"/Jobs")[0]==503
         finally:
             process.terminate()
             try: process.wait(timeout=15)
             except subprocess.TimeoutExpired: process.kill();process.wait()
             if process.returncode not in (0,-15,1):
                 print(log.read_text(errors="replace")[-4000:])
+
+    # Simulate a crash by injecting two stale job rows only in the disposable
+    # database, while the app is stopped. No job should replay automatically.
+    stale=[str(uuid.uuid4()).upper(),str(uuid.uuid4()).upper()]
+    with closing(sqlite3.connect(db)) as con:
+        for identifier, state in zip(stale,("running","queued")):
+            con.execute("""INSERT INTO SimulationJobs(Id,Kind,Status,Config,Phase,Done,Total,Log,CreatedUtc,CancelRequested)
+                SELECT ?,Kind,?,Config,Phase,Done,Total,Log,CreatedUtc,0 FROM SimulationJobs WHERE Id=?""",(identifier,state,job[0]))
+        con.commit()
+    with (folder/"restart.log").open("w") as output:
+        server=subprocess.Popen(["dotnet",str(DLL)],env=env,stdout=output,stderr=subprocess.STDOUT)
+        try:
+            wait_ready(server,base)
+            assert request(client(),base+"/Fifp")[0]==503
+            operator=client()
+            _,page,_=request(operator,base+"/Admin/Login")
+            assert request(operator,base+"/Admin/Login",{"UserName":"smoke","Password":password,"__RequestVerificationToken":token(page)})[0]==302
+            with closing(sqlite3.connect(db)) as con:
+                assert [con.execute("SELECT Status FROM SimulationJobs WHERE Id=?",(i,)).fetchone()[0] for i in stale]==["interrupted","interrupted"]
+                assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==1
+            _,page,_=request(operator,base+"/Admin/Control")
+            assert request(operator,base+"/Admin/Control?handler=Maintenance",{"enabled":"false","__RequestVerificationToken":token(page)})[0]==302
+            assert request(client(),base+"/Fifp")[0]==200
+            _,page,_=request(operator,base+"/Jobs?id="+stale[0])
+            assert "Repetir laboratorio" in page
+            assert request(operator,base+"/Jobs?handler=Retry",{"id":stale[0]})[0]==400
+            # Worker might briefly hold its polling gate: retry only if no new job was inserted.
+            for _ in range(20):
+                status,_,headers=request(operator,base+"/Jobs?handler=Retry",{"id":stale[0],"__RequestVerificationToken":token(page)})
+                assert status==302
+                with closing(sqlite3.connect(db)) as con:
+                    new=con.execute("SELECT Id,Status FROM SimulationJobs WHERE Id NOT IN (?,?,?)",(*stale,job[0])).fetchone()
+                if new:break
+                time.sleep(.2)
+            assert new and new[0] not in stale
+            for _ in range(120):
+                with closing(sqlite3.connect(db)) as con:
+                    state=con.execute("SELECT Status FROM SimulationJobs WHERE Id=?",(new[0],)).fetchone()[0]
+                if state not in ("running","queued"):break
+                time.sleep(.5)
+            assert state=="completed",state
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT Status FROM SimulationJobs WHERE Id=?",(stale[0],)).fetchone()[0]=="interrupted"
+                assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==1
+        finally:
+            server.terminate()
+            try:server.wait(timeout=15)
+            except subprocess.TimeoutExpired:server.kill();server.wait()
 
     # Model the tunnel boundary on loopback without requiring a Cloudflare
     # account. Real requests must still be verified on the deployed tunnel.
@@ -228,4 +308,4 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha12-") as tmp:
             except subprocess.TimeoutExpired:server.kill();server.wait()
 
 # Report success only after the subprocess and temporary database files are closed.
-print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup, bloqueo, rendimiento del laboratorio, laboratorio público aislado, backup automático, retención y limpieza temporal.")
+print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup, bloqueo, rendimiento del laboratorio, laboratorio público aislado, backup automático, retención, centro de control, descarga privada, mantenimiento persistente, recuperación explícita y limpieza temporal.")

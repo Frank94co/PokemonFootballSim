@@ -52,3 +52,5 @@
 .regions a.active-region{outline:2px solid var(--accent);outline-offset:-2px}
 
 .chronicle{line-height:1.65}.chronicle h3,.chronicle h4{font-size:1.25rem;line-height:1.25}.chronicle p{max-width:85ch}.chronicle small{display:block;margin-block:12px}
+
+.control-page .heading h1,.control-page .heading h2{margin-bottom:0}.control-jobs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.control-jobs article{padding:14px;border:1px solid #dbe4ed;border-radius:8px;background:#f9fbfd;min-width:0}.control-jobs p{overflow-wrap:anywhere}.control-page .table-scroll{margin-bottom:0}.control-page th:first-child,.control-page td:first-child{text-align:left}

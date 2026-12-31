@@ -27,6 +27,7 @@
 <section class="panel"><div class="heading"><h2>@(s.Kind=="lab"?"Laboratorio":"Simulación global") · @JobsModel.StatusName(s.Status)</h2><span class="status">@s.Done / @s.Total</span></div>
 <progress class="job-progress" value="@s.Done" max="@Math.Max(1,s.Total)"></progress><p>@s.Phase</p>
 @if(s.Error is not null){<p class="notice">@s.Error</p>}
+@if(s.Status is "interrupted" or "cancelled" or "failed"){<form method="post" asp-page-handler="Retry"><input type="hidden" name="id" value="@s.Id"><button disabled="@Model.Active">@(s.Kind=="global"?"Reanudar desde lo guardado":"Repetir laboratorio")</button></form><p class="muted">Nueva ejecución con la configuración original. El histórico anterior no se elimina. @(s.Kind=="global"?"Se comprueban y conservan los cursos y ventanas ya archivados.":"El laboratorio vuelve a empezar desde el catálogo.")</p>}
 @if(s.Status is "queued" or "running"){<form method="post" asp-page-handler="Cancel"><input type="hidden" name="id" value="@s.Id"><button disabled="@s.CancelRequested">@(s.CancelRequested?"Cancelación solicitada":"Cancelar después del paso actual")</button></form>}
 <div class="season-actions"><a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="json">Descargar informe JSON</a>@if(s.Kind=="lab"&&s.Report is not null){<a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="csv">Descargar CSV</a><a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="categories">Descargar categorías CSV</a>}</div>
 @if(Model.Performance is {} perf){

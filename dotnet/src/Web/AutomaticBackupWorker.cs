@@ -5,7 +5,7 @@ namespace PokemonFootballSim.Web;
 
 // Runs in the same process and uses the simulation gate. SQLite's online backup
 // handles concurrent readers and verifies the new file before retention.
-public sealed class AutomaticBackupWorker(IConfiguration configuration,SimulationGate gate,ILogger<AutomaticBackupWorker> logger):BackgroundService
+public sealed class AutomaticBackupWorker(IConfiguration configuration,SimulationGate gate,ServerControl control,ILogger<AutomaticBackupWorker> logger):BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -34,11 +34,12 @@ public sealed class AutomaticBackupWorker(IConfiguration configuration,Simulatio
                         if(lease is not null)
                         {
                             var copy=BackupRotation.Run(source,directory,keep);
+                            control.BackupFinished(true);
                             logger.LogInformation("Backup automático verificado: {Name}",Path.GetFileName(copy));
                         }
                     }
                 }
-                catch(Exception ex){logger.LogError(ex,"Falló el backup automático; se conservan las copias anteriores.");}
+                catch(Exception ex){control.BackupFinished(false);logger.LogError(ex,"Falló el backup automático; se conservan las copias anteriores.");}
                 await Task.Delay(TimeSpan.FromMinutes(1),stoppingToken);
             }
         }

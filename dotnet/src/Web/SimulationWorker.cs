@@ -11,13 +11,6 @@ public sealed class SimulationWorker(IServiceScopeFactory scopes,GlobalRunner gl
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // One host per database. Unfinished previous executions are visible, never silently rerun.
-        using(var startupLease=await gate.EnterAsync(stoppingToken))
-        await using(var scope=scopes.CreateAsyncScope())
-        {
-            var db=scope.ServiceProvider.GetRequiredService<FootballDb>();
-            await db.SimulationJobs.Where(j=>j.Status=="running").ExecuteUpdateAsync(s=>s.SetProperty(j=>j.Status,"interrupted").SetProperty(j=>j.Error,"El servidor se detuvo. Puedes iniciar otra ejecución; los cursos ya guardados se conservan.").SetProperty(j=>j.FinishedUtc,DateTime.UtcNow),stoppingToken);
-        }
         while(!stoppingToken.IsCancellationRequested)
         {
             SimulationJob? job=null;

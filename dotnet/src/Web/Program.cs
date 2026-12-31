@@ -45,6 +45,7 @@ builder.Services.Configure<HostOptions>(o=>o.ShutdownTimeout=TimeSpan.FromSecond
 using var databaseLease=SqliteOperations.AcquireHostLease(builder.Configuration,access.Public);
 builder.Services.AddSingleton(access);
 builder.Services.AddSingleton<SimulationGate>();
+builder.Services.AddSingleton<ServerControl>();
 builder.Services.AddRazorPages(options=>options.Conventions.AuthorizePage("/Jobs",SiteAccess.AdminPolicy));
 builder.Services.AddAuthentication(SiteAccess.Scheme).AddCookie(SiteAccess.Scheme,options=>
 {
@@ -96,6 +97,15 @@ builder.Services.AddHostedService<AutomaticBackupWorker>();
 builder.Services.AddHealthChecks();
 var app=builder.Build();
 await app.Services.InitializeFootball();
+// Do this before serving requests or starting workers to avoid racing a newly queued job.
+await using(var startupScope=app.Services.CreateAsyncScope())
+{
+    var db=startupScope.ServiceProvider.GetRequiredService<FootballDb>();
+    await db.SimulationJobs.Where(j=>j.Status=="running"||j.Status=="queued").ExecuteUpdateAsync(s=>s
+        .SetProperty(j=>j.Status,"interrupted")
+        .SetProperty(j=>j.Error,"El servidor se detuvo. Revisa la ejecución y vuelve a iniciarla explícitamente; los cursos ya guardados se conservan.")
+        .SetProperty(j=>j.FinishedUtc,DateTime.UtcNow));
+}
 if(access.CloudflareTunnel)
 {
     // Only the private cloudflared sidecar may supply Cloudflare headers.
@@ -146,6 +156,13 @@ app.Use(async(ctx,next)=>
     bool publicLabStart=ctx.RequestServices.GetRequiredService<PublicLabService>().Enabled&&HttpMethods.IsPost(ctx.Request.Method)&&
         string.Equals(ctx.Request.Path.Value,"/Lab",StringComparison.OrdinalIgnoreCase)&&ctx.Request.Query["handler"].Count==1&&
         string.Equals(ctx.Request.Query["handler"].ToString(),"Start",StringComparison.OrdinalIgnoreCase);
+    bool loginPage=string.Equals(ctx.Request.Path.Value,"/Admin/Login",StringComparison.OrdinalIgnoreCase);
+    if(access.Public&&!SiteAccess.IsAdmin(ctx.User)&&!loginPage&&ctx.Request.Path!="/healthz"&&ctx.RequestServices.GetRequiredService<ServerControl>().Maintenance)
+    {
+        ctx.Response.StatusCode=503;ctx.Response.Headers["Retry-After"]="300";ctx.Response.Headers["Cache-Control"]="no-store";
+        ctx.Response.ContentType="text/html; charset=utf-8";
+        await ctx.Response.WriteAsync("""<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mantenimiento · FIFP</title><link rel="stylesheet" href="/style.css"><main class="shell"><section class="panel"><h1>Estamos en mantenimiento</h1><p>Las competiciones volverán a estar disponibles pronto.</p><a href="/Admin/Login">Acceso administrativo</a></section></main></html>""");return;
+    }
     if(!safe&&!login&&!publicLabStart&&!SiteAccess.IsAdmin(ctx.User))
     {ctx.Response.StatusCode=403;return;}
     ctx.Response.Headers["Cache-Control"]="no-store"; // dynamic/admin views never shared-cached

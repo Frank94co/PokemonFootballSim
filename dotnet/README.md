@@ -1,6 +1,8 @@
-# Pokémon Football Sim — v2.0.0-alpha.12 candidata (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.12.1 candidata (.NET)
 
-**alpha.12 candidata:** despliegue Linux de una sola instancia, opción Cloudflare Tunnel sin puertos web públicos y alternativa Caddy, límites de recursos, backups automáticos con retención, laboratorio público optativo (5 temporadas, aislado en memoria, cookie privada y cuotas), pruebas de producción ampliadas. Mantiene motor y formato de datos de 11.2. Ver [guía de despliegue alpha 12](DEPLOYMENT-12.md). No se publica automáticamente.
+**alpha.12.1 candidata:** centro de control privado, métricas del proceso y volumen SQLite, descarga de copias automáticas, mantenimiento persistente y recuperación explícita tras interrupción. [Guía y ensayo con copia real](DEPLOYMENT-121.md). Sin cambios al motor ni al esquema.
+
+**alpha.12:** despliegue Linux de una sola instancia, opción Cloudflare Tunnel sin puertos web públicos y alternativa Caddy, límites de recursos, backups automáticos con retención, laboratorio público optativo (5 temporadas, aislado en memoria, cookie privada y cuotas), pruebas de producción ampliadas. Mantiene motor y formato de datos de 11.2. Ver [guía de despliegue alpha 12](DEPLOYMENT-12.md). No se publica automáticamente.
 
 **alpha.11.2 candidata:** índices de mercado con retirada inmediata de candidatos, precios precalculados, medición separada de búsqueda/validación, guardado SQLite de sucesores en lotes y compresión transparente de gestión y FIFP. El laboratorio mantiene eventos para disciplina y fatiga, pero no serializa las actas ligueras que descarta. Prueba de equivalencia opcional contra el mercado alpha.11.1, con comparaciones exactas de movimientos, cuentas y auditoría. **Usar copia independiente: alpha.11.1 no lee snapshots de gestión/FIFP comprimidos.** Ver [segunda fase de rendimiento](PERFORMANCE-112.md). Compilación y equivalencia C# pendientes.
 

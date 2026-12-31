@@ -4,6 +4,7 @@ namespace PokemonFootballSim.Web;
 public sealed class SimulationGate
 {
     private readonly SemaphoreSlim _gate=new(1,1);
+    public bool Busy=>_gate.CurrentCount==0;
     public IDisposable? TryEnter()=>_gate.Wait(0)?new Lease(_gate):null;
     public async Task<IDisposable> EnterAsync(CancellationToken ct)
     {

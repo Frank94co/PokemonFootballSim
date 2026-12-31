@@ -1,7 +1,7 @@
-name: PFS alpha 12 - Linux validation
+name: PFS alpha 12.1 - Linux validation
 on:
   push:
-    branches: [v2-dotnet-alpha12]
+    branches: [v2-dotnet-alpha12, v2-dotnet-alpha12.1]
   workflow_dispatch:
 permissions:
   contents: read

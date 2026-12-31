@@ -36,6 +36,19 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
     }
     public Task<IActionResult> OnPostGlobalAsync(int year,int seed,CancellationToken ct)=>Enqueue("global",new(year,seed),ct);
     public Task<IActionResult> OnPostLabAsync(string region,Gender gender,int year,int seed,int seasons,int runs,CancellationToken ct)=>Enqueue("lab",new(year,seed,region,gender,seasons,runs),ct);
+    public async Task<IActionResult> OnPostRetryAsync(Guid id,CancellationToken ct)
+    {
+        var prior=await db.SimulationJobs.AsNoTracking().Where(j=>j.Id==id).Select(j=>new{j.Kind,j.Status,j.Config}).SingleOrDefaultAsync(ct);
+        if(prior is null)return NotFound();
+        if(prior.Status is not ("interrupted" or "failed" or "cancelled")||prior.Kind is not ("global" or "lab"))return BadRequest();
+        try
+        {
+            var options=JsonSerializer.Deserialize<JobOptions>(prior.Config)??throw new InvalidOperationException("Configuración inválida.");
+            return await Enqueue(prior.Kind,options,ct);
+        }
+        catch(JsonException){Message="Configuración original inválida.";return RedirectToPage(new{id});}
+        catch(InvalidOperationException ex){Message=ex.Message;return RedirectToPage(new{id});}
+    }
     private async Task<IActionResult> Enqueue(string kind,JobOptions o,CancellationToken ct)
     {
         try
