@@ -7,6 +7,7 @@ import os
 import pathlib
 import re
 import secrets
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -27,10 +28,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def client():
     return urllib.request.build_opener(NoRedirect(), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
-def request(browser, url, data=None):
+def request(browser, url, data=None, headers=None):
     encoded = urllib.parse.urlencode(data).encode() if data is not None else None
     try:
-        response = browser.open(url, data=encoded, timeout=30)
+        response = browser.open(urllib.request.Request(url,data=encoded,headers=headers or {}), timeout=30)
     except urllib.error.HTTPError as error:
         response = error
     with response:
@@ -57,18 +58,20 @@ def wait_ready(process, base):
         time.sleep(.2)
     raise AssertionError("No se alcanzó healthz")
 
-with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
+with tempfile.TemporaryDirectory(prefix="pfs-alpha12-") as tmp:
     folder = pathlib.Path(tmp)
     db = folder / "test.db"
     backup = folder / "backup.db"
     password = secrets.token_urlsafe(24)
     hashed = subprocess.run(["dotnet", str(DLL), "--hash-admin-password"], input=password+"\n",
         capture_output=True, text=True, check=True).stdout.strip()
-    env = {k:v for k,v in os.environ.items() if not k.startswith(("Site__", "ConnectionStrings__", "Database__"))}
+    env = {k:v for k,v in os.environ.items() if not k.startswith(("Site__", "ConnectionStrings__", "Database__", "PublicLab__", "Backups__"))}
     env.update({"ASPNETCORE_ENVIRONMENT":"Development","DOTNET_ENVIRONMENT":"Development",
         "Site__Mode":"Public","Site__AllowInsecureLoopback":"true","Site__AdminUser":"smoke",
         "Site__AdminPasswordHash":hashed,"Site__KeysDirectory":str(folder/"keys"),
-        "ConnectionStrings__Football":f"Data Source={db}","Database__Provider":"Sqlite"})
+        "ConnectionStrings__Football":f"Data Source={db}","Database__Provider":"Sqlite",
+        "PublicLab__Enabled":"true","Backups__Enabled":"true","Backups__Directory":str(folder/"automatic"),
+        "Backups__IntervalHours":"24","Backups__Keep":"2"})
     p = port()
     base = f"http://127.0.0.1:{p}"
     env["ASPNETCORE_URLS"] = base
@@ -87,6 +90,46 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
                 assert request(anon,base+route,{})[0]==403,route
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("select count(*) from Courses").fetchone()[0]==0
+            # Wait for the hosted scheduler's first verified backup (no manual trigger).
+            for _ in range(120):
+                automatic=list((folder/"automatic").glob("pfs-auto-*.db"))
+                if automatic:break
+                time.sleep(.25)
+            assert automatic,"El scheduler no creó una copia"
+            with closing(sqlite3.connect(automatic[0])) as con:
+                assert con.execute("PRAGMA quick_check").fetchone()[0]=="ok"
+            # Public Lab has CSRF, strict server-side limits, one active run,
+            # capability cookie and no writes to either C# courses or job history.
+            visitor=client()
+            status,lab_page,_=request(visitor,base+"/Lab")
+            assert status==200
+            configuration={"region":"ALO","gender":"F","seasons":"1","seed":"2026"}
+            assert request(visitor,base+"/Lab?handler=Start",configuration)[0]==400
+            invalid=dict(configuration,seasons="6",__RequestVerificationToken=token(lab_page))
+            assert request(visitor,base+"/Lab?handler=Start",invalid)[0]==400
+            for _ in range(40):
+                status,lab_page,_=request(visitor,base+"/Lab")
+                status,_,headers=request(visitor,base+"/Lab?handler=Start",dict(configuration,__RequestVerificationToken=token(lab_page)))
+                if status==302:break
+                assert status==429,status
+                time.sleep(.5)
+            assert status==302,status
+            assert "PFS.Lab=" in headers.get("Set-Cookie","") and "HttpOnly" in headers.get("Set-Cookie","")
+            assert request(client(),base+"/Lab?handler=Download")[0]==404
+            for _ in range(120):
+                status,body,_=request(visitor,base+"/Lab?handler=Download")
+                if status==200:break
+                assert status==404,status
+                time.sleep(.25)
+            assert status==200
+            public_report=json.loads(body)
+            assert len(public_report["Runs"][0]["Seasons"])==1
+            assert request(client(),base+"/Lab?handler=Download")[0]==404
+            status,lab_page,_=request(visitor,base+"/Lab")
+            assert request(visitor,base+"/Lab?handler=Start",dict(configuration,__RequestVerificationToken=token(lab_page)))[0]==429
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==0
+                assert con.execute("SELECT count(*) FROM SimulationJobs").fetchone()[0]==0
             _,page,_=request(anon,base+"/Admin/Login")
             csrf=token(page)
             assert request(anon,base+"/Admin/Login",{"UserName":"smoke","Password":"wrong","__RequestVerificationToken":csrf})[0]==200
@@ -109,6 +152,19 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
                 assert con.execute("pragma quick_check").fetchone()[0]=="ok"
                 assert con.execute("select count(*) from Courses").fetchone()[0]==1
             assert subprocess.run(["dotnet",str(DLL),"--backup-sqlite",str(db),str(backup)],capture_output=True).returncode!=0
+            rotation=folder/"rotation";rotation.mkdir()
+            manual=rotation/"manual.db";shutil.copyfile(backup,manual)
+            for stamp in ("20000101T000000000Z","20000102T000000000Z"):
+                shutil.copyfile(backup,rotation/f"pfs-auto-{stamp}.db")
+            subprocess.run(["dotnet",str(DLL),"--backup-rotate",str(db),str(rotation),"2"],check=True)
+            retained=sorted(rotation.glob("pfs-auto-*.db"))
+            assert len(retained)==2 and manual.exists()
+            assert not (rotation/"pfs-auto-20000101T000000000Z.db").exists()
+            with closing(sqlite3.connect(retained[-1])) as con:
+                assert con.execute("PRAGMA quick_check").fetchone()[0]=="ok"
+                assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==1
+            assert subprocess.run(["dotnet",str(DLL),"--backup-rotate",str(folder/"missing.db"),str(rotation),"1"],capture_output=True).returncode!=0
+            assert sorted(rotation.glob("pfs-auto-*.db"))==retained and manual.exists()
             other_env=dict(env,ASPNETCORE_URLS=f"http://127.0.0.1:{port()}")
             other=subprocess.Popen(["dotnet",str(DLL)],env=other_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             try:
@@ -149,5 +205,27 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
             if process.returncode not in (0,-15,1):
                 print(log.read_text(errors="replace")[-4000:])
 
+    # Model the tunnel boundary on loopback without requiring a Cloudflare
+    # account. Real requests must still be verified on the deployed tunnel.
+    tunnel_base=f"http://127.0.0.1:{port()}"
+    tunnel_env=dict(env,ASPNETCORE_URLS=tunnel_base,ASPNETCORE_ENVIRONMENT="Production",DOTNET_ENVIRONMENT="Production",
+        Site__AllowInsecureLoopback="false",Site__TrustedProxy="127.0.0.1",Site__CloudflareTunnel="true",
+        Site__PublicHost="football.example.test",PublicLab__Enabled="false",Backups__Enabled="false")
+    with (folder/"tunnel.log").open("w") as tunnel_log:
+        server=subprocess.Popen(["dotnet",str(DLL)],env=tunnel_env,stdout=tunnel_log,stderr=subprocess.STDOUT)
+        try:
+            wait_ready(server,tunnel_base)
+            assert request(client(),tunnel_base+"/Fifp")[0]==403
+            head={"Host":"football.example.test","CF-Connecting-IP":"203.0.113.10","X-Forwarded-Proto":"https"}
+            assert request(client(),tunnel_base+"/Fifp",headers=head)[0]==200
+            assert request(client(),tunnel_base+"/Lab",headers=head)[0]==404
+            assert request(client(),tunnel_base+"/Fifp",headers=dict(head,Host="other.example.test"))[0]==403
+            assert request(client(),tunnel_base+"/Fifp",headers={**head,"X-Forwarded-Proto":"http"})[0]==403
+            assert request(client(),tunnel_base+"/Fifp",headers={**head,"CF-Connecting-IP":"invalid"})[0]==403
+        finally:
+            server.terminate()
+            try:server.wait(timeout=15)
+            except subprocess.TimeoutExpired:server.kill();server.wait()
+
 # Report success only after the subprocess and temporary database files are closed.
-print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup, bloqueo, rendimiento del laboratorio y limpieza temporal.")
+print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup, bloqueo, rendimiento del laboratorio, laboratorio público aislado, backup automático, retención y limpieza temporal.")
