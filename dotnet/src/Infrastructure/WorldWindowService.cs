@@ -31,7 +31,7 @@ public sealed class WorldWindowService(FootballDb db,Catalog catalog)
         var oldRatings=institutions?null:courses.SelectMany(c=>c.Teams).ToDictionary(t=>(t.CourseId,t.TeamId),t=>(t.Attack,t.Defense));
         WorldWindow window;
         using(profiler?.Begin("Calcular mercado y validar balances"))
-            window=institutions?WorldMarket.Consolidate(courses,year,ct):WorldMarket.Run(courses,year,gender,catalog.LoadNames(),ct);
+            window=institutions?WorldMarket.Consolidate(courses,year,ct):WorldMarket.Run(courses,year,gender,catalog.LoadNames(),ct,profiler);
         using var writePhase=profiler?.Begin("Guardar cambios y confirmar transacción");
         foreach(var c in courses)
         {
