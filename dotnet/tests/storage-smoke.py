@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-storage-") as directory:
         con.commit()
     before_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     before = analyze(source)
-    assert before["json_payloads"]["Courses.ManagementJson"] == {"count": 1, "stored_bytes": 2}
+    assert before["json_payloads"]["Courses.ManagementJson"] == {"count": 1, "stored_bytes": 2, "encoded_count": 0}
     result = compact_copy(source, dest)
     assert result["newly_compressed"] == 1199
     assert result["before"] == before
@@ -44,6 +44,30 @@ with tempfile.TemporaryDirectory(prefix="pfs-storage-") as directory:
         assert con.execute("SELECT * FROM Players").fetchall() == [("P1","Héctor")]
         assert con.execute("PRAGMA quick_check").fetchall() == [("ok",)]
     assert compact_copy(dest,other)["newly_compressed"] == 0
+    ext_source=Path(directory)/"extended-source.db"
+    ext_dest=Path(directory)/"extended.db"
+    with closing(sqlite3.connect(source)) as old, closing(sqlite3.connect(ext_source)) as new:
+        old.backup(new)
+        new.execute("UPDATE Courses SET ManagementJson=?", (report,))
+        new.execute("CREATE TABLE FifpEditions(Id TEXT PRIMARY KEY,Payload TEXT)")
+        new.execute("INSERT INTO FifpEditions VALUES('F1',?)",(report,))
+        new.commit()
+    ext_hash=hashlib.sha256(ext_source.read_bytes()).hexdigest()
+    ext=compact_copy(ext_source,ext_dest,extended=True)
+    assert ext["extended"]["Courses.ManagementJson"]=={"verified":1,"newly_compressed":1}
+    assert ext["extended"]["FifpEditions.Payload"]=={"verified":1,"newly_compressed":1}
+    assert hashlib.sha256(ext_source.read_bytes()).hexdigest()==ext_hash
+    with closing(sqlite3.connect(ext_dest)) as con:
+        assert decode(con.execute("SELECT ManagementJson FROM Courses").fetchone()[0])==report
+        assert decode(con.execute("SELECT Payload FROM FifpEditions").fetchone()[0])==report
+        con.execute("UPDATE FifpEditions SET Payload=?", (PREFIX+"bad",))
+        con.commit()
+    try:
+        compact_copy(ext_dest,Path(directory)/"bad-extended.db",extended=True)
+        raise AssertionError("Aceptó FIFP comprimido corrupto.")
+    except ValueError:
+        assert not (Path(directory)/"bad-extended.db").exists()
+
     try:
         compact_copy(source,dest)
         raise AssertionError("Sobrescribió un destino existente.")
