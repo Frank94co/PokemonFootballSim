@@ -134,7 +134,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         return course;
     }
 
-    public static bool Simulate(Course course,CancellationToken ct=default,Course? previous=null)
+    public static bool Simulate(Course course,CancellationToken ct=default,Course? previous=null,bool retainReports=true)
     {
         if(course.ArchiveOnly)throw new InvalidOperationException("El curso importado es de solo lectura.");
         if(course.Status==CourseStatus.Completed)return false;
@@ -179,12 +179,15 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         if(course.Region=="JHT")SimulateJohtoCup();
         else new DomesticCups(course,previous,Play,ct).Simulate();
         course.Status=CourseStatus.Completed;
+        // The isolated lab never persists match reports. Cup ties need their
+        // actas until aggregate shootouts are resolved, so release them here.
+        if(!retainReports)foreach(var f in course.Fixtures)f.ReportJson=null;
         return true;
 
         void Play(Fixture match,bool knockout=false,bool neutral=false)
         {
             var rng=new RandomSource($"match:{course.Seed}:{course.Year}:{course.Region}:{course.Gender}:{match.Sequence}:{match.HomeId}:{match.AwayId}");
-            State(match).Play(match,teams[match.HomeId],teams[match.AwayId],squads[match.HomeId],squads[match.AwayId],rng,knockout,neutral);
+            State(match).Play(match,teams[match.HomeId],teams[match.AwayId],squads[match.HomeId],squads[match.AwayId],rng,knockout,neutral,retainReport:retainReports||match.Division<=0);
         }
 
         void SimulateJohtoCup()
