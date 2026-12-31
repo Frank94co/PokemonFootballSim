@@ -37,9 +37,9 @@ def make_source(source):
         first = (len(members) + 1) // 2
         for i, t in enumerate(members):
             t["group"] = start if i < first else start + 1
-    with closing(sqlite3.connect(source)) as db, closing(sqlite3.connect((ROOT.parent / "football_league.db").as_uri() + "?mode=ro", uri=True)) as schema:
-        for sql, in schema.execute("SELECT sql FROM sqlite_master WHERE type='table' AND sql IS NOT NULL"):
-            db.execute(sql)
+    with closing(sqlite3.connect(source)) as db, db:
+        db.executescript((ROOT / "tests" / "legacy-python-schema.sql").read_text(encoding="utf-8"))
+        db.execute("PRAGMA foreign_keys=ON")
         db.execute("INSERT INTO countries(id,name,code) VALUES(1,'Sinnoh','SIN')")
         for div in range(1, 4):
             db.execute("INSERT INTO competitions(id,country_id,name,type,division,gender) VALUES(?,1,?,'LEAGUE',?,'F')", (div, f"Liga D{div}", div))
@@ -61,11 +61,16 @@ def make_source(source):
         assert [len(groups[3, g]) for g in range(1, 5)] == [10, 9, 11, 10]
         assert db.execute("SELECT COUNT(*) FROM matches").fetchone()[0] == 808
         db.commit()
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
 
 with tempfile.TemporaryDirectory() as directory:
     base = pathlib.Path(directory)
     source = base / "sinnoh.db"
     make_source(source)
+    if "--fixture-only" in sys.argv[1:]:
+        print("Fixture Python válida; prueba de importación .NET omitida.")
+        sys.exit(0)
     before = hashlib.sha256(source.read_bytes()).hexdigest()
     target = base / "converted.db"
     row = run(source, target)
