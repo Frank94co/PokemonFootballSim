@@ -62,18 +62,30 @@
 }
 </section>
 }else{
-<div class="heading"><h1>Partidas</h1><a asp-page="/Admin/Control">Copias y servidor →</a></div>
+<div class="heading"><h1>Partidas</h1><a asp-page="/Admin/Control">Estado y recursos del servidor →</a></div>
+@if(Model.FreeBytes is long free){<p class="muted">Espacio libre del volumen: <strong>@Model.Size(free)</strong></p>}
+@if(Model.Operation is {} operation){
+<section class="panel" id="game-work" data-status-url="@Url.Page("/Admin/Games","OperationStatus")" data-operation="@operation.Id">
+<h2>@operation.Label</h2><p role="status" id="game-work-message">@operation.Message</p>
+@if(Model.Working){<progress class="job-progress" aria-label="Operación de almacenamiento en curso"></progress><p class="muted">Las simulaciones y otros cambios quedan bloqueados hasta terminar. No cierres ni redespliegues el servidor durante la operación.</p>
+<script>
+(()=>{const root=document.getElementById("game-work");const poll=async()=>{try{const response=await fetch(root.dataset.statusUrl,{cache:"no-store",credentials:"same-origin"});if(response.ok&&(response.headers.get("content-type")||"").includes("application/json")){const state=await response.json();if(!state||state.id!==root.dataset.operation||!["queued","running"].includes(state.status)){window.location.reload();return;}document.getElementById("game-work-message").textContent=state.message;}}catch{}window.setTimeout(poll,2000);};window.setTimeout(poll,2000);})();
+</script>
+}else{<span class="tag @(operation.Status=="completed"?"up":"down")">@(operation.Status=="completed"?"Completada":"No completada")</span>}
+</section>
+}
 @if(Model.Message is {} message){<p role="status" class="notice">@message</p>}
 @if(Model.PendingId is not null){<p role="status" class="notice">Cambio pendiente. @(Model.RestartOnSwitch?"Espera el reinicio y recarga esta página.":"Reinicia el servicio para completar el cambio.")</p>}
 <section class="panel">
 <div class="heading"><h2>Partida activa</h2><span class="tag up">En uso</span></div>
 @foreach(var active in Model.Entries.Where(x=>x.Active)){
 <h3>@active.Name</h3><div class="management-stats"><article><small>Cursos</small><strong>@Model.Courses</strong></article><article><small>Último año</small><strong>@(Model.LastYear?.ToString()??"Sin inicializar")</strong></article><article><small>SQLite y WAL</small><strong>@((active.Bytes/1073741824d).ToString("N2")) GiB</strong></article></div>
-@if(Model.PendingId is null){<details class="game-options"><summary>Renombrar partida</summary><form method="post" asp-page-handler="Rename" class="filters"><input type="hidden" name="expected" value="@Model.ActiveId"/><input type="hidden" name="id" value="@active.Id"/><label>Nuevo nombre<input name="name" maxlength="60" required value="@active.Name"/></label><button type="submit">Guardar nombre</button></form></details>}
+@if(Model.PendingId is null&&!Model.Working){<details class="game-options"><summary>Renombrar partida</summary><form method="post" asp-page-handler="Rename" class="filters"><input type="hidden" name="expected" value="@Model.ActiveId"/><input type="hidden" name="id" value="@active.Id"/><label>Nuevo nombre<input name="name" maxlength="60" required value="@active.Name"/></label><button type="submit">Guardar nombre</button></form></details>}
+<partial name="_GameCopies" model="active" />
 }
-<p class="muted">Cada partida tiene su base y copias automáticas independientes. Los cambios solo se aplican después de reiniciar el servicio; no se modifica la partida original.</p>
+<p class="muted">Cada partida tiene su base y copias automáticas independientes. Solo cambiar la partida activa requiere reiniciar el servicio. Puedes copiar o restaurar sin cambiarla.</p>
 </section>
-@if(Model.PendingId is null){
+@if(Model.PendingId is null&&!Model.Working){
 <section class="panel"><h2>Crear partida vacía</h2>
 <form method="post" asp-page-handler="Create" class="season-actions">
 <input type="hidden" name="expected" value="@Model.ActiveId"/>
@@ -86,8 +98,10 @@
 @foreach(var game in Model.Entries.Where(x=>!x.Active)){
 <article class="panel">
 <div class="heading"><h3>@game.Name</h3><span class="tag @(game.Archived?"playoff":"up")">@(game.Archived?"Archivada":game.Available?"Disponible":"Archivo ausente")</span></div>
-<p class="muted">@game.CreatedUtc.ToString("yyyy-MM-dd HH:mm") UTC · @((game.Bytes/1073741824d).ToString("N2")) GiB</p>
-@if(Model.PendingId is null){
+<p class="muted">@game.CreatedUtc.ToString("yyyy-MM-dd HH:mm") UTC · @Model.Size(game.Bytes) de base y WAL</p>
+@if(game.Id==PokemonFootballSim.Web.GameLibrary.OriginalId){<p class="muted">Partida original protegida contra eliminación.</p>}
+<partial name="_GameCopies" model="game" />
+@if(Model.PendingId is null&&!Model.Working){
 <details class="game-options"><summary>Renombrar partida</summary><form method="post" asp-page-handler="Rename" class="filters"><input type="hidden" name="expected" value="@Model.ActiveId"/><input type="hidden" name="id" value="@game.Id"/><label>Nuevo nombre<input name="name" maxlength="60" required value="@game.Name"/></label><button type="submit">Guardar nombre</button></form></details>
 <div class="season-actions">
 @if(!game.Archived&&game.Available){
@@ -103,10 +117,18 @@
 <button type="submit">@(game.Archived?"Desarchivar":"Archivar")</button>
 </form>
 </div>
+@if(game.Archived&&game.Id!=PokemonFootballSim.Web.GameLibrary.OriginalId){
+<details class="game-options danger-zone"><summary>Eliminar definitivamente</summary>
+<p>Se borrará esta partida archivada y todas sus copias automáticas y manuales. No se puede deshacer. Si quieres conservar el historial, descarga una copia, restaura o duplica antes de eliminar.</p>
+<form method="post" asp-page-handler="Delete" class="filters">
+<input type="hidden" name="expected" value="@Model.ActiveId"/><input type="hidden" name="id" value="@game.Id"/>
+<label>Nombre exacto de la partida<input name="confirmName" required autocomplete="off" maxlength="60" placeholder="@game.Name"/></label>
+<label>Escribe ELIMINAR<input name="confirmation" required autocomplete="off" placeholder="ELIMINAR"/></label><button class="danger-button" type="submit">Eliminar y liberar espacio</button>
+</form></details>}
 }
 </article>
 }
-<p class="muted">Archivar es reversible y no libera espacio en disco. No se permite borrar bases de datos desde esta versión.</p>
+<p class="muted">Archivar es reversible y no libera espacio en disco. Solo las partidas archivadas distintas de la original pueden eliminarse definitivamente.</p>
 </section>
 }
 </main></body></html>

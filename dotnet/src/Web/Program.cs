@@ -50,6 +50,8 @@ using var selectedLease=games.Enabled&&games.ActiveId!=GameLibrary.OriginalId
 builder.Services.AddSingleton(games);
 builder.Services.AddSingleton(access);
 builder.Services.AddSingleton<SimulationGate>();
+builder.Services.AddSingleton<GameWork>();
+builder.Services.AddHostedService<GameWork>(sp=>sp.GetRequiredService<GameWork>());
 builder.Services.AddSingleton<ServerControl>();
 builder.Services.AddRazorPages(options=>options.Conventions.AuthorizePage("/Jobs",SiteAccess.AdminPolicy));
 builder.Services.AddAuthentication(SiteAccess.Scheme).AddCookie(SiteAccess.Scheme,options=>

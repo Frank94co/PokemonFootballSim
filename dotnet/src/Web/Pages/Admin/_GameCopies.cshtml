@@ -1,0 +1,38 @@
+@model PokemonFootballSim.Web.GameEntry
+@inject PokemonFootballSim.Web.GameLibrary Games
+@inject PokemonFootballSim.Web.GameWork Work
+@{
+    bool working=Games.PendingId is not null||Work.State?.Status is "queued" or "running";
+    string Size(long bytes)=>$"{bytes/1073741824d:N2} GiB";
+}
+<details class="game-options game-copies">
+<summary>Copias y duplicación · @Model.Backups.Count copias (@Size(Model.Backups.Sum(x=>x.Bytes)))</summary>
+@if(!working&&Model.Available){
+<div class="game-copy-actions">
+<form method="post" asp-page="/Admin/Games" asp-page-handler="Backup" class="filters">
+<input type="hidden" name="expected" value="@Games.ActiveId"/><input type="hidden" name="id" value="@Model.Id"/>
+<button type="submit">Crear copia manual</button>
+</form>
+<form method="post" asp-page="/Admin/Games" asp-page-handler="Duplicate" class="filters">
+<input type="hidden" name="expected" value="@Games.ActiveId"/><input type="hidden" name="id" value="@Model.Id"/>
+<label>Nombre de la nueva partida<input name="name" maxlength="60" required placeholder="Nombre de la copia"/></label>
+<button type="submit">Duplicar</button>
+</form>
+</div>
+}
+<p class="muted">Las copias manuales no caducan por rotación. Duplicar crea otra partida a partir del estado actual; restaurar usa una copia guardada. Ninguna operación activa la partida resultante.</p>
+@if(Model.Backups.Count==0){<p>Todavía no hay copias guardadas.</p>}
+@foreach(var backup in Model.Backups){
+<article class="game-backup">
+<div class="heading"><strong>@(backup.Kind=="manual"?"Manual":"Automática") · @backup.CreatedUtc.ToString("yyyy-MM-dd HH:mm") UTC</strong><span>@Size(backup.Bytes)</span></div>
+<a asp-page="/Admin/Games" asp-page-handler="DownloadBackup" asp-route-id="@Model.Id" asp-route-kind="@backup.Kind" asp-route-name="@backup.Name">Descargar copia SQLite</a>
+@if(!working){
+<form method="post" asp-page="/Admin/Games" asp-page-handler="Restore" class="filters">
+<input type="hidden" name="expected" value="@Games.ActiveId"/><input type="hidden" name="id" value="@Model.Id"/>
+<input type="hidden" name="kind" value="@backup.Kind"/><input type="hidden" name="backup" value="@backup.Name"/>
+<label>Nombre de la nueva partida<input name="name" maxlength="60" required placeholder="Partida restaurada"/></label><button type="submit">Restaurar como nueva</button>
+</form>
+}
+</article>
+}
+</details>

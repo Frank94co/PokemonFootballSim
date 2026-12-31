@@ -5,7 +5,8 @@ using PokemonFootballSim.Infrastructure;
 namespace PokemonFootballSim.Web;
 
 public sealed record GameSlot(string Id,string Name,DateTimeOffset CreatedUtc,bool Archived=false);
-public sealed record GameEntry(string Id,string Name,DateTimeOffset CreatedUtc,bool Archived,bool Active,long Bytes,bool Available);
+public sealed record GameBackup(string Kind,string Name,long Bytes,DateTimeOffset CreatedUtc);
+public sealed record GameEntry(string Id,string Name,DateTimeOffset CreatedUtc,bool Archived,bool Active,long Bytes,bool Available,IReadOnlyList<GameBackup> Backups);
 public sealed record GameManifest(int Version,string ActiveId,List<GameSlot> Games);
 
 // The configured SQLite path is always the original slot and the host-wide lock.
@@ -77,6 +78,7 @@ public sealed class GameLibrary
     private static bool ValidId(string id)=>id==OriginalId||Guid.TryParseExact(id,"N",out var guid)&&id==guid.ToString("N");
     private string Database(string id)=>id==OriginalId?original:Path.Combine(root,id,"football.db");
     private string BackupDirectory(string id)=>id==OriginalId?originalBackups:Path.Combine(root,id,"backups","automatic");
+    private string ManualDirectory(string id)=>id==OriginalId?Path.Combine(root,"original-manual"):Path.Combine(root,id,"backups","manual");
     private static void RequireRegular(string path,bool directory)
     {
         var attributes=File.GetAttributes(path);
@@ -110,7 +112,7 @@ public sealed class GameLibrary
             {
                 var path=Database(x.Id);
                 return new GameEntry(x.Id,x.Name,x.CreatedUtc,x.Archived,x.Id==ActiveId,
-                    Length(path)+Length(path+"-wal"),File.Exists(path));
+                    Length(path)+Length(path+"-wal"),File.Exists(path),ListBackups(x.Id));
             }).OrderByDescending(x=>x.Active).ThenBy(x=>x.Archived).ThenByDescending(x=>x.CreatedUtc).ToList();
         }
     }
@@ -156,6 +158,217 @@ public sealed class GameLibrary
             if(!Current.Games.Any(x=>x.Id==id))throw new InvalidOperationException("Partida no encontrada.");
             Save(Current with{Games=Current.Games.Select(x=>x.Id==id?x with{Archived=archived}:x).ToList()});
         }
+    }
+
+    // All expensive mutations run under the host-wide SimulationGate, but do
+    // not hold the manifest lock during SQLite I/O (navigation remains responsive).
+    private GameSlot RequireSlot(string id)
+    {
+        if(!ValidId(id))throw new InvalidOperationException("Partida no encontrada.");
+        return Current.Games.SingleOrDefault(x=>x.Id==id)??throw new InvalidOperationException("Partida no encontrada.");
+    }
+    private string NewName(string? name)
+    {
+        name=name?.Trim();
+        if(string.IsNullOrWhiteSpace(name)||name.Length>60||name.Any(char.IsControl))
+            throw new InvalidOperationException("Introduce un nombre de partida de 1 a 60 caracteres.");
+        if(Current.Games.Count>=100)throw new InvalidOperationException("Límite de 100 partidas.");
+        if(Current.Games.Any(x=>string.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("Ya existe una partida con ese nombre.");
+        return name;
+    }
+    private void ValidateBackupDirectory(string id,string directory)
+    {
+        RequireRegular(root,true);
+        if(id!=OriginalId)
+        {
+            RequireRegular(Path.Combine(root,id),true);
+            var parent=Path.Combine(root,id,"backups");
+            if(Directory.Exists(parent))RequireRegular(parent,true);
+        }
+        if(Directory.Exists(directory))RequireRegular(directory,true);
+    }
+    private IReadOnlyList<GameBackup> ListBackups(string id)
+    {
+        var result=new List<GameBackup>();
+        foreach(var (kind,dir) in new[]{("automatic",BackupDirectory(id)),("manual",ManualDirectory(id))})
+        {
+            if(!Directory.Exists(dir))continue;
+            ValidateBackupDirectory(id,dir);
+            var paths=kind=="automatic"?BackupRotation.Existing(dir):
+                Directory.EnumerateFiles(dir,"pfs-manual-*.db",SearchOption.TopDirectoryOnly)
+                .Where(x=>Guid.TryParseExact(Path.GetFileNameWithoutExtension(x)["pfs-manual-".Length..],"N",out _)).ToArray();
+            foreach(var path in paths)
+            {
+                try
+                {
+                    RequireRegular(path,false);
+                    var file=new FileInfo(path);
+                    result.Add(new(kind,file.Name,file.Length,file.LastWriteTimeUtc));
+                }
+                catch(FileNotFoundException){/* An automatic rotation may remove this entry. */}
+            }
+        }
+        return result.OrderByDescending(x=>x.CreatedUtc).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray();
+    }
+    public long? FreeBytes()
+    {
+        if(!Enabled)return null;
+        try
+        {
+            var comparison=OperatingSystem.IsWindows()?StringComparison.OrdinalIgnoreCase:StringComparison.Ordinal;
+            var path=Path.GetFullPath(root);
+            var match=DriveInfo.GetDrives().Where(d=>path.Equals(Path.TrimEndingDirectorySeparator(d.Name),comparison)||
+                path.StartsWith(Path.TrimEndingDirectorySeparator(d.Name)+Path.DirectorySeparatorChar,comparison)||
+                path.StartsWith(d.Name,comparison)&&d.Name==Path.GetPathRoot(path))
+                .OrderByDescending(d=>d.Name.Length).FirstOrDefault();
+            return match?.AvailableFreeSpace;
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or ArgumentException){return null;}
+    }
+    private void RequireSpace(string source)
+    {
+        long estimate=Length(source)+Length(source+"-wal");
+        if(FreeBytes() is long free&&free<estimate+256L*1024*1024)
+            throw new InvalidOperationException("Espacio insuficiente para la copia y la reserva de 256 MiB.");
+    }
+    private string SourceDatabase(string id)
+    {
+        var path=Database(id);
+        RequireRegular(Path.GetDirectoryName(path)!,true);
+        RequireRegular(path,false);
+        return path;
+    }
+    private static void CopyVerified(string source,string target)
+    {
+        SqliteOperations.Backup(source,target);
+        if(!OperatingSystem.IsWindows())File.SetUnixFileMode(target,UnixFileMode.UserRead|UnixFileMode.UserWrite);
+    }
+    public void ManualBackup(string expected,string id)
+    {
+        string source,directory;
+        lock(sync)
+        {
+            RequireCurrent(expected);RequireSlot(id);
+            source=SourceDatabase(id);
+            directory=ManualDirectory(id);
+            ValidateBackupDirectory(id,directory);
+            RequireSpace(source);
+        }
+        Directory.CreateDirectory(directory);
+        ValidateBackupDirectory(id,directory);
+        CopyVerified(source,Path.Combine(directory,"pfs-manual-"+Guid.NewGuid().ToString("N")+".db"));
+    }
+    private static void InterruptCopiedJobs(string target)
+    {
+        using var db=new SqliteConnection(new SqliteConnectionStringBuilder{DataSource=target,Mode=SqliteOpenMode.ReadWrite,Pooling=false}.ToString());
+        db.Open();
+        using var cmd=db.CreateCommand();
+        cmd.CommandText="SELECT count(*) FROM sqlite_master WHERE type='table' AND name='SimulationJobs'";
+        if(Convert.ToInt64(cmd.ExecuteScalar())==0)return; // an uninitialized blank save
+        cmd.CommandText="UPDATE SimulationJobs SET Status='interrupted',CancelRequested=1,FinishedUtc=$now,Error='Partida copiada: no se reanudan trabajos pendientes.' WHERE Status IN ('queued','running')";
+        cmd.Parameters.AddWithValue("$now",DateTime.UtcNow);
+        cmd.ExecuteNonQuery();
+        cmd.Parameters.Clear();
+        cmd.CommandText="PRAGMA journal_mode=DELETE";
+        cmd.ExecuteScalar();
+    }
+    public FileStream? OpenBackup(string id,string? kind,string? name)
+    {
+        if(!Enabled||!ValidId(id)||kind is not ("automatic" or "manual")||string.IsNullOrEmpty(name))return null;
+        lock(sync)
+        {
+            if(!Current.Games.Any(x=>x.Id==id))return null;
+            var entry=ListBackups(id).SingleOrDefault(x=>x.Kind==kind&&x.Name==name);
+            if(entry is null)return null;
+            var directory=kind=="manual"?ManualDirectory(id):BackupDirectory(id);
+            ValidateBackupDirectory(id,directory);
+            var path=Path.Combine(directory,entry.Name);
+            try{RequireRegular(path,false);return new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete);}
+            catch(FileNotFoundException){return null;}
+        }
+    }
+    public void Duplicate(string expected,string id,string? name)=>CopyGame(expected,id,name,null,null);
+    public void Restore(string expected,string id,string? name,string? kind,string? backup)
+    {
+        if(kind is not ("automatic" or "manual")||string.IsNullOrEmpty(backup))
+            throw new InvalidOperationException("Selecciona una copia válida.");
+        CopyGame(expected,id,name,kind,backup);
+    }
+    private void CopyGame(string expected,string id,string? name,string? kind,string? backup)
+    {
+        string source,target,newName,newId;
+        lock(sync)
+        {
+            RequireCurrent(expected);RequireSlot(id);newName=NewName(name);
+            if(kind is null)source=SourceDatabase(id);
+            else
+            {
+                var entry=ListBackups(id).SingleOrDefault(x=>x.Kind==kind&&x.Name==backup)
+                    ??throw new InvalidOperationException("La copia ya no está disponible.");
+                var dir=kind=="manual"?ManualDirectory(id):BackupDirectory(id);
+                ValidateBackupDirectory(id,dir);
+                source=Path.Combine(dir,entry.Name);
+                RequireRegular(source,false);
+            }
+            RequireSpace(source);
+            newId=Guid.NewGuid().ToString("N");
+            target=Database(newId);
+        }
+        string folder=Path.GetDirectoryName(target)!;
+        if(Directory.Exists(folder))throw new IOException("El directorio de destino ya existe.");
+        Directory.CreateDirectory(folder);
+        try
+        {
+            CopyVerified(source,target);
+            InterruptCopiedJobs(target);
+            lock(sync)
+            {
+                RequireCurrent(expected);NewName(newName);
+                Save(Current with{Games=[..Current.Games,new(newId,newName,DateTimeOffset.UtcNow)]});
+            }
+        }
+        catch
+        {
+            // Only our new, unpublished UUID directory can be removed on failure.
+            if(Directory.Exists(folder))Directory.Delete(folder,true);
+            throw;
+        }
+    }
+    private static void ValidateDeletionTree(string directory)
+    {
+        RequireRegular(directory,true);
+        foreach(var entry in Directory.EnumerateFileSystemEntries(directory))
+        {
+            var attributes=File.GetAttributes(entry);
+            if(attributes.HasFlag(FileAttributes.ReparsePoint))throw new IOException("No se eliminan enlaces o puntos de montaje.");
+            if(attributes.HasFlag(FileAttributes.Directory))ValidateDeletionTree(entry);
+        }
+    }
+    public void DeleteArchived(string expected,string id,string? confirmName,string? confirmation)
+    {
+        string folder;
+        lock(sync)
+        {
+            RequireCurrent(expected);
+            var slot=RequireSlot(id);
+            if(id==OriginalId||id==ActiveId||!slot.Archived)
+                throw new InvalidOperationException("Solo se eliminan partidas archivadas, nunca la original ni la activa.");
+            if(confirmation!="ELIMINAR"||!string.Equals(confirmName,slot.Name,StringComparison.Ordinal))
+                throw new InvalidOperationException("Confirma el nombre exacto y escribe ELIMINAR.");
+            folder=Path.Combine(root,id);
+            if(!Directory.Exists(folder))throw new InvalidOperationException("No se encuentra el directorio; revisa el almacenamiento.");
+            ValidateDeletionTree(folder);
+            var lockPath=Database(id)+".pfs-lock";
+            // Reject a cooperating external process already using this inactive save.
+            using(var lease=new FileStream(lockPath,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)){}
+            // Commit invisibility BEFORE deleting any data. A crash can leave an
+            // unlisted directory, but cannot leave a listed, partially erased save.
+            Save(Current with{Games=Current.Games.Where(x=>x.Id!=id).ToList()});
+        }
+        try{Directory.Delete(folder,true);}
+        catch(Exception e) when(e is IOException or UnauthorizedAccessException)
+        {throw new InvalidOperationException("La partida se retiró del registro, pero quedan archivos sin borrar. Revisa el almacenamiento del servidor.",e);}
     }
     public void Activate(string expected,string id,IDisposable lease)
     {

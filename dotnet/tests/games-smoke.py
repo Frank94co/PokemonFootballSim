@@ -104,6 +104,24 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
                 return
             time.sleep(.25)
         raise AssertionError(handler+" no completado")
+    def operation(client,handler,fields,success=True):
+        # The submit must return immediately; wait for the operation independently.
+        before=request(client,"/Admin/Games?handler=OperationStatus")[1]
+        old=json.loads(before or "null")
+        for _ in range(50):
+            status,body=post(client,"/Admin/Games?handler="+handler,fields)
+            assert status==302,(handler,status,body[:300])
+            state=json.loads(request(client,"/Admin/Games?handler=OperationStatus")[1] or "null")
+            if state and (not old or state["id"]!=old["id"]):break
+            time.sleep(.25)
+        else:raise AssertionError("No se inició "+handler)
+        for _ in range(200):
+            state=json.loads(request(client,"/Admin/Games?handler=OperationStatus")[1])
+            if state["status"] in ("completed","failed"):
+                assert state["status"]==("completed" if success else "failed"),(handler,state)
+                return state
+            time.sleep(.1)
+        raise AssertionError("Operación sin terminar: "+handler)
     logpath=folder/"server.log"
     with logpath.open("w") as log:
         p=start(log)
@@ -111,6 +129,8 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
             visitor=browser()
             assert request(visitor,"/Admin/Games")[0] in (302,401,403)
             assert request(visitor,"/Admin/Games?handler=SwitchStatus&target=original")[0] in (302,401,403)
+            assert request(visitor,"/Admin/Games?handler=OperationStatus")[0] in (302,401,403)
+            assert request(visitor,"/Admin/Games?handler=Backup",{"expected":"original","id":"original"})[0]==403
             assert request(visitor,"/Admin/Games?handler=Create",{"expected":"original","name":"intruso"})[0]==403
             status,page=request(visitor,"/")
             assert status==200 and page.count('id="site-navigation"')==1
@@ -166,6 +186,52 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
             assert fresh.exists()
             retry_action(admin,"Archive",{"expected":"original","id":slot,"archived":"false"},lambda:not next(x for x in manifest()["Games"] if x["Id"]==slot)["Archived"])
             assert count(original)==1 and fresh.exists()
+            # Manual backup, duplicate, two independent restores, and safe deletion.
+            manual=registry.parent/"original-manual"
+            assert request(admin,"/Admin/Games?handler=Backup",{"expected":"original","id":"original"})[0]==400
+            operation(admin,"Backup",{"expected":"original","id":"original"})
+            backups=list(manual.glob("pfs-manual-*.db"));assert len(backups)==1 and count(backups[0])==1
+            assert "Descargar copia SQLite" in request(admin,"/Admin/Games")[1]
+            assert request(admin,"/Admin/Games?handler=DownloadBackup&id=original&kind=manual&name=..%2Fgames.json")[0]==404
+            assert request(visitor,"/Admin/Games?handler=DownloadBackup&id=original&kind=manual&name="+backups[0].name)[0] in (302,401,403)
+            operation(admin,"Duplicate",{"expected":"original","id":"original","name":"Duplicada"})
+            duplicate=next(x["Id"] for x in manifest()["Games"] if x["Name"]=="Duplicada")
+            copied=registry.parent/duplicate/"football.db"
+            assert count(copied)==1 and count(original)==1 and manifest()["ActiveId"]=="original"
+            operation(admin,"Duplicate",{"expected":"original","id":"original","name":"duplicada"},False)
+            # Model an automatic snapshot containing a queued job, without touching the active DB.
+            with closing(sqlite3.connect(backups[0])) as snapshot:
+                snapshot.execute("INSERT INTO SimulationJobs(Id,Kind,Status,Config,Phase,Done,Total,Log,CreatedUtc,CancelRequested) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    ("12345678-1234-1234-1234-123456789abc","global","queued","{}","",0,1,"","2026-01-01",0))
+                snapshot.commit()
+            operation(admin,"Restore",{"expected":"original","id":"original","name":"Restaurada","kind":"manual","backup":backups[0].name})
+            restored=next(x["Id"] for x in manifest()["Games"] if x["Name"]=="Restaurada")
+            assert count(registry.parent/restored/"football.db")==1
+            with closing(sqlite3.connect(registry.parent/restored/"football.db")) as db:
+                assert db.execute("SELECT Status FROM SimulationJobs").fetchone()[0]=="interrupted"
+            with closing(sqlite3.connect(backups[0])) as db:
+                assert db.execute("SELECT Status FROM SimulationJobs").fetchone()[0]=="queued"
+            auto=next((folder/"automatic").glob("pfs-auto-*.db"))
+            operation(admin,"Restore",{"expected":"original","id":"original","name":"Automatica","kind":"automatic","backup":auto.name})
+            restored_auto=next(x["Id"] for x in manifest()["Games"] if x["Name"]=="Automatica")
+            assert count(registry.parent/restored_auto/"football.db")==count(auto)
+            operation(admin,"Restore",{"expected":"original","id":"original","name":"Intrusa","kind":"manual","backup":"../games.json"},False)
+            assert not any(x["Name"]=="Intrusa" for x in manifest()["Games"])
+            fields={"expected":"original","id":duplicate,"confirmName":"Duplicada","confirmation":"ELIMINAR"}
+            operation(admin,"Delete",fields,False) # unarchived
+            operation(admin,"Delete",{"expected":"original","id":"original","confirmName":"Historial Alola","confirmation":"ELIMINAR"},False)
+            retry_action(admin,"Archive",{"expected":"original","id":duplicate,"archived":"true"},lambda:next(x for x in manifest()["Games"] if x["Id"]==duplicate)["Archived"])
+            operation(admin,"Delete",dict(fields,confirmName="Incorrecto"),False)
+            operation(admin,"Delete",dict(fields,confirmation="NO"),False)
+            assert copied.exists()
+            operation(admin,"Backup",{"expected":"original","id":duplicate})
+            assert list((copied.parent/"backups"/"manual").glob("*.db"))
+            operation(admin,"Delete",fields)
+            assert not copied.parent.exists() and not any(x["Id"]==duplicate for x in manifest()["Games"])
+            assert count(original)==1 and count(backups[0])==1 and manifest()["ActiveId"]=="original"
+            assert count(registry.parent/restored/"football.db")==1
+            assert count(fresh)==0
+            print("OK: copia manual persistente, duplicación, restauración manual/automática, rutas rechazadas y eliminación protegida.")
             print("OK: administrador, CSRF, espera sin redirección, estado real, reinicio controlado, aislamiento, backups independientes, regreso y archivo reversible.")
         except BaseException:
             log.flush()
