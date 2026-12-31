@@ -101,10 +101,15 @@ public sealed class Standing
 
 public sealed record PlayerSnapshot(string Id, string Name, Position Position, int Number, double Overall);
 public sealed record SideReport(string TeamId, string Formation, IReadOnlyList<PlayerSnapshot> Starting,
-    IReadOnlyList<PlayerSnapshot> Bench);
+    IReadOnlyList<PlayerSnapshot> Bench,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SuspendedPlayer>? Suspended=null);
+public sealed record SuspendedPlayer(string Id,string Name,string Reason);
 public sealed record MatchEvent(int Minute, string TeamId, string PlayerId, string PlayerName, string Kind,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? PlayerOutId=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? PlayerOutName=null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? PlayerOutName=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? AssistId=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? AssistName=null);
 public sealed record PenaltyKick(int Number,string TeamId,string PlayerId,string PlayerName,bool Scored);
 public sealed record MatchReport(SideReport Home, SideReport Away, IReadOnlyList<MatchEvent> Events,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PenaltyKick>? Shootout=null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PenaltyKick>? Shootout=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] int? DurationMinutes=null);

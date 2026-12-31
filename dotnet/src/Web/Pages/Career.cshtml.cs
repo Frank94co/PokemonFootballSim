@@ -7,7 +7,7 @@ using PokemonFootballSim.Infrastructure;
 
 namespace PokemonFootballSim.Web.Pages;
 
-public sealed record CareerSeason(Guid CourseId,int Year,string Region,string TeamId,string Team,int Division,int Age,double Overall,int Appearances,int Starts,int Goals,int Yellow,int Red,int Reports,int Matches);
+public sealed record CareerSeason(Guid CourseId,int Year,string Region,string TeamId,string Team,int Division,int Age,double Overall,int Appearances,int Starts,int Goals,int Yellow,int Red,int Reports,int Matches,int DetailedAppearances,int Minutes,int Assists,int CleanSheets,double? GoalsPer90);
 public sealed class CareerModel(FootballDb db):PageModel
 {
     public Player? Player {get;private set;}
@@ -38,7 +38,7 @@ public sealed class CareerModel(FootballDb db):PageModel
                 stats.Add(m.HomeGoals!.Value,m.AwayGoals!.Value,SportArchive.Read(m.ReportJson));
             var r=stats.Players.FirstOrDefault(p=>p.TeamId==a.Team.TeamId&&p.PlayerId==anchor.Id);
             Seasons.Add(new(a.Id,a.Year,a.Region,a.Team.TeamId,a.Team.Name,a.Team.Division,
-                a.Year-a.Player.BirthYear,a.Player.Overall,r?.Appearances??0,r?.Starts??0,r?.Goals??0,r?.Yellow??0,r?.Red??0,stats.Reports,stats.Matches));
+                a.Year-a.Player.BirthYear,a.Player.Overall,r?.Appearances??0,r?.Starts??0,r?.Goals??0,r?.Yellow??0,r?.Red??0,stats.Reports,stats.Matches,r?.DetailedAppearances??0,r?.Minutes??0,r?.Assists??0,r?.CleanSheets??0,r?.GoalsPer90));
         }
         return Page();
     }

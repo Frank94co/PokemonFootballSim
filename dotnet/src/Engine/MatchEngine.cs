@@ -8,42 +8,75 @@ public static class MatchEngine
     private static readonly (int Def, int Mid, int Fwd)[] Shapes =
         [(4,4,2),(4,3,3),(4,5,1),(3,5,2),(3,4,3),(5,3,2),(5,4,1)];
 
-    public static SideReport Select(string teamId, IReadOnlyList<Player> squad)
+    public static SideReport Select(string teamId, IReadOnlyList<Player> squad,
+        IReadOnlyDictionary<string,double>? fatigue=null,IReadOnlyList<SuspendedPlayer>? suspended=null)
     {
-        var byPosition = squad.GroupBy(p => p.Position).ToDictionary(g => g.Key, g =>
-            g.OrderByDescending(x => x.Overall).ThenBy(x => x.Number).ToArray());
-        var candidates = Shapes.Select(shape => (shape, players:
-            (byPosition.GetValueOrDefault(Position.GK) ?? []).Take(1)
-                .Concat((byPosition.GetValueOrDefault(Position.DEF) ?? []).Take(shape.Def))
-                .Concat((byPosition.GetValueOrDefault(Position.MID) ?? []).Take(shape.Mid))
-                .Concat((byPosition.GetValueOrDefault(Position.FWD) ?? []).Take(shape.Fwd)).ToArray()))
-            .Where(x => x.players.Length == 11)
-            .OrderByDescending(x => x.players.Sum(p => p.Overall)).ToArray();
-        if (candidates.Length == 0) throw new InvalidOperationException($"Plantilla sin once válido: {teamId} ({squad.Count} jugadores; {string.Join(", ", Enum.GetValues<Position>().Select(pos=>$"{pos}: {squad.Count(p=>p.Position==pos)}"))}).");
-        var chosen = candidates[0];
-        var ids = chosen.players.Select(p => p.Id).ToHashSet();
-        static PlayerSnapshot Snapshot(Player p) =>
-            new(p.Id, p.FirstName + " " + p.LastName, p.Position, p.Number, p.Overall);
-        return new SideReport(teamId, $"{chosen.shape.Def}-{chosen.shape.Mid}-{chosen.shape.Fwd}",
-            chosen.players.Select(Snapshot).ToArray(), squad.Where(p => !ids.Contains(p.Id))
-                .OrderByDescending(p => p.Overall).Take(9).Select(Snapshot).ToArray());
+        double Quality(Player p)=>p.Overall-(fatigue?.GetValueOrDefault(p.Id)??0)*.32;
+        var byPosition=squad.GroupBy(p=>p.Position).ToDictionary(g=>g.Key,g=>
+            g.OrderByDescending(Quality).ThenBy(p=>p.Number).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray());
+        var candidates=Shapes.Select(shape=>(shape,players:
+            (byPosition.GetValueOrDefault(Position.GK)??[]).Take(1)
+                .Concat((byPosition.GetValueOrDefault(Position.DEF)??[]).Take(shape.Def))
+                .Concat((byPosition.GetValueOrDefault(Position.MID)??[]).Take(shape.Mid))
+                .Concat((byPosition.GetValueOrDefault(Position.FWD)??[]).Take(shape.Fwd)).ToArray()))
+            .Where(x=>x.players.Length==11).OrderByDescending(x=>x.players.Sum(Quality)).ToArray();
+        PlayerSnapshot Snapshot(Player p,Position role)=>new(p.Id,p.FirstName+" "+p.LastName,role,p.Number,
+            Math.Round(Math.Max(1,Quality(p)-(role==p.Position?0:role==Position.GK?25:12)),1));
+        PlayerSnapshot[] starting;
+        string formation;
+        if(candidates.Length>0)
+        {
+            var chosen=candidates[0];
+            starting=chosen.players.Select(p=>Snapshot(p,p.Position)).ToArray();
+            formation=$"{chosen.shape.Def}-{chosen.shape.Mid}-{chosen.shape.Fwd}";
+        }
+        else
+        {
+            if(fatigue is null&&suspended is null)throw new InvalidOperationException($"Plantilla sin once válido: {teamId} ({squad.Count} jugadores).");
+            // No suspended player may be reinstated to fill a position.
+            // Use eligible out-of-position players, or a short side (minimum seven).
+            if(squad.Count<7)throw new InvalidOperationException($"Menos de siete futbolistas habilitados: {teamId}.");
+            var pool=squad.OrderByDescending(Quality).ThenBy(p=>p.Number).ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
+            var picks=new List<PlayerSnapshot>();
+            Position[] roles=[Position.GK,Position.DEF,Position.DEF,Position.MID,Position.MID,Position.FWD,Position.DEF,Position.MID,Position.DEF,Position.MID,Position.FWD];
+            foreach(var role in roles)
+            {
+                if(pool.Count==0)break;
+                var p=pool.FirstOrDefault(candidate=>candidate.Position==role)??pool[0];
+                pool.Remove(p);picks.Add(Snapshot(p,role));
+            }
+            starting=picks.ToArray();
+            formation=$"{starting.Count(p=>p.Position==Position.DEF)}-{starting.Count(p=>p.Position==Position.MID)}-{starting.Count(p=>p.Position==Position.FWD)}";
+        }
+        var ids=starting.Select(p=>p.Id).ToHashSet();
+        return new(teamId,formation,starting,squad.Where(p=>!ids.Contains(p.Id))
+            .OrderByDescending(Quality).ThenBy(p=>p.Number).Take(9).Select(p=>Snapshot(p,p.Position)).ToArray(),suspended);
     }
 
-    public static void Play(Fixture match, CourseTeam home, CourseTeam away,
-        IReadOnlyList<Player> homePlayers, IReadOnlyList<Player> awayPlayers, RandomSource rng, bool knockout = false, bool neutral = false)
+    public static MatchReport Play(Fixture match, CourseTeam home, CourseTeam away,
+        IReadOnlyList<Player> homePlayers, IReadOnlyList<Player> awayPlayers, RandomSource rng, bool knockout = false, bool neutral = false,
+        IReadOnlyDictionary<string,double>? homeFatigue=null,IReadOnlyDictionary<string,double>? awayFatigue=null,
+        IReadOnlyList<SuspendedPlayer>? homeSuspended=null,IReadOnlyList<SuspendedPlayer>? awaySuspended=null)
     {
         if (match.Played) throw new InvalidOperationException("Partido ya finalizado.");
-        var h = Select(home.TeamId, homePlayers);
-        var a = Select(away.TeamId, awayPlayers);
-        var hQuality = h.Starting.Average(x => x.Overall);
-        var aQuality = a.Starting.Average(x => x.Overall);
+        var h = Select(home.TeamId, homePlayers,homeFatigue,homeSuspended);
+        var a = Select(away.TeamId, awayPlayers,awayFatigue,awaySuspended);
+        var hQuality = h.Starting.Average(x => x.Overall)-8*(11-h.Starting.Count);
+        var aQuality = a.Starting.Average(x => x.Overall)-8*(11-a.Starting.Count);
         var hg = Poisson(Math.Clamp((neutral?1.225:1.4) * Math.Exp((home.Attack - away.Defense + .25*(hQuality-aQuality))/45), .15, 6), rng);
         var ag = Poisson(Math.Clamp((neutral?1.225:1.05) * Math.Exp((away.Attack - home.Defense + .25*(aQuality-hQuality))/45), .15, 6), rng);
         match.HomeGoals = hg; match.AwayGoals = ag;
         var events = new List<MatchEvent>();
         AddEvents(h, hg, events, rng); AddEvents(a, ag, events, rng);
-        match.ReportJson = JsonSerializer.Serialize(new MatchReport(h, a, events.OrderBy(e => e.Minute).ToArray()));
-        if(knockout && hg==ag) ResolveShootout(match,rng);
+        var report=new MatchReport(h,a,events.OrderBy(e=>e.Minute).ToArray(),DurationMinutes:90);
+        if(knockout&&hg==ag)
+        {
+            var result=Shootout(report,rng);
+            match.HomePenalties=result.Home;match.AwayPenalties=result.Away;
+            report=result.Report;
+        }
+        match.ReportJson=JsonSerializer.Serialize(report);
+        return report;
     }
 
     // Used for single matches and aggregate ties. A report is already present
@@ -126,7 +159,10 @@ public static class MatchEngine
             {
                 var candidates=active.Where(p=>p.Position is Position.FWD or Position.MID).ToArray();
                 if(candidates.Length==0)candidates=active.ToArray();
-                var p=rng.Pick(candidates);events.Add(new(minute,side.TeamId,p.Id,p.Name,"Gol"));
+                var p=rng.Pick(candidates);
+                var creators=active.Where(x=>x.Id!=p.Id&&x.Position!=Position.GK).ToArray();
+                var assist=creators.Length>0&&rng.NextDouble()<.75?rng.Pick(creators):null;
+                events.Add(new(minute,side.TeamId,p.Id,p.Name,"Gol",AssistId:assist?.Id,AssistName:assist?.Name));
             }
             else if(kind==1)
             {
@@ -136,6 +172,7 @@ public static class MatchEngine
             }
             else if(kind==2)
             {
+                if(active.Count<=7)continue;
                 var p=rng.Pick(active.Where(p=>p.Position!=Position.GK).ToArray());
                 active.Remove(p);events.Add(new(minute,side.TeamId,p.Id,p.Name,"Tarjeta roja"));
             }

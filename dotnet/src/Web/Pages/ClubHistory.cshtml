@@ -1,0 +1,18 @@
+@page
+@model ClubHistoryModel
+@using PokemonFootballSim.Engine
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Historia · @Model.Name</title><link rel="stylesheet" href="/style.css"></head>
+<body style="--accent:@Model.Color"><header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
+<a asp-page="/Index" asp-route-course="@Model.CourseId">← Volver a la competición</a><h1>@Model.Name</h1>
+<section class="panel"><h2>Trayectoria en la pirámide</h2>
+<div class="management-stats"><article><small>Cursos registrados</small><strong>@Model.Seasons.Count</strong></article><article><small>Ascensos confirmados</small><strong>@Model.Seasons.Count(s=>s.Movement=="Ascenso")</strong></article><article><small>Descensos confirmados</small><strong>@Model.Seasons.Count(s=>s.Movement=="Descenso")</strong></article></div>
+<p class="muted">Los movimientos se comprueban en el curso sucesor enlazado. No se confunden previsiones con ascensos efectivos ni se fusionan clubes refundados con identificador distinto.</p>
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>División</th><th>Grupo</th><th>Pos.</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>Pts</th><th>Movimiento</th></tr></thead><tbody>
+@foreach(var s in Model.Seasons){<tr><td><a asp-page="/Statistics" asp-route-course="@s.CourseId" asp-route-club="@Model.Club">@s.Year</a></td><td>@s.Division</td><td>@s.Group</td><td>@(s.Rank>0?s.Rank.ToString():"—")</td><td>@s.Played</td><td>@s.Won</td><td>@s.Drawn</td><td>@s.Lost</td><td>@s.Points</td><td>@s.Movement</td></tr>}
+</tbody></table></div></section>
+<section class="panel"><h2>Participaciones FIFP</h2>
+@if(Model.Entries.Count==0){<p>No hay participaciones internacionales archivadas.</p>}else{
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>Torneo</th><th>Última fase / resultado</th><th>PJ</th><th>GF</th><th>GC</th></tr></thead><tbody>
+@foreach(var entry in Model.Entries){<tr><td>@entry.Year</td><td><a asp-page="/Fifp" asp-route-id="@entry.EditionId" asp-route-tournament="@entry.Tournament">@InternationalEngine.Label(entry.Tournament)</a></td><td>@entry.Result</td><td>@entry.Played</td><td>@entry.GoalsFor</td><td>@entry.GoalsAgainst</td></tr>}
+</tbody></table></div>}
+</section></main></body></html>

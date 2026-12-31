@@ -68,6 +68,7 @@ void CheckEvents(MatchReport report,int homeGoals,int awayGoals)
     foreach(var side in new[]{report.Home,report.Away})
     {
         var active=side.Starting.Select(p=>p.Id).ToHashSet();var used=active.ToHashSet();
+        Check(side.Suspended?.Any(b=>active.Contains(b.Id)||side.Bench.Any(p=>p.Id==b.Id))!=true,"Sancionados fuera de la convocatoria");
         foreach(var e in report.Events.Where(e=>e.TeamId==side.TeamId))
         {
             if(e.Kind=="Sustitución")
@@ -78,13 +79,57 @@ void CheckEvents(MatchReport report,int homeGoals,int awayGoals)
             else
             {
                 Check(active.Contains(e.PlayerId),"Evento de jugador en el campo");
+                if(e.AssistId is string assistant)Check(e.Kind=="Gol"&&assistant!=e.PlayerId&&active.Contains(assistant),"Asistencia de compañero habilitado");
                 if(e.Kind=="Tarjeta roja")active.Remove(e.PlayerId);
             }
         }
         Check(report.Events.Count(e=>e.Kind=="Gol"&&e.TeamId==side.TeamId)==(side.TeamId==report.Home.TeamId?homeGoals:awayGoals),"Goles coherentes");
+        if(report.DurationMinutes is int duration)
+        {
+            var minutes=MatchMinutes.Calculate(report,side);
+            int expectedMinutes=side.Starting.Count*duration-report.Events.Where(e=>e.TeamId==side.TeamId&&e.Kind=="Tarjeta roja").Sum(e=>duration-e.Minute);
+            Check(minutes.Values.Sum()==expectedMinutes&&minutes.Values.All(m=>m>=0&&m<=duration),"Minutos conservados");
+        }
         Check(report.Shootout?.Where(k=>k.TeamId==side.TeamId).All(k=>active.Contains(k.PlayerId))!=false,"Lanzadores permanecen en cancha");
     }
 }
+
+// Alpha 9.1: minute coverage, assists, competition sanctions and rotation.
+var detailedReport=new MatchReport(
+    new("H","1-1-1",[new("keeper","Keeper",Position.GK,1,70),new("x","X",Position.FWD,9,70),new("y","Y",Position.MID,8,70)],[new("z","Z",Position.FWD,18,65)]),
+    new("A","1-1-1",[new("a","A",Position.DEF,4,70)],[]),
+    [new(20,"H","x","X","Gol",AssistId:"y",AssistName:"Y"),new(60,"H","z","Z","Sustitución","x","X"),new(80,"H","y","Y","Tarjeta roja")],DurationMinutes:90);
+var details=new SportArchive();details.Add(1,0,detailedReport);
+Check(details.DetailedReports==1&&details.Players.Single(p=>p.PlayerId=="x").Minutes==60&&details.Players.Single(p=>p.PlayerId=="z").Minutes==30,"Minutos de cambio");
+Check(details.Players.Single(p=>p.PlayerId=="y").Assists==1&&details.Players.Single(p=>p.PlayerId=="y").Minutes==80,"Asistencia y expulsión");
+Check(details.Players.Single(p=>p.PlayerId=="keeper").CleanSheets==1&&details.Players.Single(p=>p.PlayerId=="x").GoalsPer90==1.5,"Portería a cero y G/90");
+Check(details.Awards().Count==4&&archive.DetailedReports==0&&archive.Awards().Count==0,"Premios con cobertura; archivo antiguo sin inferencia");
+var testPos=new[]{Position.GK,Position.GK,Position.DEF,Position.DEF,Position.DEF,Position.DEF,Position.DEF,Position.DEF,Position.MID,Position.MID,Position.MID,Position.MID,Position.MID,Position.MID,Position.FWD,Position.FWD,Position.FWD,Position.FWD};
+Player[] Squad(string prefix)=>testPos.Select((pos,i)=>new Player{Id=prefix+i,TeamId=prefix,Number=i+1,Position=pos,FirstName=prefix+i,Overall=80-i}).ToArray();
+var disciplineHome=Squad("DH");var disciplineAway=Squad("DA");
+var dtHome=new CourseTeam{TeamId="DH",Attack=70,Defense=70};
+var dtAway=new CourseTeam{TeamId="DA",Attack=70,Defense=70};
+var ledger=new CompetitionMatchState(new DisciplinePolicy(2,1));
+var initialHome=MatchEngine.Select("DH",disciplineHome);
+var initialAway=MatchEngine.Select("DA",disciplineAway);
+var bookedId=initialHome.Starting.First(p=>p.Position==Position.DEF).Id;
+var ejectedId=initialHome.Starting.First(p=>p.Position==Position.MID).Id;
+ledger.Record(new(initialHome,initialAway,[new(15,"DH",bookedId,"Booked","Tarjeta amarilla")],DurationMinutes:90));
+ledger.Record(new(initialHome,initialAway,[new(15,"DH",bookedId,"Booked","Tarjeta amarilla"),new(60,"DH",ejectedId,"Ejected","Tarjeta roja")],DurationMinutes:90));
+Fixture disciplineGame=new(){HomeId="DH",AwayId="DA"};
+ledger.Play(disciplineGame,dtHome,dtAway,disciplineHome,disciplineAway,new("discipline-test"));
+var disciplineReport=JsonSerializer.Deserialize<MatchReport>(disciplineGame.ReportJson!)!;
+Check(disciplineReport.Home.Suspended?.Select(p=>p.Id).ToHashSet().SetEquals(new[]{bookedId,ejectedId})==true,"Amarillas y roja producen sanción");
+CheckEvents(disciplineReport,disciplineGame.HomeGoals!.Value,disciplineGame.AwayGoals!.Value);
+var nextDisciplineGame=new Fixture{HomeId="DH",AwayId="DA"};
+ledger.Play(nextDisciplineGame,dtHome,dtAway,disciplineHome,disciplineAway,new("discipline-test-2"));
+var nextDisciplineReport=JsonSerializer.Deserialize<MatchReport>(nextDisciplineGame.ReportJson!)!;
+Check(nextDisciplineReport.Home.Suspended?.Any(p=>p.Id==bookedId||p.Id==ejectedId)!=true,"Sanciones cumplidas");
+var separateGame=new Fixture{HomeId="DH",AwayId="DA"};
+new CompetitionMatchState(DisciplinePolicy.Knockout).Play(separateGame,dtHome,dtAway,disciplineHome,disciplineAway,new("independent"));
+Check(JsonSerializer.Deserialize<MatchReport>(separateGame.ReportJson!)!.Home.Suspended is null,"Competiciones independientes");
+var fatigueTest=disciplineHome.ToDictionary(p=>p.Id,p=>initialHome.Starting.Any(x=>x.Id==p.Id)?60d:0d);
+Check(MatchEngine.Select("DH",disciplineHome,fatigueTest).Starting.Any(p=>!initialHome.Starting.Any(x=>x.Id==p.Id)),"Rotación por cansancio");
 
 // Narratives are deterministic and may not invent an archived scorer.
 var nHome=new CourseTeam{TeamId="H",Name="CA Trigal",Division=1};

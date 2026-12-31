@@ -19,10 +19,12 @@ public sealed class SeasonTransition
     private readonly bool _projection;
     private readonly int _projectionVariant;
     private readonly List<Fixture> _playoffs=[];
+    private readonly CompetitionMatchState _matchState;
     private readonly List<(CourseTeam Team,string Replaces)> _newcomers=[];
     private int _tie;
     public SeasonTransition(Course course,Catalog catalog,CancellationToken ct=default,bool projection=false,int projectionVariant=0)
     {
+        _matchState=new(DisciplinePolicy.Domestic(course.Region,-1,"Playoffs"));
         _course=course;_ct=ct;_projection=projection;_projectionVariant=projectionVariant;
         if(!projection&&(course.Status!=CourseStatus.Completed||course.Fixtures.Any(f=>!f.Played)))
             throw new InvalidOperationException("Termina los partidos del curso antes de avanzar.");
@@ -68,7 +70,7 @@ public sealed class SeasonTransition
         // Projection only identifies entrants; never run the match engine or persist placeholder scores.
         if(_projection){f.HomeGoals=1;f.AwayGoals=0;_playoffs.Add(f);return f;}
         var rng=new RandomSource($"playoff:{_course.Seed}:{_course.Year}:{_course.Region}:{_course.Gender}:{f.Sequence}:{h.TeamId}:{a.TeamId}");
-        MatchEngine.Play(f,_teams[h.TeamId],_teams[a.TeamId],_squads[h.TeamId],_squads[a.TeamId],rng,knockout,neutral);
+        _matchState.Play(f,_teams[h.TeamId],_teams[a.TeamId],_squads[h.TeamId],_squads[a.TeamId],rng,knockout,neutral);
         _playoffs.Add(f);return f;
     }
     private Standing Single(Standing high,Standing low,string label,bool neutral=false)

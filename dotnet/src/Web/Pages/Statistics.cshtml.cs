@@ -27,10 +27,11 @@ public sealed class StatisticsModel(FootballDb db):PageModel
     public int Total {get;private set;}
     public RecordedPlayer[] Rows {get;private set;}=[];
     public const int PageSize=50;
+    public bool AwardsAvailable=>string.IsNullOrEmpty(Club)&&(Edition is not null||Course?.Status==CourseStatus.Completed&&Division.HasValue&&!string.IsNullOrEmpty(Group));
     public async Task<IActionResult> OnGetAsync(Guid? course,Guid? edition,string? tournament,int? division,string? group,string? club,string? sort,int p=1,CancellationToken ct=default)
     {
         Division=division;Group=group;Club=club;
-        Sort=sort is "appearances" or "yellow" or "red"?sort:"goals";
+        Sort=sort is "appearances" or "yellow" or "red" or "assists" or "minutes" or "clean" or "per90"?sort:"goals";
         if(course is Guid id)
         {
             Course=await db.Courses.AsNoTracking().Where(c=>c.Id==id).Select(c=>new CourseSummary(c.Id,c.Region,c.Gender,c.Year,c.Seed,c.Status,c.PreviousCourseId,c.ArchiveOnly,c.ImportNote)).SingleOrDefaultAsync(ct);
@@ -63,7 +64,7 @@ public sealed class StatisticsModel(FootballDb db):PageModel
         }
         else return NotFound();
         var rows=Stats.Players.Where(r=>string.IsNullOrEmpty(club)||r.TeamId==club);
-        var ordered=rows.OrderByDescending(r=>Sort switch{"appearances"=>r.Appearances,"yellow"=>r.Yellow,"red"=>r.Red,_=>r.Goals})
+        var ordered=rows.OrderByDescending(r=>Sort switch{"appearances"=>r.Appearances,"yellow"=>r.Yellow,"red"=>r.Red,"assists"=>r.Assists,"minutes"=>r.Minutes,"clean"=>r.CleanSheets,"per90"=>r.GoalsPer90??-1,_=>r.Goals})
             .ThenByDescending(r=>r.Goals).ThenBy(r=>r.Name,StringComparer.Ordinal).ThenBy(r=>r.TeamId).ThenBy(r=>r.PlayerId);
         Total=rows.Count();
         PageNumber=Math.Clamp(p,1,Math.Max(1,(Total+PageSize-1)/PageSize));

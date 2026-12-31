@@ -1,5 +1,6 @@
 using System.Text.Json;
 using PokemonFootballSim.Domain;
+using PokemonFootballSim.Engine;
 
 namespace PokemonFootballSim.Application;
 
@@ -14,6 +15,15 @@ public sealed class RecordedPlayer
     public int Yellow { get; set; }
     public int Red { get; set; }
     public int Starts { get; set; }
+    public int Minutes {get;set;}
+    public int DetailedAppearances {get;set;}
+    public int DetailedGoals {get;set;}
+    public int Assists {get;set;}
+    public int CleanSheets {get;set;}
+    public int DetailedYellow {get;set;}
+    public int DetailedRed {get;set;}
+    public double? GoalsPer90=>Minutes>0?90d*DetailedGoals/Minutes:null;
+    public double Performance=>Minutes>0?90d*(3*DetailedGoals+2*Assists+2*CleanSheets-.25*DetailedYellow-DetailedRed)/Minutes:0;
 }
 
 public sealed class SportArchive
@@ -27,6 +37,7 @@ public sealed class SportArchive
     public int RecordedGoals { get; private set; }
     public int UnidentifiedGoals { get; private set; }
     public int OwnGoals { get; private set; }
+    public int DetailedReports {get;private set;}
 
     public void Add(int homeGoals,int awayGoals,MatchReport? report)
     {
@@ -34,6 +45,8 @@ public sealed class SportArchive
         ScoreGoals+=homeGoals+awayGoals;
         if(report is null)return;
         Reports++;
+        bool detailed=report.DurationMinutes is >0;
+        if(detailed)DetailedReports++;
         if(report.Home.Starting.Count==11 && report.Away.Starting.Count==11)FullLineups++;
         foreach(var side in new[]{report.Home,report.Away})
         {
@@ -58,11 +71,54 @@ public sealed class SportArchive
                 if(e.Kind is not ("Gol" or "Tarjeta amarilla" or "Tarjeta roja" or "Sustitución"))continue;
                 var row=Get(side.TeamId,e.PlayerId,knownNames.GetValueOrDefault(e.PlayerId,e.PlayerName));
                 if(appeared.Add(e.PlayerId))row.Appearances++;
-                if(goal)row.Goals++;
-                if(e.Kind=="Tarjeta amarilla")row.Yellow++;
-                if(e.Kind=="Tarjeta roja")row.Red++;
+                if(goal)
+                {
+                    row.Goals++;
+                    if(detailed)
+                    {
+                        row.DetailedGoals++;
+                        if(e.AssistId is string assistant&&assistant!=e.PlayerId&&knownNames.TryGetValue(assistant,out var assistantName))
+                            Get(side.TeamId,assistant,assistantName).Assists++;
+                    }
+                }
+                if(e.Kind=="Tarjeta amarilla"){row.Yellow++;if(detailed)row.DetailedYellow++;}
+                if(e.Kind=="Tarjeta roja"){row.Red++;if(detailed)row.DetailedRed++;}
+            }
+            if(detailed)
+            {
+                var minutes=MatchMinutes.Calculate(report,side);
+                foreach(var (id,mins) in minutes)
+                {
+                    if(!knownNames.TryGetValue(id,out var name))continue;
+                    var row=Get(side.TeamId,id,name);
+                    row.Minutes+=mins;row.DetailedAppearances++;
+                    int conceded=side.TeamId==report.Home.TeamId?awayGoals:homeGoals;
+                    if(conceded==0&&mins==report.DurationMinutes&&side.Starting.Any(p=>p.Id==id&&p.Position==Position.GK))
+                        row.CleanSheets++;
+                }
             }
         }
+    }
+
+    public IReadOnlyList<(string Title,RecordedPlayer Player,string Value)> Awards()
+    {
+        if(Matches==0||DetailedReports!=Matches)return [];
+        var pool=Players.ToArray();
+        var result=new List<(string,RecordedPlayer,string)>();
+        void Add(string title,IEnumerable<RecordedPlayer> candidates,Func<RecordedPlayer,string> value)
+        {
+            var p=candidates.FirstOrDefault();if(p is not null)result.Add((title,p,value(p)));
+        }
+        IOrderedEnumerable<RecordedPlayer> Rank(Func<RecordedPlayer,int> key)=>pool.OrderByDescending(key)
+            .ThenBy(p=>p.Minutes).ThenBy(p=>p.PlayerId,StringComparer.Ordinal).ThenBy(p=>p.TeamId,StringComparer.Ordinal);
+        Add("Máximo goleador",Rank(p=>p.Goals).Where(p=>p.Goals>0),p=>$"{p.Goals} goles");
+        Add("Máximo asistente",Rank(p=>p.Assists).Where(p=>p.Assists>0),p=>$"{p.Assists} asistencias");
+        Add("Mejor guardameta por porterías a cero",Rank(p=>p.CleanSheets).Where(p=>p.CleanSheets>0),p=>$"{p.CleanSheets} porterías a cero");
+        int minimum=Math.Min(450,pool.Select(p=>p.Minutes).DefaultIfEmpty().Max()/2);
+        Add("Jugador destacado (índice ofensivo/porterías a cero)",pool.Where(p=>p.Minutes>0&&p.Minutes>=minimum&&p.Performance>0)
+            .OrderByDescending(p=>p.Performance).ThenByDescending(p=>p.Minutes).ThenBy(p=>p.PlayerId,StringComparer.Ordinal).ThenBy(p=>p.TeamId,StringComparer.Ordinal),
+            p=>$"{p.Performance:0.00} puntos/90");
+        return result;
     }
 
     private RecordedPlayer Get(string team,string id,string name)

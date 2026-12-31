@@ -253,12 +253,12 @@ public static class InternationalEngine
 
     private sealed class TournamentRunner(InternationalTournament tournament,RandomSource rng)
     {
+        private readonly CompetitionMatchState _matchState=new(DisciplinePolicy.International(tournament.Key));
         private InternationalGame Play(InternationalTeam h,InternationalTeam a,string stage,DateOnly date,bool neutral,string? group=null,int leg=0,bool knockout=false,string? venue=null)
         {
             var f=new Fixture{HomeId=h.Id,AwayId=a.Id};
             static CourseTeam Team(InternationalTeam t)=>new(){TeamId=t.Id,Attack=t.Attack,Defense=t.Defense};
-            MatchEngine.Play(f,Team(h),Team(a),h.Squad,a.Squad,rng,knockout,neutral);
-            var report=System.Text.Json.JsonSerializer.Deserialize<MatchReport>(f.ReportJson!)!;
+            var report=_matchState.Play(f,Team(h),Team(a),h.Squad,a.Squad,rng,knockout,neutral);
             var m=new InternationalGame(tournament.Matches.Count+1,h.Id,a.Id,f.HomeGoals!.Value,f.AwayGoals!.Value,f.HomePenalties,f.AwayPenalties,
                 stage,group,leg,null,null,knockout?(f.HomeGoals>f.AwayGoals||(f.HomeGoals==f.AwayGoals&&f.HomePenalties>f.AwayPenalties)?h.Id:a.Id):null,neutral,date,report,venue);
             tournament.Matches.Add(m);return m;

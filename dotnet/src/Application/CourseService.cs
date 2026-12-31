@@ -134,6 +134,17 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         var teams=course.Teams.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
         var squads=course.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>(IReadOnlyList<Player>)g.ToArray());
         var table=course.Table.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
+        var states=new Dictionary<(int Division,string Group),CompetitionMatchState>();
+        CompetitionMatchState State(Fixture f)
+        {
+            var key=(f.Division,f.Group);
+            if(!states.TryGetValue(key,out var state))
+                states[key]=state=new(DisciplinePolicy.Domestic(course.Region,f.Division,f.Group));
+            return state;
+        }
+        // Normally a course is atomic; imported/resumed matches can already exist.
+        foreach(var f in course.Fixtures.Where(f=>f.Played).OrderBy(f=>f.Sequence))
+            if(SportArchive.Read(f.ReportJson) is {} archived)State(f).Record(archived);
         foreach(var fixture in course.Fixtures.Where(x=>x.Stage=="Liga"&&!x.Played).OrderBy(x=>x.Sequence))
         {
             ct.ThrowIfCancellationRequested();
@@ -166,7 +177,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         void Play(Fixture match,bool knockout=false,bool neutral=false)
         {
             var rng=new RandomSource($"match:{course.Seed}:{course.Year}:{course.Region}:{course.Gender}:{match.Sequence}:{match.HomeId}:{match.AwayId}");
-            MatchEngine.Play(match,teams[match.HomeId],teams[match.AwayId],squads[match.HomeId],squads[match.AwayId],rng,knockout,neutral);
+            State(match).Play(match,teams[match.HomeId],teams[match.AwayId],squads[match.HomeId],squads[match.AwayId],rng,knockout,neutral);
         }
 
         void SimulateJohtoCup()
@@ -186,7 +197,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
                 active=course.Gender==Gender.F?active.Where(t=>!entered.Contains(t)).ToList():[];
                 foreach(var f in imported)
                 {
-                    Play(f,true);
+                    if(!f.Played)Play(f,true);
                     active.Add(f.HomeGoals>f.AwayGoals||(f.HomeGoals==f.AwayGoals&&f.HomePenalties>f.AwayPenalties)?f.HomeId:f.AwayId);
                 }
                 previousRound=imported.Max(f=>f.Matchday);
