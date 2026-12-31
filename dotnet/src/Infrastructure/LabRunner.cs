@@ -19,18 +19,26 @@ public sealed class LabRunner(Catalog catalog)
         if(!Catalog.Federations.Any(f=>f.Code==o.Region)||!Enum.IsDefined(o.Gender)||o.Seasons is <1 or >50||o.Runs is <1 or >4||o.Year<1900||o.Year>9997||o.Year+o.Seasons>9998||o.Seed>int.MaxValue-o.Runs)
             throw new InvalidOperationException("Laboratorio: 1–50 temporadas, 1–4 semillas y región/rama válidas.");
     }
-    public async Task<LabReport> Run(JobOptions options,Func<string,int,int,Task> progress,CancellationToken ct,Func<LabReport,Task>? checkpoint=null)
+    public async Task<LabReport> Run(JobOptions options,Func<string,int,int,Task> progress,CancellationToken ct,Func<LabReport,Task>? checkpoint=null,PerformanceRecorder? profiler=null)
     {
         Validate(options);var service=new CourseService(catalog,new NoStore());var runs=new List<LabRun>();int done=0,total=options.Runs*options.Seasons;
         for(int i=0;i<options.Runs;i++)
         {
             var run=new LabRun(options.Seed+i,[]);runs.Add(run);
-            var course=service.Create(options.Region,options.Gender,options.Year,run.Seed);Course? prior=null;
+            Course course;
+            using(profiler?.Begin($"Semilla {run.Seed} / Generar catálogo"))
+                course=service.Create(options.Region,options.Gender,options.Year,run.Seed);
+            Course? prior=null;
             for(int j=0;j<options.Seasons;j++)
             {
                 ct.ThrowIfCancellationRequested();await progress($"Semilla {run.Seed} · {course.Year}",done,total);
-                CourseService.Simulate(course,ct,prior);
-                var next=service.Next(course,ct);var state=ManagementEngine.Read(next);ManagementEngine.Validate(next,state);
+                using var seasonPhase=profiler?.Begin($"Semilla {run.Seed} / {course.Year}");
+                using(profiler?.Begin("Motor de partidos y actas"))
+                    CourseService.Simulate(course,ct,prior);
+                Course next;
+                using(profiler?.Begin("Ascensos, mercado interno y economía"))
+                    next=service.Next(course,ct);
+                var state=ManagementEngine.Read(next);ManagementEngine.Validate(next,state);
                 if(course.Table.Sum(r=>r.GoalsFor)!=course.Table.Sum(r=>r.GoalsAgainst)||course.Table.Sum(r=>r.Played)!=course.Fixtures.Count(m=>m.Division>0)*2)throw new InvalidOperationException("Clasificación descuadrada.");
                 var clubs=course.Teams.ToDictionary(t=>t.TeamId);
                 var destinations=next.Teams.ToDictionary(t=>t.TeamId,t=>t.Division);
@@ -52,7 +60,7 @@ public sealed class LabRunner(Catalog catalog)
                 // Only these historical inputs are needed by DomesticCups next year.
                 prior=new Course{Teams=course.Teams,Table=course.Table,
                     Fixtures=course.Fixtures.Where(f=>f.Division==0&&f.Stage=="Final").ToList()};
-                course=next;if(checkpoint is not null)await checkpoint(new LabReport(options,runs));await progress($"Curso {run.Seasons[^1].Year} validado.",++done,total);
+                course=next;seasonPhase?.Dispose();if(checkpoint is not null)await checkpoint(new LabReport(options,runs));await progress($"Curso {run.Seasons[^1].Year} validado.",++done,total);
             }
         }
         return new LabReport(options,runs);
