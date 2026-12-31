@@ -5,6 +5,20 @@ using PokemonFootballSim.Application;
 using PokemonFootballSim.Domain;
 using PokemonFootballSim.Infrastructure;
 
+if(args.Length>0&&args[0].Equals("benchmark-reports",StringComparison.OrdinalIgnoreCase))
+{
+    int sample=3000;
+    if(args.Length is <2 or >3||(args.Length==3&&(!int.TryParse(args[2],out sample)||sample is <1 or >10000)))
+    {Console.Error.WriteLine("Uso: Worker benchmark-reports archivo.db [muestra 1-10000]");return 2;}
+    try
+    {
+        var benchmark=ReportBenchmark.Run(args[1],sample);
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(benchmark,new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
+        return 0;
+    }
+    catch(Exception ex){Console.Error.WriteLine("Medición cancelada: "+ex.Message);return 1;}
+}
+
 if(args.Length>0&&args[0].Equals("import-python",StringComparison.OrdinalIgnoreCase))
 {
     if(args.Length is <3 or >4 || (args.Length==4&&args[3]!="--dry-run"))
