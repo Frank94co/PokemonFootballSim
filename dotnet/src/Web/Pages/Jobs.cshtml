@@ -29,6 +29,17 @@
 @if(s.Error is not null){<p class="notice">@s.Error</p>}
 @if(s.Status is "queued" or "running"){<form method="post" asp-page-handler="Cancel"><input type="hidden" name="id" value="@s.Id"><button disabled="@s.CancelRequested">@(s.CancelRequested?"Cancelación solicitada":"Cancelar después del paso actual")</button></form>}
 <div class="season-actions"><a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="json">Descargar informe JSON</a>@if(s.Kind=="lab"&&s.Report is not null){<a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="csv">Descargar CSV</a><a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="categories">Descargar categorías CSV</a>}</div>
+@if(Model.Performance is {} perf){
+<section class="panel">
+<div class="heading"><h3>Rendimiento de la ejecución</h3><a asp-page-handler="Download" asp-route-id="@s.Id" asp-route-format="performance">Descargar rendimiento (JSON)</a></div>
+<p>Tiempo: @((perf.Total.WallMs/1000).ToString("N1")) s · CPU acumulada: @(perf.Total.CpuMs is double cpu?(cpu/1000).ToString("N1")+" s":"—") · Pico RSS: @JobsModel.MiB(perf.Total.PeakRssBytes) MiB · Heap .NET máximo muestreado: @JobsModel.MiB(perf.Total.PeakManagedBytes) MiB.</p>
+<p class="muted">@perf.Runtime · @perf.Architecture · @perf.LogicalProcessors CPU lógicas. Medición del proceso completo, cada @perf.SamplingIntervalMs ms y en los límites de cada fase. Los picos son estimaciones y las fases anidadas incluyen a sus subfases; no se deben sumar. En ejecuciones en curso se muestra el último punto guardado.</p>
+<details><summary>Fases medidas (@perf.Phases.Count)</summary>
+<div class="table-scroll"><table><thead><tr><th>Fase</th><th>Tiempo (s)</th><th>CPU (s)</th><th>RSS pico (MiB)</th><th>Asignados (MiB)</th><th>GC gen. 2</th></tr></thead><tbody>
+@foreach(var phase in perf.Phases.OrderByDescending(p=>p.Metrics.WallMs)){
+<tr><td>@phase.Phase</td><td>@((phase.Metrics.WallMs/1000).ToString("N2"))</td><td>@(phase.Metrics.CpuMs is double phaseCpu?(phaseCpu/1000).ToString("N2"):"—")</td><td>@JobsModel.MiB(phase.Metrics.PeakRssBytes)</td><td>@JobsModel.MiB(phase.Metrics.AllocatedBytes)</td><td>@phase.Metrics.Gen2</td></tr>}
+</tbody></table></div></details>
+</section>}
 <details><summary>Registro de ejecución</summary><pre class="job-log">@s.Log</pre></details>
 @if(Model.Lab is {} lab){@foreach(var r in lab.Runs){<h3>Semilla @r.Seed · @r.Seasons.Count cursos</h3><div class="table-scroll"><table><thead><tr><th>Año</th><th>Clubes</th><th>Partidos</th><th>Media</th><th>Saldo</th><th>Deuda</th><th>Vulnerables</th><th>Intervenidos</th><th>Retiros</th><th>Traspasos</th><th>Cesiones</th><th>Refundaciones</th><th>Campeón(es)</th></tr></thead><tbody>@foreach(var y in r.Seasons){<tr><td>@y.Year</td><td>@y.Clubs</td><td>@y.Matches</td><td>@y.AverageOverall.ToString("0.0")</td><td>@y.Cash.ToString("N0")</td><td>@y.Debt.ToString("N0")</td><td>@y.Vulnerable</td><td>@y.Intervention</td><td>@y.Retirements</td><td>@y.Transfers</td><td>@y.Loans</td><td>@y.Dissolutions</td><td>@string.Join(" / ",y.Champions)</td></tr>}</tbody></table></div>}}
 </section>}
