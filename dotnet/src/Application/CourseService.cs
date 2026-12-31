@@ -99,9 +99,11 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         return course;
     }
 
-    public async Task<Course> Advance(Guid id,CancellationToken ct)
+    public async Task<Course> Advance(Guid id,CancellationToken ct,PerformanceRecorder? profiler=null)
     {
-        var previous=await store.LoadForAdvance(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
+        Course previous;
+        using(profiler?.Begin("Leer curso anterior"))
+            previous=await store.LoadForAdvance(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
         if(await store.Find(previous.Region,previous.Gender,previous.Year+1,ct) is {} existing)
         {
             if(existing.PreviousCourseId==id)return existing;
@@ -110,8 +112,11 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         Course? related=await store.LoadForExpansion(previous.Region,previous.Gender==Gender.M?Gender.F:Gender.M,previous.Year,ct);
         var paid=previous.ManagementJson is null?Array.Empty<Guid>():ManagementEngine.Read(previous).SettledInternationalEditions.ToArray();
         var international=await store.InternationalToSettle(previous.Gender,previous.Year,ct,paid);
-        var course=Next(previous,ct,related,international);
-        await store.AddSuccessor(previous,course,ct); // EF persists both in one transaction
+        Course course;
+        using(profiler?.Begin("Ascensos, mercado interno y economía"))
+            course=Next(previous,ct,related,international);
+        using(profiler?.Begin("Guardar sucesor y playoffs"))
+            await store.AddSuccessor(previous,course,ct); // EF persists both in one transaction
         return course;
     }
 
@@ -251,9 +256,11 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
 
     }
 
-    public async Task<Course> Run(Guid id,CancellationToken ct)
+    public async Task<Course> Run(Guid id,CancellationToken ct,PerformanceRecorder? profiler=null)
     {
-        var course=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
+        Course course;
+        using(profiler?.Begin("Leer curso"))
+            course=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
         if(course.ArchiveOnly)throw new InvalidOperationException("El curso importado es de solo lectura.");
         if(course.Status!=CourseStatus.Completed)
         {
@@ -261,7 +268,12 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             foreach(var t in course.Teams)
                 if(catalogTeams.TryGetValue(t.TeamId,out var original)){t.Territory??=original.Territory;t.Side??=original.Side;}
             Course? previous=course.PreviousCourseId is {} previousId?await store.LoadCupHistory(previousId,ct):null;
-            if(Simulate(course,ct,previous))await store.Save(ct);
+            bool simulated;
+            using(profiler?.Begin("Motor de partidos y actas"))
+                simulated=Simulate(course,ct,previous);
+            if(simulated)
+                using(profiler?.Begin("Guardar resultados y comprimir actas"))
+                    await store.Save(ct);
         }
         return course;
     }
