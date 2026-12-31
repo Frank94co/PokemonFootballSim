@@ -53,6 +53,16 @@ def diagnosis(con):
     result["match_reports"] = dict(zip(("count", "encoded_count", "stored_bytes"), con.execute(
         "SELECT count(*),coalesce(sum(substr(ReportJson,1,?)=?),0),coalesce(sum(length(CAST(ReportJson AS BLOB))),0) FROM Fixtures WHERE ReportJson IS NOT NULL",
         (len(PREFIX), PREFIX)).fetchone()))
+    # Payload-level attribution also works on SQLite builds without dbstat.
+    result["json_payloads"] = {}
+    for table, column in (("Courses", "ManagementJson"), ("FifpEditions", "Payload"),
+                          ("SimulationJobs", "Report"), ("SimulationJobs", "PerformanceJson"),
+                          ("WorldWindows", "Detail")):
+        if column not in {r[1] for r in con.execute(f'PRAGMA table_info("{table}")')}:
+            continue
+        count, size = con.execute(
+            f'SELECT count("{column}"),coalesce(sum(length(CAST("{column}" AS BLOB))),0) FROM "{table}"').fetchone()
+        result["json_payloads"][f"{table}.{column}"] = {"count": count, "stored_bytes": size}
     try:
         result["objects_by_bytes"] = dict(con.execute("SELECT name,sum(pgsize) FROM dbstat GROUP BY name ORDER BY sum(pgsize) DESC"))
     except sqlite3.OperationalError:
