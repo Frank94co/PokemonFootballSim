@@ -41,6 +41,9 @@ public sealed class FootballDb(DbContextOptions<FootballDb> options) : DbContext
         b.Entity<Fixture>().HasKey(x=>new{x.CourseId,x.Sequence});
         b.Entity<Fixture>().Property(x=>x.Sequence).ValueGeneratedNever();
         b.Entity<Fixture>().Ignore(x=>x.Played);
+        if(Database.IsSqlite())
+            b.Entity<Fixture>().Property(x=>x.ReportJson)
+                .HasConversion(v=>MatchReportStorage.Encode(v!),v=>MatchReportStorage.Decode(v!));
         b.Entity<Fixture>().HasIndex(x=>new{x.CourseId,x.Division,x.Matchday});
         b.Entity<Standing>().HasKey(x=>new{x.CourseId,x.TeamId});
         b.Entity<Standing>().Property(x=>x.TeamId).HasMaxLength(80);
@@ -59,6 +62,28 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
     public Task<Course?> Find(string region,Gender gender,int year,CancellationToken ct)=>
         Complete.SingleOrDefaultAsync(c=>c.Region==region&&c.Gender==gender&&c.Year==year,ct);
     public Task<Course?> Load(Guid id,CancellationToken ct)=>Complete.SingleOrDefaultAsync(c=>c.Id==id,ct);
+    // Advancing needs scores, participants and counts, not archived lineups.
+    // Load the previous course detached; only newly generated playoffs are added.
+    public async Task<Course?> LoadForAdvance(Guid id,CancellationToken ct)
+    {
+        var previous=await db.Courses.AsNoTracking().Include(c=>c.Teams).Include(c=>c.Players)
+            .Include(c=>c.Table).AsSplitQuery().SingleOrDefaultAsync(c=>c.Id==id,ct);
+        if(previous is null)return null;
+        previous.Fixtures=await db.Fixtures.AsNoTracking().Where(f=>f.CourseId==id)
+            .Select(f=>new Fixture{CourseId=f.CourseId,Sequence=f.Sequence,Division=f.Division,Group=f.Group,
+                Matchday=f.Matchday,Stage=f.Stage,HomeId=f.HomeId,AwayId=f.AwayId,
+                HomeGoals=f.HomeGoals,AwayGoals=f.AwayGoals,HomePenalties=f.HomePenalties,AwayPenalties=f.AwayPenalties,
+                LegacyStatus=f.LegacyStatus,LegacyDate=f.LegacyDate,LegacyMatchId=f.LegacyMatchId}).ToListAsync(ct);
+        return previous;
+    }
+    public async Task AddSuccessor(Course previous,Course successor,CancellationToken ct)
+    {
+        // Next rejects previous courses that already have closing playoffs.
+        // The transaction in SaveChanges commits both inserts or neither.
+        db.Fixtures.AddRange(previous.Fixtures.Where(f=>f.Division==-1));
+        db.Courses.Add(successor);
+        await db.SaveChangesAsync(ct);
+    }
     public async Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct,IReadOnlyCollection<Guid>? paid=null)
     {
         var ids=paid?.ToArray()??[];
@@ -82,7 +107,18 @@ public sealed class EfFifpStore(FootballDb db):IFifpStore
         .ThenBy(e=>e.Kind).ThenBy(e=>e.Gender).Select(e=>new FifpSummary(e.Id,e.Kind,e.Gender,e.Year,e.Seed)).ToListAsync(ct);
     public Task<FifpEdition?> Find(string kind,Gender gender,int year,CancellationToken ct)=>db.FifpEditions.AsNoTracking().SingleOrDefaultAsync(e=>e.Kind==kind&&e.Gender==gender&&e.Year==year,ct);
     public Task<FifpEdition?> Load(Guid id,CancellationToken ct)=>db.FifpEditions.AsNoTracking().SingleOrDefaultAsync(e=>e.Id==id,ct);
-    public async Task<IReadOnlyList<FifpEdition>> History(Gender gender,CancellationToken ct)=>await db.FifpEditions.AsNoTracking().Where(e=>e.Gender==gender).OrderBy(e=>e.Year).ToListAsync(ct);
+    public async Task<IReadOnlyList<FifpEdition>> History(Gender gender,string kind,CancellationToken ct)
+    {
+        var query=db.FifpEditions.AsNoTracking().Where(e=>e.Gender==gender);
+        if(kind=="clubs")
+        {
+            // Club coefficients and seeding need only the last five editions.
+            var recent=await query.Where(e=>e.Kind=="clubs").OrderByDescending(e=>e.Year).Take(5).ToListAsync(ct);
+            return recent.OrderBy(e=>e.Year).ToArray();
+        }
+        // National Elo uses all national matches, but no club editions.
+        return await query.Where(e=>e.Kind=="worldcup"||e.Kind=="nations").OrderBy(e=>e.Year).ToListAsync(ct);
+    }
     public async Task<IReadOnlyList<Course>> Domestic(Gender gender,int year,CancellationToken ct)=>await db.Courses.AsNoTracking().Where(c=>c.Gender==gender&&c.Year==year)
         .Include(c=>c.Teams).Include(c=>c.Players).Include(c=>c.Table)
         .Include(c=>c.Fixtures.Where(f=>f.Division==0&&(f.Stage=="Final"||f.Group=="Campeonato de Alola"&&f.Stage=="Semifinales")))
