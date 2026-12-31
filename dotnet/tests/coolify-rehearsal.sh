@@ -15,7 +15,9 @@ cleanup(){
 }
 trap cleanup EXIT
 "${dc[@]}" config --quiet
-"${dc[@]}" build web
+# Coolify builds with a separate build-time.env that excludes runtime secrets.
+env -u PFS_ADMIN_HASH -u PFS_TUNNEL_TOKEN -u PFS_DOMAIN "${dc[@]}" config --quiet
+env -u PFS_ADMIN_HASH -u PFS_TUNNEL_TOKEN -u PFS_DOMAIN "${dc[@]}" build web
 password=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
 PFS_ADMIN_HASH=$(printf '%s\n' "$password" | "${dc[@]}" run --rm --no-deps -T web --hash-admin-password | tr -d '\r\n')
 unset password
