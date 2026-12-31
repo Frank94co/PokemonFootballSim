@@ -531,6 +531,19 @@ await using(var connection=new SqliteConnection("Data Source=:memory:"))
     }
 }
 
+// Measuring nested work must neither force collection nor affect sporting data.
+await using(var telemetry=new PerformanceRecorder())
+{
+    using(telemetry.Begin("Prueba"))
+    {
+        using(telemetry.Begin("Fase interna"))await Task.Delay(20);
+    }
+    var snapshot=telemetry.Snapshot();
+    Check(snapshot.Total.WallMs>0&&snapshot.Total.Samples>=2,"Medición de duración y muestreo");
+    Check(snapshot.Phases.Select(p=>p.Phase).SequenceEqual(new[]{"Prueba / Fase interna","Prueba"}),"Fases jerárquicas");
+    Check(snapshot.Phases.All(p=>p.Metrics.WallMs>=0&&p.Metrics.AllocatedBytes>=0),"Métricas no negativas");
+}
+
 Console.WriteLine("Todas las comprobaciones del núcleo superadas.");
 sealed class MemoryStore : ICourseStore
 {
