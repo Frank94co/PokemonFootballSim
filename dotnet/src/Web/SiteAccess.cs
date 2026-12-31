@@ -20,6 +20,8 @@ public sealed class SiteAccess
     public string Stamp {get;}
     public string? KeysDirectory {get;}
     public IPAddress? TrustedProxy {get;}
+    public bool CloudflareTunnel {get;}
+    public string? PublicHost {get;}
     private static readonly PasswordHasher<string> Hasher=new(Microsoft.Extensions.Options.Options.Create(new PasswordHasherOptions{IterationCount=210000}));
 
     public SiteAccess(IConfiguration config)
@@ -33,6 +35,12 @@ public sealed class SiteAccess
         KeysDirectory=config["Site:KeysDirectory"];
         if(config["Site:TrustedProxy"] is {Length:>0} proxy)
             TrustedProxy=IPAddress.TryParse(proxy,out var address)?address:throw new InvalidOperationException("Site:TrustedProxy debe ser una IP individual.");
+        CloudflareTunnel=config.GetValue<bool>("Site:CloudflareTunnel");
+        PublicHost=config["Site:PublicHost"]?.Trim().TrimEnd('.').ToLowerInvariant();
+        if(PublicHost is not null&&Uri.CheckHostName(PublicHost)==UriHostNameType.Unknown)
+            throw new InvalidOperationException("Site:PublicHost debe ser un nombre DNS o localhost, sin protocolo ni puerto.");
+        if(CloudflareTunnel&&(!Public||TrustedProxy is null||PublicHost is null||AllowInsecureLoopback))
+            throw new InvalidOperationException("El túnel requiere modo público, proxy confiable, hostname y HTTPS.");
         if(Public)
         {
             if(string.IsNullOrWhiteSpace(UserName)||UserName.Length>100||string.IsNullOrWhiteSpace(KeysDirectory))throw new InvalidOperationException("Configura Site:AdminUser y Site:KeysDirectory.");
