@@ -20,6 +20,7 @@ public sealed class SimulationJob
     public int Total {get;set;}
     public string Log {get;set;}="";
     public string? Report {get;set;}
+    public string? PerformanceJson {get;set;}
     public string? Error {get;set;}
     public DateTime CreatedUtc {get;set;}
     public DateTime? FinishedUtc {get;set;}
