@@ -4,6 +4,64 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partidas · FIFP</title><link rel="stylesheet" href="/style.css"></head>
 <body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Admin/Control">Centro de control</a></div></header>
 <main class="shell control-page">
+@if(Model.TransitionTarget is {} target){
+<section class="panel" id="game-transition" data-target="@target" data-status-url="@Url.Page("/Admin/Games","SwitchStatus")" data-return-url="@Url.Page("/Admin/Games")">
+<h1>Cambiando de partida</h1>
+@if(Model.RestartOnSwitch){
+<p id="switch-message" role="status" aria-live="polite">Selección guardada. El servidor está reiniciándose; esta página comprobará cuándo está lista la nueva partida.</p>
+<progress id="switch-progress" class="job-progress" aria-label="Esperando conexión"></progress>
+<button id="switch-retry" type="button" hidden>Comprobar nuevamente</button>
+<a asp-page="/Admin/Games">Volver a Partidas</a>
+<noscript><p>Espera unos segundos y usa el enlace para volver a Partidas.</p></noscript>
+<script>
+(() => {
+    const root = document.getElementById("game-transition");
+    const message = document.getElementById("switch-message");
+    const progress = document.getElementById("switch-progress");
+    const retry = document.getElementById("switch-retry");
+    const url = new URL(root.dataset.statusUrl, window.location.origin);
+    url.searchParams.set("target", root.dataset.target);
+    let deadline;
+    function start() {
+        deadline = Date.now() + 120000;
+        retry.hidden = true;
+        progress.hidden = false;
+        message.textContent = "Esperando a que el servidor cargue la partida seleccionada…";
+        window.setTimeout(poll, 1500);
+    }
+    async function poll() {
+        if (Date.now() >= deadline) {
+            message.textContent = "Todavía no se confirmó la partida. Puedes comprobar nuevamente o revisar el estado del servidor. No repitas la activación.";
+            progress.hidden = true;
+            retry.hidden = false;
+            return;
+        }
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 5000);
+        try {
+            const result = await fetch(url, {cache:"no-store",credentials:"same-origin",redirect:"manual",signal:controller.signal});
+            if (result.ok && (result.headers.get("content-type") || "").includes("application/json")) {
+                const state = await result.json();
+                if (state.ready === true && state.activeId === root.dataset.target && state.pendingId === null) {
+                    message.textContent = "Partida cargada correctamente.";
+                    window.location.replace(root.dataset.returnUrl);
+                    return;
+                }
+            }
+        } catch (error) { /* A stopped origin or expired request is expected during a restart. */ }
+        finally { window.clearTimeout(timeout); }
+        window.setTimeout(poll, 1500);
+    }
+    retry.addEventListener("click", start);
+    start();
+})();
+</script>
+}else{
+<p role="status">Selección guardada. Reinicia el servicio manualmente y vuelve a esta página.</p>
+<a asp-page="/Admin/Games">Volver a Partidas</a>
+}
+</section>
+}else{
 <partial name="_AdminNav"/>
 <div class="heading"><h1>Partidas</h1><a asp-page="/Admin/Control">Copias y servidor →</a></div>
 @if(Model.Message is {} message){<p role="status" class="notice">@message</p>}
@@ -49,4 +107,5 @@
 }
 <p class="muted">Archivar es reversible y no libera espacio en disco. No se permite borrar bases de datos desde esta versión.</p>
 </section>
+}
 </main></body></html>

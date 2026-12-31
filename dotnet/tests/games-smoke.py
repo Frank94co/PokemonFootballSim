@@ -94,9 +94,14 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
         return c
     def retry_action(client,handler,fields,condition):
         for _ in range(50):
-            status,_=post(client,"/Admin/Games?handler="+handler,fields)
-            assert status==302,status
-            if condition():return
+            status,body=post(client,"/Admin/Games?handler="+handler,fields)
+            assert status in ((200,302) if handler=="Activate" else (302,)),status
+            if condition():
+                if handler=="Activate":
+                    assert status==200 and 'id="game-transition"' in body
+                    assert 'data-target="'+fields["id"]+'"' in body
+                    assert "SwitchStatus" in body and "window.location.replace" in body
+                return
             time.sleep(.25)
         raise AssertionError(handler+" no completado")
     logpath=folder/"server.log"
@@ -105,9 +110,12 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
         try:
             visitor=browser()
             assert request(visitor,"/Admin/Games")[0] in (302,401,403)
+            assert request(visitor,"/Admin/Games?handler=SwitchStatus&target=original")[0] in (302,401,403)
             assert request(visitor,"/Admin/Games?handler=Create",{"expected":"original","name":"intruso"})[0]==403
             admin=login()
             assert request(admin,"/Admin/Games?handler=Create",{"expected":"original","name":"sin csrf"})[0]==400
+            status,body=request(admin,"/Admin/Games?handler=SwitchStatus&target=original")
+            assert status==200 and json.loads(body)=={"activeId":"original","pendingId":None,"ready":True}
             assert count(original)==0
             wait_for(lambda: bool(list((folder/"automatic").glob("pfs-auto-*.db"))))
             for _ in range(40):
@@ -125,6 +133,9 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
             p=start(log)
             admin=login()
             fresh=registry.parent/slot/"football.db"
+            status,body=request(admin,"/Admin/Games?handler=SwitchStatus&target="+slot)
+            assert status==200 and json.loads(body)=={"activeId":slot,"pendingId":None,"ready":True}
+            assert not json.loads(request(admin,"/Admin/Games?handler=SwitchStatus&target=original")[1])["ready"]
             assert count(fresh)==0 and count(original)==1
             assert "Partida limpia" in request(admin,"/Admin/Games")[1]
             assert post(admin,"/Admin/Games?handler=Create",{"expected":"original","name":"obsoleta"})[0]==400
@@ -132,12 +143,14 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
             retry_action(admin,"Activate",{"expected":slot,"id":"original","confirmation":"CAMBIAR"},lambda:manifest()["ActiveId"]=="original")
             assert p.wait(timeout=40)==0
             p=start(log);admin=login()
+            status,body=request(admin,"/Admin/Games?handler=SwitchStatus&target=original")
+            assert status==200 and json.loads(body)=={"activeId":"original","pendingId":None,"ready":True}
             assert count(original)==1 and count(fresh)==0
             retry_action(admin,"Archive",{"expected":"original","id":slot,"archived":"true"},lambda:next(x for x in manifest()["Games"] if x["Id"]==slot)["Archived"])
             assert fresh.exists()
             retry_action(admin,"Archive",{"expected":"original","id":slot,"archived":"false"},lambda:not next(x for x in manifest()["Games"] if x["Id"]==slot)["Archived"])
             assert count(original)==1 and fresh.exists()
-            print("OK: administrador, CSRF, creación vacía, reinicio controlado, aislamiento, backups independientes, regreso y archivo reversible.")
+            print("OK: administrador, CSRF, espera sin redirección, estado real, reinicio controlado, aislamiento, backups independientes, regreso y archivo reversible.")
         except BaseException:
             log.flush()
             print(logpath.read_text(errors="replace")[-5000:])

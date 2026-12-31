@@ -14,15 +14,25 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
     public string ActiveId=>games.ActiveId;
     public string? PendingId=>games.PendingId;
     public bool RestartOnSwitch=>games.RestartOnSwitch;
+    public string? TransitionTarget{get;private set;}
     public bool Busy=>gate.Busy;
     public int Courses{get;private set;}
     public int? LastYear{get;private set;}
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if(!games.Enabled)return NotFound();
+        TransitionTarget=games.PendingId;
+        if(TransitionTarget is not null)return Page();
         Courses=await db.Courses.CountAsync(ct);
         LastYear=await db.Courses.Select(c=>(int?)c.Year).MaxAsync(ct);
         return Page();
+    }
+    public IActionResult OnGetSwitchStatus(string? target)
+    {
+        if(!games.Enabled)return NotFound();
+        Response.Headers["Cache-Control"]="no-store";
+        return new JsonResult(new{activeId=games.ActiveId,pendingId=games.PendingId,
+            ready=target==games.ActiveId&&games.PendingId is null});
     }
     public async Task<IActionResult> OnPostCreateAsync(string expected,string? name,CancellationToken ct)
         =>await Mutate(expected,()=>games.Create(expected,name),"Partida vacía creada. Todavía no es la partida activa.",ct);
@@ -33,7 +43,7 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
         if(!games.Enabled)return NotFound();
         if(!ModelState.IsValid||expected!=games.ActiveId)return BadRequest();
         using var lease=gate.TryEnter();
-        if(lease is null){Message="Hay otra operación activa. Intenta nuevamente cuando termine.";return RedirectToPage();}
+        if(lease is null){Message="Hay otra operación activa (simulación, copia de seguridad o cambio de partida). Intenta nuevamente cuando termine.";return RedirectToPage();}
         try
         {
             if(await db.SimulationJobs.AnyAsync(x=>x.Status=="running"||x.Status=="queued",ct))
@@ -48,10 +58,11 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
     public async Task<IActionResult> OnPostActivateAsync(string expected,string id,string? confirmation,CancellationToken ct)
     {
         if(!games.Enabled)return NotFound();
-        if(!ModelState.IsValid||expected!=games.ActiveId||confirmation!="CAMBIAR")
+        if(!ModelState.IsValid||confirmation!="CAMBIAR")
             return BadRequest("Escribe CAMBIAR para confirmar.");
+        if(expected!=games.ActiveId){Message="La partida activa ya cambió. Confirma la selección desde la página actualizada.";return RedirectToPage();}
         var lease=gate.TryEnter();
-        if(lease is null){Message="Hay otra operación activa. Intenta nuevamente cuando termine.";return RedirectToPage();}
+        if(lease is null){Message="Hay otra operación activa (simulación, copia de seguridad o cambio de partida). Intenta nuevamente cuando termine.";return RedirectToPage();}
         bool transferred=false;
         try
         {
@@ -65,9 +76,10 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
             });
             games.Activate(expected,id,lease);
             transferred=true;
-            Message=games.RestartOnSwitch?"Cambio guardado. El servicio se está reiniciando. Espera unos segundos y actualiza."
-                :"Cambio guardado. Reinicia el servicio para abrir la partida seleccionada.";
-            return RedirectToPage();
+            // Deliver the complete wait page (including its polling script) before shutting down.
+            // Do not redirect into a transient 502 or render stale data from the previous game.
+            TransitionTarget=id;
+            return Page();
         }
         catch(InvalidOperationException e){Message=e.Message;return RedirectToPage();}
         catch(Exception e) when(e is IOException or UnauthorizedAccessException)

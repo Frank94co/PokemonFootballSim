@@ -56,3 +56,7 @@ En desarrollo el gestor está deshabilitado por defecto. Para probarlo con una
 base dedicada, `Games__Enabled=true`, `Games__RestartOnSwitch=false` y reinicio
 manual del proceso tras seleccionar. El Compose de Coolify habilita ambos
 automáticamente. No funciona con SQL Server.
+
+## Corrección Beta 0.2.1
+
+Rama `v2-dotnet-beta0.2.1`: cambiar solo la rama de Coolify conservando el volumen de ensayo, los secretos y el modo Raw. La activación devuelve una página de espera completa antes de apagar Web; el navegador consulta un endpoint administrativo sin caché que confirma el ID cargado por el proceso, no únicamente la selección en games.json. Los 502 breves durante un reinicio se tratan como errores transitorios del sondeo, sin navegar a la página de error del proxy. Si pasan dos minutos, se ofrece repetir la comprobación sin enviar otra activación. No garantiza disponibilidad de otras pestañas durante el reinicio. El registro y las bases de datos no cambian de formato; se puede volver a beta 0.2.
