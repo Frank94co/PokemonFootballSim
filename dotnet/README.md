@@ -1,4 +1,6 @@
-# Pokémon Football Sim — v2.0.0-alpha.10 (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.11 candidata (.NET)
+
+**alpha.11 candidata:** primera fase de optimización: actas SQLite con compresión reversible y lectura transparente del formato antiguo, utilidades de diagnóstico y copia compactada, cierre de temporada sin materializar actas históricas, historial FIFP acotado por competición, menor retención de datos en laboratorio y página de trabajos. Sin cambios de esquema ni reglas. **Conservar una copia de alpha.10: las actas comprimidas solo son compatibles con esta versión y posteriores que soporten el formato.** Ver [guía de optimización](OPTIMIZATION.md). Compilación y validación sobre la base real pendientes.
 
 **alpha.10:** preparación para alojamiento de una sola instancia: modo Local (solo loopback) y Público (HTTPS, administrador mediante cookie y hash), visitantes de solo lectura, laboratorio protegido, antifalsificación, límites de peticiones, exclusión mutua de simulaciones, bloqueo de archivo SQLite entre procesos cooperantes, copias verificadas en línea, health check, Docker Compose con Caddy y volúmenes persistentes. Los pronósticos costosos se reservan al administrador; resultados confirmados siguen visibles. Sin migración de esquema ni cambios al motor de fútbol de alpha.9.1. Ver [guía de despliegue](DEPLOYMENT.md). Compilación, smoke test y Docker pendientes de ejecutar en un entorno con .NET 10 y Docker.
 
