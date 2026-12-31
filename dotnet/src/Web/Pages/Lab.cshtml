@@ -1,0 +1,34 @@
+@page
+@model LabModel
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+@if(Model.Result?.Status is "queued" or "running"){<meta http-equiv="refresh" content="4">}
+<title>Laboratorio público · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Index">Federaciones regionales</a></div></header>
+<main class="shell">
+<partial name="_AdminNav" />
+<h1>Laboratorio público</h1>
+<section class="panel">
+<p>Explora una federación desde su catálogo inicial. Esta simulación es independiente del universo oficial: no modifica clubes, resultados ni archivos del sitio.</p>
+<form method="post" asp-page-handler="Start" class="filters">
+<label>Federación<select name="region">@foreach(var f in Catalog.Federations){<option value="@f.Code">@f.Name</option>}</select></label>
+<label>Rama<select name="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label>
+<label>Temporadas<input type="number" name="seasons" min="1" max="@Model.MaxSeasons" value="3" required></label>
+<label>Semilla<input type="number" name="seed" value="2026" required></label>
+<button type="submit" disabled="@(Model.Result?.Status is "queued" or "running")">Simular</button>
+</form>
+<p class="muted">Año inicial @Model.InitialYear · una ejecución de hasta @Model.MaxSeasons temporadas · un trabajo simultáneo en todo el sitio · dos minutos entre solicitudes aceptadas por IP. El informe privado se conserva hasta 15 minutos tras terminar, sujeto a capacidad; descárgalo si quieres guardarlo.</p>
+@if(Model.Message is not null){<p class="notice">@Model.Message</p>}
+</section>
+@if(Model.Result is {} r){
+<section class="panel">
+<h2>@(Catalog.Federations.Single(f=>f.Code==r.Options.Region).Name) · @(r.Options.Gender==Gender.M?"Masculina":"Femenina")</h2>
+<p role="status">@r.Phase · @r.Done / @r.Options.Seasons</p>
+<progress class="job-progress" value="@r.Done" max="@r.Options.Seasons"></progress>
+@if(r.Report is {} report){
+<p><a asp-page-handler="Download">Descargar informe JSON</a></p>
+<div class="table-scroll"><table><thead><tr><th>Temporada</th><th>Campeón(es)</th><th>Clubes</th><th>Partidos</th><th>Traspasos</th><th>Cesiones</th><th>Saldo</th><th>Deuda</th><th>Vulnerables</th></tr></thead><tbody>
+@foreach(var y in report.Runs.SelectMany(run=>run.Seasons)){<tr><td>@y.Year</td><td>@string.Join(" / ",y.Champions)</td><td>@y.Clubs</td><td>@y.Matches</td><td>@y.Transfers</td><td>@y.Loans</td><td>@y.Cash.ToString("N0")</td><td>@y.Debt.ToString("N0")</td><td>@y.Vulnerable</td></tr>}
+</tbody></table></div>}
+</section>}
+</main></body></html>
