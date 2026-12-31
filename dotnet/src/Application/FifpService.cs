@@ -9,7 +9,7 @@ public interface IFifpStore
     Task<IReadOnlyList<FifpSummary>> List(CancellationToken ct);
     Task<FifpEdition?> Find(string kind,Gender gender,int year,CancellationToken ct);
     Task<FifpEdition?> Load(Guid id,CancellationToken ct);
-    Task<IReadOnlyList<FifpEdition>> History(Gender gender,CancellationToken ct);
+    Task<IReadOnlyList<FifpEdition>> History(Gender gender,string kind,CancellationToken ct);
     Task<IReadOnlyList<Course>> Domestic(Gender gender,int year,CancellationToken ct);
     Task Add(FifpEdition edition,CancellationToken ct);
 }
@@ -24,7 +24,7 @@ public sealed class FifpService(IFifpStore store)
             if(old.Seed!=seed)throw new InvalidOperationException("La edición ya existe con otra semilla; no se sobrescribirá.");
             return old;
         }
-        var history=(await store.History(gender,ct)).Select(Decode).ToArray();
+        var history=(await store.History(gender,kind,ct)).Select(Decode).ToArray();
         var last=history.Where(e=>e.Kind==kind).OrderBy(e=>e.Year).LastOrDefault();
         int interval=kind=="clubs"?1:kind=="worldcup"?4:2;
         if(last is not null&&year!=last.Year+interval)throw new InvalidOperationException($"La siguiente edición de {kind} debe ser {last.Year+interval}.");
