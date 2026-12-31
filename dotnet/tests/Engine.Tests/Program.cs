@@ -327,7 +327,27 @@ foreach(var g in Enum.GetValues<Gender>())
 {
     var group=worldReady.Where(c=>c.Gender==g).ToArray();
     var ids=group.SelectMany(c=>c.Players).Count();
-    var market=WorldMarket.Run(group,2027,g,catalog.LoadNames());
+    // Opt-in reference run on the same ready world; exact comparison includes
+    // each financial account, movement, audit counter, contract and player.
+    Course[]? reference=null;WorldWindow? oldMarket=null;
+    var names=catalog.LoadNames();
+    if(args.Contains("--market-equivalence"))
+    {
+        reference=JsonSerializer.Deserialize<Course[]>(JsonSerializer.Serialize(group))!;
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        oldMarket=WorldMarketAlpha111.Run(reference,2027,g,names);
+        Console.WriteLine($"Mercado {g} alpha11.1: {clock.Elapsed.TotalSeconds:F3} s");
+    }
+    var optimizedClock=System.Diagnostics.Stopwatch.StartNew();
+    var market=WorldMarket.Run(group,2027,g,names);
+    Console.WriteLine($"Mercado {g} alpha11.2: {optimizedClock.Elapsed.TotalSeconds:F3} s");
+    if(reference is not null)
+    {
+        Check(JsonSerializer.Serialize(oldMarket)==JsonSerializer.Serialize(market),"Ventana idéntica a alpha11.1");
+        for(int i=0;i<group.Length;i++)
+            Check(JsonSerializer.Serialize(reference[i])==JsonSerializer.Serialize(group[i]),"Mercado equivalente incluso auditoría: "+group[i].Region+" "+g);
+        Console.WriteLine($"Equivalencia exacta alpha11.1/11.2 {g}: OK");
+    }
     Check(group.Sum(c=>c.Players.Count)==ids,"Mercado conserva registros");
     Check(market.Transfers+market.FreeSignings>0,"Mercado internacional no vacío");
     foreach(var c in group)ManagementEngine.Validate(c,ManagementEngine.Read(c));
@@ -485,6 +505,20 @@ if(args.Contains("--long"))
         longCourse=n;
     }
 }
+// The isolated lab omits only archived reports, not match events used for
+// discipline, fatigue, penalties, standings or successor economics.
+foreach(string region in new[]{"JHT","PAL"})
+{
+    var normal=service.Create(region,Gender.M,2026,2026);
+    var light=JsonSerializer.Deserialize<Course>(JsonSerializer.Serialize(normal))!;
+    CourseService.Simulate(normal);
+    CourseService.Simulate(light,retainReports:false);
+    Check(normal.Fixtures.All(f=>f.ReportJson is not null)&&light.Fixtures.All(f=>f.ReportJson is null),"Solo laboratorio omite actas");
+    foreach(var f in normal.Fixtures)f.ReportJson=null;
+    Check(JsonSerializer.Serialize(normal)==JsonSerializer.Serialize(light),"Resultados y tablas idénticos modo laboratorio "+region);
+    var normalNext=service.Next(normal);var lightNext=service.Next(light);
+    Check(normalNext.ManagementJson!.Replace(normalNext.Id.ToString(),"NEW-COURSE",StringComparison.OrdinalIgnoreCase)==lightNext.ManagementJson!.Replace(lightNext.Id.ToString(),"NEW-COURSE",StringComparison.OrdinalIgnoreCase),"Economía idéntica modo laboratorio "+region);
+}
 // Real SQLite: new compressed storage and legacy plaintext must both work
 // through EF materialization and projections. Closing must not rewrite reports.
 await using(var connection=new SqliteConnection("Data Source=:memory:"))
@@ -498,12 +532,12 @@ await using(var connection=new SqliteConnection("Data Source=:memory:"))
     {
         await db.Database.EnsureCreatedAsync();
         db.Courses.Add(new Course{Id=id,Region="JHT",Gender=Gender.M,Year=2020,Status=CourseStatus.Completed,
-            Fixtures=[new Fixture{CourseId=id,Sequence=1,HomeId="a",AwayId="b",HomeGoals=2,AwayGoals=1,ReportJson=original},
+            ManagementJson=original,Fixtures=[new Fixture{CourseId=id,Sequence=1,HomeId="a",AwayId="b",HomeGoals=2,AwayGoals=1,ReportJson=original},
                 new Fixture{CourseId=id,Sequence=2,HomeId="b",AwayId="a",HomeGoals=1,AwayGoals=0,ReportJson=original},
                 new Fixture{CourseId=id,Sequence=3,HomeId="a",AwayId="b",ReportJson=null}]});
         for(int year=2020;year<=2027;year++)
         {
-            db.FifpEditions.Add(new FifpEdition{Id=Guid.NewGuid(),Kind="clubs",Gender=Gender.M,Year=year});
+            db.FifpEditions.Add(new FifpEdition{Id=Guid.NewGuid(),Kind="clubs",Gender=Gender.M,Year=year,Payload=original});
             if(year%2==0)db.FifpEditions.Add(new FifpEdition{Id=Guid.NewGuid(),Kind="nations",Gender=Gender.M,Year=year});
         }
         await db.SaveChangesAsync();
@@ -511,18 +545,55 @@ await using(var connection=new SqliteConnection("Data Source=:memory:"))
         await using var command=connection.CreateCommand();
         command.CommandText="SELECT ReportJson FROM Fixtures WHERE Sequence=1";
         Check(((string)(await command.ExecuteScalarAsync())!).StartsWith(MatchReportStorage.Prefix),"SQLite guarda acta comprimida");
+        command.CommandText="SELECT ManagementJson FROM Courses";
+        Check(((string)(await command.ExecuteScalarAsync())!).StartsWith(MatchReportStorage.Prefix),"SQLite guarda gestión comprimida");
+        command.CommandText="SELECT Payload FROM FifpEditions WHERE Kind='clubs' LIMIT 1";
+        Check(((string)(await command.ExecuteScalarAsync())!).StartsWith(MatchReportStorage.Prefix),"SQLite guarda FIFP comprimida");
+        await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE FifpEditions SET Payload={original} WHERE Kind='clubs' AND Year=2020");
+        await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE Courses SET ManagementJson={original}");
+
     }
     await using(var db=new FootballDb(options))
     {
         var reports=await db.Fixtures.AsNoTracking().OrderBy(f=>f.Sequence).Select(f=>f.ReportJson).ToListAsync();
         Check(reports.SequenceEqual(new string?[]{original,original,null}),"EF lee ambos formatos y conserva null");
+        Check(await db.Courses.AsNoTracking().Select(c=>c.ManagementJson).SingleAsync()==original,"EF lee gestión antigua");
+        Check((await db.FifpEditions.AsNoTracking().Where(e=>e.Kind=="clubs").Select(e=>e.Payload).ToListAsync()).All(x=>x==original),"EF lee FIFP antigua y comprimida");
+        // Market ExecuteUpdate must use the provider's converter too.
+        await db.Courses.Where(c=>c.Id==id).ExecuteUpdateAsync(set=>set.SetProperty(c=>c.ManagementJson,original));
+        await using(var raw=connection.CreateCommand())
+        {
+            raw.CommandText="SELECT ManagementJson FROM Courses";
+            Check(((string)(await raw.ExecuteScalarAsync())!).StartsWith(MatchReportStorage.Prefix),"ExecuteUpdate comprime gestión");
+        }
         var store=new EfCourseStore(db);
         var old=(await store.LoadForAdvance(id,CancellationToken.None))!;
         Check(old.Fixtures.Count==3&&old.Fixtures.All(f=>f.ReportJson is null)&&old.Fixtures.Count(f=>f.Played)==2,"Cerrar curso no carga actas");
         old.Fixtures.Add(new Fixture{CourseId=id,Sequence=4,Division=-1,HomeId="a",AwayId="b",HomeGoals=1,AwayGoals=0,ReportJson=original});
-        await store.AddSuccessor(old,new Course{Id=successorId,Region="JHT",Gender=Gender.M,Year=2021,PreviousCourseId=id},CancellationToken.None);
-        var saved=await db.Fixtures.AsNoTracking().OrderBy(f=>f.Sequence).Select(f=>f.ReportJson).ToListAsync();
+        var next=new Course{Id=successorId,Region="JHT",Gender=Gender.M,Year=2021,PreviousCourseId=id,ManagementJson=original,Seed=41,
+            Teams=[new CourseTeam{CourseId=successorId,TeamId="a",Name="Águila",City="Malva",InstitutionId="i",ParentId="b",CupEligible=false,Territory="Oeste",Side="N",Division=3,Group="2",Attack=62.3,Defense=55.1}],
+            Table=[new Standing{CourseId=successorId,TeamId="a",Division=3,Group="2",Split="B",Rank=4,Played=1,Won=1,GoalsFor=3,GoalsAgainst=1,Points=3}],
+            Players=Enumerable.Range(1,50).Select(n=>new Player{CourseId=successorId,Id=$"p{n:00}",TeamId="a",FirstName="Héctor",LastName="松本",Nationality="JHT",Position=Position.MID,Number=n,BirthYear=2000,Overall=62.5}).ToList(),
+            Fixtures=Enumerable.Range(1,50).Select(n=>new Fixture{CourseId=successorId,Sequence=n,HomeId="a",AwayId="b",Group="2",Stage="Liga",Division=3,Matchday=n,LegacyStatus="LEGACY",LegacyDate="2021-01-01",LegacyMatchId=n}).ToList()};
+        await store.AddSuccessor(old,next,CancellationToken.None);
+        var loaded=(await store.Load(successorId,CancellationToken.None))!;
+        loaded.Players=loaded.Players.OrderBy(p=>p.Id,StringComparer.Ordinal).ToList();
+        loaded.Fixtures=loaded.Fixtures.OrderBy(f=>f.Sequence).ToList();
+        Check(JsonSerializer.Serialize(next)==JsonSerializer.Serialize(loaded),"Inserción SQLite por lotes: equivalencia de grafo");
+        var saved=await db.Fixtures.AsNoTracking().Where(f=>f.CourseId==id).OrderBy(f=>f.Sequence).Select(f=>f.ReportJson).ToListAsync();
         Check(saved.SequenceEqual(new string?[]{original,original,null,original}),"Playoff nuevo y actas históricas conservadas");
+        // Reinsert the existing playoff at the end of the batch transaction:
+        // the new course and every child must roll back.
+        var failedId=Guid.NewGuid();
+        try
+        {
+            await store.AddSuccessor(old,new Course{Id=failedId,Region="JHT",Gender=Gender.M,Year=2022,PreviousCourseId=successorId,
+                Teams=[new CourseTeam{CourseId=failedId,TeamId="x"}]},CancellationToken.None);
+            throw new Exception("Se aceptó playoff duplicado.");
+        }
+        catch(DbUpdateException ex) when(ex.InnerException is SqliteException sqlite&&sqlite.SqliteErrorCode==19){ }
+        Check(!await db.Courses.AsNoTracking().AnyAsync(c=>c.Id==failedId)&&!await db.Teams.AsNoTracking().AnyAsync(t=>t.CourseId==failedId),"Rollback íntegro del sucesor");
+
         var fifp=new EfFifpStore(db);
         var clubs=await fifp.History(Gender.M,"clubs",CancellationToken.None);
         var nations=await fifp.History(Gender.M,"nations",CancellationToken.None);
