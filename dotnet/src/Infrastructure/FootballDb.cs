@@ -42,8 +42,14 @@ public sealed class FootballDb(DbContextOptions<FootballDb> options) : DbContext
         b.Entity<Fixture>().Property(x=>x.Sequence).ValueGeneratedNever();
         b.Entity<Fixture>().Ignore(x=>x.Played);
         if(Database.IsSqlite())
+        {
             b.Entity<Fixture>().Property(x=>x.ReportJson)
                 .HasConversion(v=>MatchReportStorage.Encode(v!),v=>MatchReportStorage.Decode(v!));
+            b.Entity<Course>().Property(x=>x.ManagementJson)
+                .HasConversion(v=>MatchReportStorage.Encode(v!),v=>MatchReportStorage.Decode(v!));
+            b.Entity<FifpEdition>().Property(x=>x.Payload)
+                .HasConversion(v=>MatchReportStorage.Encode(v),v=>MatchReportStorage.Decode(v));
+        }
         b.Entity<Fixture>().HasIndex(x=>new{x.CourseId,x.Division,x.Matchday});
         b.Entity<Standing>().HasKey(x=>new{x.CourseId,x.TeamId});
         b.Entity<Standing>().Property(x=>x.TeamId).HasMaxLength(80);
@@ -78,7 +84,14 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
     }
     public async Task AddSuccessor(Course previous,Course successor,CancellationToken ct)
     {
-        // Next rejects previous courses that already have closing playoffs.
+        // SQLite can insert all successor rows in bounded parameterized batches.
+        // SQL Server retains the existing EF path.
+        if(db.Database.IsSqlite())
+        {
+            try{await SqliteSeasonWriter.AddSuccessor(db,previous,successor,ct);}
+            catch(System.Data.Common.DbException ex){throw new DbUpdateException("No se pudo guardar el sucesor SQLite.",ex);}
+            return;
+        }
         // The transaction in SaveChanges commits both inserts or neither.
         db.Fixtures.AddRange(previous.Fixtures.Where(f=>f.Division==-1));
         db.Courses.Add(successor);
