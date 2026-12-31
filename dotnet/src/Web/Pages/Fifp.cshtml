@@ -3,24 +3,23 @@
 @using PokemonFootballSim.Engine
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIFP · Competiciones internacionales</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Competiciones internacionales</span></a><a class="header-link" asp-page="/Index">Federaciones regionales</a></div></header>
+<body><partial name="_SiteNav" />
 <main class="shell">
-<partial name="_AdminNav" />
 @{bool admin=PokemonFootballSim.Web.SiteAccess.IsAdmin(User);}
 <h1>Federación Internacional de Fútbol Pokémon</h1>
-<p><a asp-page="/Honours">Palmarés internacional →</a></p>
+
 @if(admin){
-<section class="panel"><h2>Simulación global</h2><form method="post" asp-page="/Jobs" asp-page-handler="Global" class="filters"><label>Curso doméstico<input type="number" name="year" value="@Model.GlobalYear" min="1900" max="9996" required></label><label>Semilla<input type="number" name="seed" value="2026" required></label><button>Simular todas las regiones</button></form><a asp-page="/Jobs">Consultar ejecuciones y laboratorio →</a></section>
+<details class="panel admin-tools" open="@(Model.Editions.Count==0)"><summary>Simulación global</summary><form method="post" asp-page="/Jobs" asp-page-handler="Global" class="filters"><label>Curso doméstico<input type="number" name="year" value="@Model.GlobalYear" min="1900" max="9996" required></label><label>Semilla<input type="number" name="seed" value="2026" required></label><button>Simular todas las regiones</button></form><a asp-page="/Jobs">Consultar ejecuciones y laboratorio →</a></details>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
-<section class="panel">
-<h2>Simular edición</h2>
+<details class="panel admin-tools" open="@(Model.Editions.Count==0)">
+<summary>Simular edición</summary>
 <form method="post" asp-page-handler="Simulate" class="filters" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';">
 <label>Modalidad<select name="kind"><option value="clubs">Clubes</option><option value="worldcup">Copa Mundial</option><option value="nations">Liga de Naciones</option></select></label>
 <label>Rama<select name="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label>
 <label>Año de edición<input type="number" name="year" value="@Model.DefaultYear" min="1901" max="9997" required></label>
 <label>Semilla<input type="number" name="seed" value="2026" required></label><button>Simular edición</button></form>
 <p class="muted">Se requieren las nueve temporadas domésticas del año anterior, en la rama seleccionada. En clubes, deben incluir su copa nacional. Las ediciones archivadas no se sobrescriben.</p>
-</section>
+</details>
 }
 @if(Model.Editions.Count>0){
 <section class="panel">

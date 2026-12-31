@@ -1,8 +1,8 @@
 @page
 @model HonoursModel
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Palmarés · FIFP</title><link rel="stylesheet" href="/style.css"></head><body style="--accent:@Model.Color">
-<header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
-@if(Model.Course is {} c){<a asp-page="/Index" asp-route-course="@c.Id">← Volver a @FifpModel.RegionName(c.Region)</a>}else{<a asp-page="/Fifp">← Volver a la FIFP</a>}
+<partial name="_SiteNav" /><main class="shell">
+@if(Model.Course is {} c){<partial name="_CourseNav" model="c.Id" /><a asp-page="/Index" asp-route-course="@c.Id">← Volver a @FifpModel.RegionName(c.Region)</a>}else{<a asp-page="/Fifp">← Volver a la FIFP</a>}
 <h1>Palmarés · @(Model.International?"FIFP":FifpModel.RegionName(Model.Course!.Region))</h1>
 <section class="panel"><form method="get" class="filters"><input type="hidden" name="course" value="@Model.Course?.Id">
 @if(Model.International){<label>Rama<select name="gender" onchange="this.form.submit()"><option value="M" selected="@(Model.Gender==Gender.M)">Masculina</option><option value="F" selected="@(Model.Gender==Gender.F)">Femenina</option></select></label>}

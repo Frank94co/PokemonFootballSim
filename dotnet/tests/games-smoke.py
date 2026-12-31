@@ -112,7 +112,14 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
             assert request(visitor,"/Admin/Games")[0] in (302,401,403)
             assert request(visitor,"/Admin/Games?handler=SwitchStatus&target=original")[0] in (302,401,403)
             assert request(visitor,"/Admin/Games?handler=Create",{"expected":"original","name":"intruso"})[0]==403
+            status,page=request(visitor,"/")
+            assert status==200 and page.count('id="site-navigation"')==1
+            assert 'class="active-game"' not in page and "/Admin/Games" not in page
             admin=login()
+            for url in ("/","/Fifp","/Admin/Games","/Admin/Control","/Jobs"):
+                status,page=request(admin,url)
+                assert status==200 and page.count('id="site-navigation"')==1, (url,status)
+                assert 'class="active-game"' in page and "Partida original" in page, url
             assert request(admin,"/Admin/Games?handler=Create",{"expected":"original","name":"sin csrf"})[0]==400
             status,body=request(admin,"/Admin/Games?handler=SwitchStatus&target=original")
             assert status==200 and json.loads(body)=={"activeId":"original","pendingId":None,"ready":True}
@@ -124,6 +131,14 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
                 if count(original)==1:break
                 time.sleep(.25)
             assert count(original)==1
+            with closing(sqlite3.connect(original)) as db:
+                course=db.execute("SELECT Id FROM Courses").fetchone()[0]
+            for url in ("/","/Management","/Statistics","/Honours"):
+                status,page=request(admin,url+"?course="+course)
+                assert status==200 and page.count('id="course-navigation"')==1, (url,status)
+                assert page.lower().count("course="+course.lower())>=4, url
+            retry_action(admin,"Rename",{"expected":"original","id":"original","name":"Historial Alola"},lambda:manifest()["Games"][0]["Name"]=="Historial Alola")
+            assert "Historial Alola" in request(admin,"/Fifp")[1]
             retry_action(admin,"Create",{"expected":"original","name":"Partida limpia"},lambda:len(manifest()["Games"])==2)
             slot=next(x["Id"] for x in manifest()["Games"] if x["Id"]!="original")
             assert request(admin,"/Admin/Games?handler=Activate",{"expected":"original","id":slot})[0]==400
@@ -138,6 +153,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
             assert not json.loads(request(admin,"/Admin/Games?handler=SwitchStatus&target=original")[1])["ready"]
             assert count(fresh)==0 and count(original)==1
             assert "Partida limpia" in request(admin,"/Admin/Games")[1]
+            assert "Partida limpia" in request(admin,"/Fifp")[1]
             assert post(admin,"/Admin/Games?handler=Create",{"expected":"original","name":"obsoleta"})[0]==400
             wait_for(lambda:bool(list((fresh.parent/"backups"/"automatic").glob("pfs-auto-*.db"))))
             retry_action(admin,"Activate",{"expected":slot,"id":"original","confirmation":"CAMBIAR"},lambda:manifest()["ActiveId"]=="original")

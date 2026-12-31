@@ -54,3 +54,36 @@
 .chronicle{line-height:1.65}.chronicle h3,.chronicle h4{font-size:1.25rem;line-height:1.25}.chronicle p{max-width:85ch}.chronicle small{display:block;margin-block:12px}
 
 .control-page .heading h1,.control-page .heading h2{margin-bottom:0}.control-jobs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.control-jobs article{padding:14px;border:1px solid #dbe4ed;border-radius:8px;background:#f9fbfd;min-width:0}.control-jobs p{overflow-wrap:anywhere}.control-page .table-scroll{margin-bottom:0}.control-page th:first-child,.control-page td:first-child{text-align:left}
+
+/* Shared navigation: consistent structure, regional accent, keyboard and touch targets. */
+.site-header{padding:0;border-bottom:4px solid var(--accent)}
+header .site-head{display:block;padding-block:12px}
+.site-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.site-title .brand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.active-game{display:flex;flex-direction:column;max-width:100%;color:#fff;text-decoration:none;border:1px solid #ffffff40;border-radius:8px;padding:7px 12px;overflow-wrap:anywhere}
+.active-game small{color:#d5e3f3;font-size:.75rem}.active-game strong{font-size:.91rem}
+.site-primary,.site-admin,.course-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.site-primary{margin-top:10px}
+.site-primary a,.site-admin a,.course-nav a{display:flex;align-items:center;min-height:44px;padding:9px 12px;text-decoration:none;border-radius:7px;font-weight:650;line-height:1.25}
+.site-primary a{color:white}.site-primary .is-active{background:#fff;color:#102e52}
+.site-admin{border-top:1px solid #ffffff30;margin-top:8px;padding-top:6px;font-size:.86rem}
+.site-admin a{color:#dce9f8}.site-admin a[aria-current]{background:#ffffff24;color:#fff}
+.site-admin form{margin:0;margin-left:auto}.site-admin button{background:transparent;border:1px solid #ffffff40;min-height:44px}
+.site-header a:hover,.site-header button:hover{box-shadow:inset 0 0 0 2px #ffffff55}.site-header a:focus-visible,.site-header button:focus-visible{outline:3px solid #f5c96b;outline-offset:2px}
+.course-nav{margin:14px 0 18px;gap:8px;border-bottom:1px solid #cbd7e3;padding-bottom:8px}
+.course-nav a{background:#fff;border:1px solid #d0dbe6;color:#17324e;flex:0 1 auto}
+.course-nav a[aria-current]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent);background:#eaf0f6}
+.course-nav a:hover{background:#eaf0f6}.course-nav a:focus-visible,.regions a:focus-visible{outline:3px solid #174a83;outline-offset:2px}
+.regions{flex-wrap:wrap;overflow:visible}.regions a{min-height:44px;display:flex;align-items:center;justify-content:center}
+.admin-tools summary{font-size:1.1rem;font-weight:750;cursor:pointer;min-height:34px}
+.admin-tools[open] summary{margin-bottom:12px}
+.game-options{margin:12px 0}.game-options summary{font-weight:650;cursor:pointer;padding:10px 0}
+@media(max-width:600px){
+ header .site-head{padding-inline:12px}.site-title .brand{font-size:1.25rem}
+ .site-primary,.course-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .site-primary a,.course-nav a{font-size:.85rem;padding:10px;justify-content:center;text-align:center}
+ .site-primary a:last-child{grid-column:1/-1}
+ .site-admin{gap:4px}.site-admin a{padding-inline:9px}.site-admin form{margin-left:0}
+ .regions{gap:6px}.regions a{flex:1 1 28%;font-size:.82rem;padding:8px;white-space:normal}
+ .active-game{width:100%}
+}

@@ -4,9 +4,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Centro de control · FIFP</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Jobs">Ejecuciones</a></div></header>
+<body><partial name="_SiteNav" />
 <main class="shell control-page">
-<partial name="_AdminNav" />
 <div class="heading"><h1>Centro de control</h1><span class="tag @(Model.Maintenance?"playoff":"up")">@(Model.Maintenance?"Mantenimiento":"Consulta habilitada")</span></div>
 @if(Model.Message is {} message){<p class="notice">@message</p>}
 <section class="panel">

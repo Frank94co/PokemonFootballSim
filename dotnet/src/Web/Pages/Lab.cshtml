@@ -4,9 +4,8 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 @if(Model.Result?.Status is "queued" or "running"){<meta http-equiv="refresh" content="4">}
 <title>Laboratorio público · FIFP</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Index">Federaciones regionales</a></div></header>
+<body><partial name="_SiteNav" />
 <main class="shell">
-<partial name="_AdminNav" />
 <h1>Laboratorio público</h1>
 <section class="panel">
 <p>Explora una federación desde su catálogo inicial. Esta simulación es independiente del universo oficial: no modifica clubes, resultados ni archivos del sitio.</p>

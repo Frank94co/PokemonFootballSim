@@ -7,7 +7,7 @@
 }
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestión de clubes · FIFP</title><link rel="stylesheet" href="/style.css"></head>
-<body class="management-page"><header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
+<body class="management-page" style="--accent:@(Catalog.Federations.FirstOrDefault(f=>f.Code==Model.Region)?.Color ?? "#174a7c")"><partial name="_SiteNav" />
 <main class="shell">
 <h1>Gestión de clubes</h1>
 <nav class="regions" aria-label="Federaciones">
@@ -16,7 +16,8 @@
 @if(Model.Selected is {} c){
 var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 <section class="panel" style="--accent:@federation.Color">
-<div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><a asp-page="/Index" asp-route-course="@c.Id">Volver a competiciones</a></div>
+<div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div></div>
+<partial name="_CourseNav" model="c.Id" />
 <form method="get" class="filters">
 <input type="hidden" name="region" value="@c.Region">
 <label>Rama<select name="gender" onchange="this.form.submit()">

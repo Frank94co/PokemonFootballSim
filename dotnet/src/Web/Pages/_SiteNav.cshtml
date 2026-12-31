@@ -1,0 +1,35 @@
+@inject PokemonFootballSim.Web.SiteAccess Access
+@inject PokemonFootballSim.Web.GameLibrary Games
+@inject PokemonFootballSim.Web.PublicLabService PublicLab
+@{
+    var page=ViewContext.RouteData.Values["page"]?.ToString()??"";
+    bool admin=PokemonFootballSim.Web.SiteAccess.IsAdmin(User);
+    var course=Context.Request.Query["course"].FirstOrDefault();
+    var region=Context.Request.Query["region"].FirstOrDefault();
+    bool domestic=page is "/Index" or "/Management" or "/Match" or "/Career" or "/ClubHistory" || ((page is "/Statistics" or "/Honours") && !string.IsNullOrEmpty(course));
+    bool international=page=="/Fifp" || (page=="/Statistics" && !domestic);
+}
+<header class="site-header">
+<div class="shell site-head">
+<div class="site-title"><a asp-page="/Fifp" class="brand">FIFP <span>Football Simulator</span></a>
+@if(admin&&Games.Enabled){<a class="active-game" asp-page="/Admin/Games"><small>Partida activa</small><strong>@Games.ActiveName</strong></a>}
+</div>
+<nav class="site-primary" aria-label="Navegación principal" id="site-navigation">
+<a asp-page="/Index" asp-route-course="@(domestic?course:null)" asp-route-region="@(domestic&&string.IsNullOrEmpty(course)?region:null)" class="@(domestic?"is-active":"")" aria-current="@(domestic?"location":null)">Federaciones</a>
+<a asp-page="/Fifp" class="@(international?"is-active":"")" aria-current="@(international?"location":null)">FIFP internacional</a>
+<a asp-page="/Honours" class="@(page=="/Honours"&&!domestic?"is-active":"")" aria-current="@(page=="/Honours"&&!domestic?"page":null)">Palmarés internacional</a>
+</nav>
+<nav class="site-admin" aria-label="Administración y acceso">
+@if(admin){
+@if(Games.Enabled){<a asp-page="/Admin/Games" aria-current="@(page=="/Admin/Games"?"page":null)">Partidas</a>}
+<a asp-page="/Jobs" aria-current="@(page=="/Jobs"?"page":null)">Ejecuciones y laboratorio</a>
+@if(PublicLab.Enabled){<a asp-page="/Lab" aria-current="@(page=="/Lab"?"page":null)">Laboratorio público</a>}
+<a asp-page="/Admin/Control" aria-current="@(page=="/Admin/Control"?"page":null)">Centro de control</a>
+@if(Access.Public){<form method="post" asp-page="/Admin/Logout"><button type="submit">Cerrar sesión</button></form>}
+}else if(Access.Public){
+@if(PublicLab.Enabled){<a asp-page="/Lab" aria-current="@(page=="/Lab"?"page":null)">Laboratorio público</a>}
+<a asp-page="/Admin/Login" aria-current="@(page=="/Admin/Login"?"page":null)">Acceso administrativo</a>
+}
+</nav>
+</div>
+</header>

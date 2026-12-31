@@ -4,9 +4,8 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 @if(Model.Selected?.Status is "queued" or "running"){<meta http-equiv="refresh" content="4">}
 <title>Simulación global y laboratorio · FIFP</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Index">Federaciones regionales</a></div></header>
+<body><partial name="_SiteNav" />
 <main class="shell">
-<partial name="_AdminNav" />
 <h1>Simulación y laboratorio</h1>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
 <section class="panel">

@@ -12,6 +12,7 @@ public sealed class MatchModel(FootballDb db):PageModel
     public Fixture Fixture {get;private set;}=null!;
     public CourseTeam Home {get;private set;}=null!;
     public CourseTeam Away {get;private set;}=null!;
+    public string Color {get;private set;}="#174a7c";
     public MatchReport? Report {get;private set;}
     public MatchNarrative? Chronicle {get;private set;}
     public async Task<IActionResult> OnGetAsync(Guid course,int sequence,CancellationToken ct)
@@ -22,9 +23,10 @@ public sealed class MatchModel(FootballDb db):PageModel
         Home=await db.Teams.AsNoTracking().SingleAsync(x=>x.CourseId==course&&x.TeamId==fixture.HomeId,ct);
         Away=await db.Teams.AsNoTracking().SingleAsync(x=>x.CourseId==course&&x.TeamId==fixture.AwayId,ct);
         if(fixture.ReportJson is not null)Report=JsonSerializer.Deserialize<MatchReport>(fixture.ReportJson);
+        string region=await db.Courses.AsNoTracking().Where(c=>c.Id==course).Select(c=>c.Region).SingleAsync(ct);
+        Color=Catalog.Federations.FirstOrDefault(f=>f.Code==region)?.Color??"#174a7c";
         if(fixture.Played)
         {
-            string region=await db.Courses.AsNoTracking().Where(c=>c.Id==course).Select(c=>c.Region).SingleAsync(ct);
             Chronicle=MatchNarrativeEngine.Domestic(fixture,Home,Away,Report,region);
         }
         return Page();

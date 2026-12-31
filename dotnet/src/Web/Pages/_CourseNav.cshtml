@@ -1,0 +1,8 @@
+@model Guid
+@{var page=ViewContext.RouteData.Values["page"]?.ToString()??"";}
+<nav class="course-nav" aria-label="Secciones de la temporada" id="course-navigation">
+<a asp-page="/Index" asp-route-course="@Model" aria-current="@(page=="/Index"||page=="/Match"?"location":null)">Competiciones</a>
+<a asp-page="/Statistics" asp-route-course="@Model" aria-current="@(page=="/Statistics"||page=="/Career"?"location":null)">Estadísticas</a>
+<a asp-page="/Management" asp-route-course="@Model" aria-current="@(page=="/Management"||page=="/ClubHistory"?"location":null)">Clubes y mercado</a>
+<a asp-page="/Honours" asp-route-course="@Model" aria-current="@(page=="/Honours"?"page":null)">Palmarés regional</a>
+</nav>

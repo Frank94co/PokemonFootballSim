@@ -36,6 +36,8 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
     }
     public async Task<IActionResult> OnPostCreateAsync(string expected,string? name,CancellationToken ct)
         =>await Mutate(expected,()=>games.Create(expected,name),"Partida vacía creada. Todavía no es la partida activa.",ct);
+    public async Task<IActionResult> OnPostRenameAsync(string expected,string id,string? name,CancellationToken ct)
+        =>await Mutate(expected,()=>games.Rename(expected,id,name),"Nombre de partida actualizado.",ct);
     public async Task<IActionResult> OnPostArchiveAsync(string expected,string id,bool archived,CancellationToken ct)
         =>await Mutate(expected,()=>games.Archive(expected,id,archived),archived?"Partida archivada; los datos se conservan.":"Partida recuperada del archivo.",ct);
     private async Task<IActionResult> Mutate(string expected,Action change,string success,CancellationToken ct)

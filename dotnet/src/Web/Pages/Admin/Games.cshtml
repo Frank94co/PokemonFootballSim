@@ -2,7 +2,7 @@
 @model PokemonFootballSim.Web.Pages.Admin.GamesModel
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partidas · FIFP</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><div class="shell"><a class="brand" asp-page="/Fifp">FIFP <span>Football Simulator</span></a><a class="header-link" asp-page="/Admin/Control">Centro de control</a></div></header>
+<body>@if(Model.TransitionTarget is null){<partial name="_SiteNav" />}else{<header><div class="shell"><span class="brand">FIFP <span>Football Simulator</span></span></div></header>}
 <main class="shell control-page">
 @if(Model.TransitionTarget is {} target){
 <section class="panel" id="game-transition" data-target="@target" data-status-url="@Url.Page("/Admin/Games","SwitchStatus")" data-return-url="@Url.Page("/Admin/Games")">
@@ -62,7 +62,6 @@
 }
 </section>
 }else{
-<partial name="_AdminNav"/>
 <div class="heading"><h1>Partidas</h1><a asp-page="/Admin/Control">Copias y servidor →</a></div>
 @if(Model.Message is {} message){<p role="status" class="notice">@message</p>}
 @if(Model.PendingId is not null){<p role="status" class="notice">Cambio pendiente. @(Model.RestartOnSwitch?"Espera el reinicio y recarga esta página.":"Reinicia el servicio para completar el cambio.")</p>}
@@ -70,6 +69,7 @@
 <div class="heading"><h2>Partida activa</h2><span class="tag up">En uso</span></div>
 @foreach(var active in Model.Entries.Where(x=>x.Active)){
 <h3>@active.Name</h3><div class="management-stats"><article><small>Cursos</small><strong>@Model.Courses</strong></article><article><small>Último año</small><strong>@(Model.LastYear?.ToString()??"Sin inicializar")</strong></article><article><small>SQLite y WAL</small><strong>@((active.Bytes/1073741824d).ToString("N2")) GiB</strong></article></div>
+@if(Model.PendingId is null){<details class="game-options"><summary>Renombrar partida</summary><form method="post" asp-page-handler="Rename" class="filters"><input type="hidden" name="expected" value="@Model.ActiveId"/><input type="hidden" name="id" value="@active.Id"/><label>Nuevo nombre<input name="name" maxlength="60" required value="@active.Name"/></label><button type="submit">Guardar nombre</button></form></details>}
 }
 <p class="muted">Cada partida tiene su base y copias automáticas independientes. Los cambios solo se aplican después de reiniciar el servicio; no se modifica la partida original.</p>
 </section>
@@ -88,6 +88,7 @@
 <div class="heading"><h3>@game.Name</h3><span class="tag @(game.Archived?"playoff":"up")">@(game.Archived?"Archivada":game.Available?"Disponible":"Archivo ausente")</span></div>
 <p class="muted">@game.CreatedUtc.ToString("yyyy-MM-dd HH:mm") UTC · @((game.Bytes/1073741824d).ToString("N2")) GiB</p>
 @if(Model.PendingId is null){
+<details class="game-options"><summary>Renombrar partida</summary><form method="post" asp-page-handler="Rename" class="filters"><input type="hidden" name="expected" value="@Model.ActiveId"/><input type="hidden" name="id" value="@game.Id"/><label>Nuevo nombre<input name="name" maxlength="60" required value="@game.Name"/></label><button type="submit">Guardar nombre</button></form></details>
 <div class="season-actions">
 @if(!game.Archived&&game.Available){
 <form method="post" asp-page-handler="Activate">

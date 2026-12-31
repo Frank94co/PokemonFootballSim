@@ -2,7 +2,8 @@
 @model ClubHistoryModel
 @using PokemonFootballSim.Engine
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Historia · @Model.Name</title><link rel="stylesheet" href="/style.css"></head>
-<body style="--accent:@Model.Color"><header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
+<body style="--accent:@Model.Color"><partial name="_SiteNav" /><main class="shell">
+<partial name="_CourseNav" model="Model.CourseId" />
 <a asp-page="/Index" asp-route-course="@Model.CourseId">← Volver a la competición</a><h1>@Model.Name</h1>
 <section class="panel"><h2>Trayectoria en la pirámide</h2>
 <div class="management-stats"><article><small>Cursos registrados</small><strong>@Model.Seasons.Count</strong></article><article><small>Ascensos confirmados</small><strong>@Model.Seasons.Count(s=>s.Movement=="Ascenso")</strong></article><article><small>Descensos confirmados</small><strong>@Model.Seasons.Count(s=>s.Movement=="Descenso")</strong></article></div>

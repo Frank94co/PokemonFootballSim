@@ -19,6 +19,7 @@ public sealed class GameLibrary
     public bool Enabled {get;}
     public bool RestartOnSwitch {get;}
     public string ActiveId {get;}=OriginalId;
+    public string? ActiveName {get{lock(sync)return manifest?.Games.FirstOrDefault(x=>x.Id==ActiveId)?.Name;}}
     public string? PendingId {get{lock(sync)return manifest?.ActiveId!=ActiveId?manifest?.ActiveId:null;}}
     private IDisposable? switchLease;
     public GameLibrary(IConfiguration config)
@@ -130,6 +131,20 @@ public sealed class GameLibrary
             using(var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write)){}
             // A failure leaves the new directory unlisted; neither the original nor any other save is modified.
             Save(Current with{Games=[..Current.Games,new(id,name,DateTimeOffset.UtcNow)]});
+        }
+    }
+    public void Rename(string expected,string id,string? name)
+    {
+        name=name?.Trim();
+        if(string.IsNullOrWhiteSpace(name)||name.Length>60||name.Any(char.IsControl))
+            throw new InvalidOperationException("Introduce un nombre de partida de 1 a 60 caracteres.");
+        lock(sync)
+        {
+            RequireCurrent(expected);
+            if(!Current.Games.Any(x=>x.Id==id))throw new InvalidOperationException("Partida no encontrada.");
+            if(Current.Games.Any(x=>x.Id!=id&&string.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException("Ya existe una partida con ese nombre.");
+            Save(Current with{Games=Current.Games.Select(x=>x.Id==id?x with{Name=name}:x).ToList()});
         }
     }
     public void Archive(string expected,string id,bool archived)

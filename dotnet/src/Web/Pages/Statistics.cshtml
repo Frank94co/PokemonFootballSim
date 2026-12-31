@@ -1,8 +1,8 @@
 @page
 @model StatisticsModel
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estadísticas · FIFP</title><link rel="stylesheet" href="/style.css"></head>
-<body style="--accent:@Model.Color"><header><div class="shell"><a class="brand" asp-page="/Index">FIFP <span>Football Simulator</span></a></div></header><main class="shell">
-@if(Model.Course is {} c){<a asp-page="/Index" asp-route-course="@c.Id" asp-route-division="@Model.Division" asp-route-group="@Model.Group">← Volver a la competición</a>}
+<body style="--accent:@Model.Color"><partial name="_SiteNav" /><main class="shell">
+@if(Model.Course is {} c){<partial name="_CourseNav" model="c.Id" /><a asp-page="/Index" asp-route-course="@c.Id" asp-route-division="@Model.Division" asp-route-group="@Model.Group">← Volver a la competición</a>}
 else{<a asp-page="/Fifp" asp-route-id="@Model.Edition?.Id" asp-route-tournament="@Model.Tournament">← Volver a la FIFP</a>}
 <h1>Estadísticas deportivas</h1><section class="panel"><h2>@Model.Title</h2>
 <p class="muted">@(Model.Division switch{null=>"Todas las competiciones",0=>"Copas",-1=>"Playoffs",_=>"División "+Model.Division}) @Model.Group @if(Model.Club is {} club){<span>· @Model.Names.GetValueOrDefault(club,club)</span>}</p>

@@ -4,18 +4,17 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@(Model.Federation?.Name ?? "FIFP") | Football Simulator</title><link rel="stylesheet" href="/style.css"></head>
 <body style="--accent:@(Model.Federation?.Color ?? "#174a7c")">
-<header style="border-bottom:4px solid var(--accent)"><div class="shell"><a asp-page="/Index" class="brand">@(Model.Federation?.Name ?? "FIFP") <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
+<partial name="_SiteNav" />
 <main class="shell">
 @{bool admin=PokemonFootballSim.Web.SiteAccess.IsAdmin(User);}
-<partial name="_AdminNav" />
 <h1>@(Model.Federation?.Name ?? "Federaciones regionales")</h1>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
 <nav class="regions" aria-label="Federaciones">
 @foreach(var f in Catalog.Federations){<a style="--accent:@f.Color" class="@(Model.Federation?.Code==f.Code?"active-region":"")" asp-route-region="@f.Code">@f.Name</a>}
 </nav>
 @if(admin&&Model.Federation is {} region){
-<section class="panel" id="create">
-<h2>Inicializar @region.Name</h2>
+<details class="panel admin-tools" id="create" open="@(Model.Selected is null)">
+<summary>Inicializar @region.Name</summary>
 <form method="post" asp-page-handler="Initialize" class="filters">
 <input type="hidden" name="region" value="@region.Code">
 <label>Rama<select name="gender"><option value="M">Masculina</option><option value="F">Femenina</option></select></label>
@@ -24,7 +23,7 @@
 <button type="submit">Crear calendario</button>
 </form>
 <p class="muted">Inicializa cada circuito una sola vez. Los cursos siguientes se preparan desde la temporada terminada.</p>
-</section>
+</details>
 }
 @if(Model.Selected is {} c){
 var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
@@ -46,10 +45,8 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 @if(c.ImportNote is not null){<p class="notice">@c.ImportNote</p>}
 @if(admin&&!c.ArchiveOnly&&c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
 @if(Model.ReformPhase is int phase){<p class="notice">Reforma de Johto · @(phase==5?"Pirámide definitiva":$"Fase {phase+1} de 6")</p>}
+<partial name="_CourseNav" model="c.Id" />
 <div class="season-actions">
-<a asp-page="/Management" asp-route-course="@c.Id">Gestión de clubes y mercado →</a>
-<a asp-page="/Statistics" asp-route-course="@c.Id">Estadísticas del curso →</a>
-<a asp-page="/Honours" asp-route-course="@c.Id">Palmarés regional →</a>
 @if(Model.Previous is {} previous){<a asp-route-course="@previous.Id">← Temporada @previous.Year</a>}
 @if(Model.Successor is {} next){
 <a asp-route-course="@next.Id">Temporada @next.Year →</a>
