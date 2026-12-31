@@ -7,15 +7,24 @@ services:
       Site__Mode: Public
       Site__AdminUser: ${PFS_ADMIN_USER:-admin}
       Site__AdminPasswordHash: ${PFS_ADMIN_HASH:?Genera PFS_ADMIN_HASH antes de iniciar}
-      Site__TrustedProxy: 172.30.91.10
+      Site__TrustedProxy: ${PFS_PROXY_IP:-172.30.91.10}
+      Site__PublicHost: ${PFS_DOMAIN:?Configura el dominio público}
       Site__KeysDirectory: /data/keys
       ConnectionStrings__Football: Data Source=/data/football-v2.db
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
+      PublicLab__Enabled: ${PFS_PUBLIC_LAB:-false}
+      Backups__Enabled: ${PFS_AUTO_BACKUPS:-true}
+      Backups__Directory: /data/backups/automatic
+      Backups__IntervalHours: ${PFS_BACKUP_INTERVAL_HOURS:-24}
+      Backups__Keep: ${PFS_BACKUP_KEEP:-3}
     volumes:
       - football_data:/data
     restart: unless-stopped
     stop_grace_period: 2m
+    mem_limit: ${PFS_WEB_MEMORY:-3g}
+    cpus: ${PFS_WEB_CPUS:-2.0}
+    pids_limit: 256
     read_only: true
     tmpfs:
       - /tmp
@@ -35,9 +44,9 @@ services:
     environment:
       PFS_DOMAIN: ${PFS_DOMAIN:?Configura el dominio público}
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "${PFS_BIND_ADDRESS:-127.0.0.1}:${PFS_HTTP_PORT:-80}:80"
+      - "${PFS_BIND_ADDRESS:-127.0.0.1}:${PFS_HTTPS_PORT:-443}:443"
+      - "${PFS_BIND_ADDRESS:-127.0.0.1}:${PFS_HTTPS_PORT:-443}:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -46,14 +55,16 @@ services:
       web:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     networks:
       football:
-        ipv4_address: 172.30.91.10
+        ipv4_address: ${PFS_PROXY_IP:-172.30.91.10}
 networks:
   football:
     ipam:
       config:
-        - subnet: 172.30.91.0/24
+        - subnet: ${PFS_SUBNET:-172.30.91.0/24}
 volumes:
   football_data:
   caddy_data:
