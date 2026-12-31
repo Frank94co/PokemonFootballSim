@@ -16,6 +16,8 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
     public List<SimulationJob> Jobs {get;private set;}=[];
     public SimulationJob? Selected {get;private set;}
     public LabReport? Lab {get;private set;}
+    public PerformanceReport? Performance {get;private set;}
+    public static string MiB(long? bytes)=>bytes is long b?(b/1048576d).ToString("N1"):"—";
     public List<WorldWindow> Windows {get;private set;}=[];
     public int SuggestedYear {get;private set;}=2026;
     public bool Active=>Jobs.Any(j=>j.Status is "queued" or "running");
@@ -30,6 +32,7 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
         var selectedId=id??Jobs.FirstOrDefault()?.Id;
         Selected=selectedId.HasValue?await db.SimulationJobs.AsNoTracking().SingleOrDefaultAsync(j=>j.Id==selectedId.Value,ct):null;
         if(Selected?.Kind=="lab"&&Selected.Report is { } report)Lab=JsonSerializer.Deserialize<LabReport>(report);
+        if(Selected?.PerformanceJson is { } metrics)Performance=JsonSerializer.Deserialize<PerformanceReport>(metrics);
     }
     public Task<IActionResult> OnPostGlobalAsync(int year,int seed,CancellationToken ct)=>Enqueue("global",new(year,seed),ct);
     public Task<IActionResult> OnPostLabAsync(string region,Gender gender,int year,int seed,int seasons,int runs,CancellationToken ct)=>Enqueue("lab",new(year,seed,region,gender,seasons,runs),ct);
@@ -93,6 +96,11 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
     public async Task<IActionResult> OnGetDownloadAsync(Guid id,string format="json",CancellationToken ct=default)
     {
         var job=await db.SimulationJobs.AsNoTracking().SingleOrDefaultAsync(j=>j.Id==id,ct);if(job is null)return NotFound();
+        if(format=="performance")
+        {
+            if(job.PerformanceJson is null)return NotFound();
+            return File(Encoding.UTF8.GetBytes(job.PerformanceJson),"application/json",$"rendimiento-{id:N}.json");
+        }
         if(format=="categories"&&job.Kind=="lab"&&job.Report is not null)
         {
             var report=JsonSerializer.Deserialize<LabReport>(job.Report)!;
@@ -109,7 +117,7 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
                 sb.AppendLine(string.Join(",",new object[]{r.Seed,s.Year,s.Clubs,s.Players,s.Matches,s.Goals,s.AverageOverall.ToString(CultureInfo.InvariantCulture),s.Cash,s.Debt,s.Vulnerable,s.Intervention,s.Retirements,s.Transfers,s.Loans,s.Dissolutions,s.Admissions,"\""+string.Join(" / ",s.Champions).Replace("\"","\"\"")+"\""}));
             return File(Encoding.UTF8.GetBytes(sb.ToString()),"text/csv",$"lab-{id:N}.csv");
         }
-        var json=JsonSerializer.Serialize(new{config=JsonSerializer.Deserialize<JobOptions>(job.Config),job.Status,job.Phase,job.Done,job.Total,job.Error,job.Log,report=job.Report is null?(JsonElement?)null:JsonSerializer.Deserialize<JsonElement>(job.Report)},new JsonSerializerOptions{WriteIndented=true});
+        var json=JsonSerializer.Serialize(new{config=JsonSerializer.Deserialize<JobOptions>(job.Config),job.Status,job.Phase,job.Done,job.Total,job.Error,job.Log,performance=job.PerformanceJson is null?(JsonElement?)null:JsonSerializer.Deserialize<JsonElement>(job.PerformanceJson),report=job.Report is null?(JsonElement?)null:JsonSerializer.Deserialize<JsonElement>(job.Report)},new JsonSerializerOptions{WriteIndented=true});
         return File(Encoding.UTF8.GetBytes(json),"application/json",$"{job.Kind}-{id:N}.json");
     }
 }
