@@ -44,7 +44,7 @@ try
     Course course;
     if(advance)
     {
-        var previous=await store.Find(region,gender,year,CancellationToken.None)??throw new InvalidOperationException("Curso anterior inexistente.");
+        var previous=(await store.List(CancellationToken.None)).SingleOrDefault(c=>c.Region==region&&c.Gender==gender&&c.Year==year)??throw new InvalidOperationException("Curso anterior inexistente.");
         course=await service.Advance(previous.Id,CancellationToken.None);
     }
     else
