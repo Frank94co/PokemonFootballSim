@@ -56,7 +56,7 @@ public static class MatchEngine
     public static MatchReport Play(Fixture match, CourseTeam home, CourseTeam away,
         IReadOnlyList<Player> homePlayers, IReadOnlyList<Player> awayPlayers, RandomSource rng, bool knockout = false, bool neutral = false,
         IReadOnlyDictionary<string,double>? homeFatigue=null,IReadOnlyDictionary<string,double>? awayFatigue=null,
-        IReadOnlyList<SuspendedPlayer>? homeSuspended=null,IReadOnlyList<SuspendedPlayer>? awaySuspended=null)
+        IReadOnlyList<SuspendedPlayer>? homeSuspended=null,IReadOnlyList<SuspendedPlayer>? awaySuspended=null,bool retainReport=true)
     {
         if (match.Played) throw new InvalidOperationException("Partido ya finalizado.");
         var h = Select(home.TeamId, homePlayers,homeFatigue,homeSuspended);
@@ -75,7 +75,7 @@ public static class MatchEngine
             match.HomePenalties=result.Home;match.AwayPenalties=result.Away;
             report=result.Report;
         }
-        match.ReportJson=JsonSerializer.Serialize(report);
+        if(retainReport)match.ReportJson=JsonSerializer.Serialize(report);
         return report;
     }
 
