@@ -69,4 +69,6 @@ networks:
 volumes:
   football_data:
     external: true
-    name: ${PFS_DATA_VOLUME:?Crea antes el volumen externo de esta instancia}
+    # Coolify only accepts simple variables or :-defaults in external volume names.
+    # Never create the sentinel volume: an omitted setting must fail, not select old data.
+    name: ${PFS_DATA_VOLUME:-pfs-beta01-volume-not-configured}
