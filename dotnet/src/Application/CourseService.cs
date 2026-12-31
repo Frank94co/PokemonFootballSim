@@ -8,6 +8,8 @@ public interface ICourseStore
     Task<IReadOnlyList<CourseSummary>> List(CancellationToken ct);
     Task<Course?> Find(string region, Gender gender, int year, CancellationToken ct);
     Task<Course?> Load(Guid id, CancellationToken ct);
+    Task<Course?> LoadForAdvance(Guid id,CancellationToken ct)=>Load(id,ct);
+    Task AddSuccessor(Course previous,Course successor,CancellationToken ct)=>Add(successor,ct);
     Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>Load(id,ct);
     Task<IReadOnlyList<FifpEdition>> InternationalToSettle(Gender gender,int year,CancellationToken ct,IReadOnlyCollection<Guid>? paid=null)=>Task.FromResult<IReadOnlyList<FifpEdition>>([]);
     Task<Course?> LoadForExpansion(string region,Gender gender,int year,CancellationToken ct)=>Find(region,gender,year,ct);
@@ -99,7 +101,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
 
     public async Task<Course> Advance(Guid id,CancellationToken ct)
     {
-        var previous=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
+        var previous=await store.LoadForAdvance(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
         if(await store.Find(previous.Region,previous.Gender,previous.Year+1,ct) is {} existing)
         {
             if(existing.PreviousCourseId==id)return existing;
@@ -109,7 +111,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         var paid=previous.ManagementJson is null?Array.Empty<Guid>():ManagementEngine.Read(previous).SettledInternationalEditions.ToArray();
         var international=await store.InternationalToSettle(previous.Gender,previous.Year,ct,paid);
         var course=Next(previous,ct,related,international);
-        await store.Add(course,ct); // EF persists the successor and prior playoffs in one transaction
+        await store.AddSuccessor(previous,course,ct); // EF persists both in one transaction
         return course;
     }
 
