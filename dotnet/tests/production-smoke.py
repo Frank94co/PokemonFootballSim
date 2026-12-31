@@ -1,4 +1,5 @@
 """Run after dotnet build. Uses an isolated SQLite DB, not the user's save."""
+from contextlib import closing
 import html
 import http.cookiejar
 import os
@@ -83,7 +84,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
             assert request(anon,base+"/Jobs?handler=Markets")[0] in (302,401,403)
             for route in ("/?handler=Initialize","/?handler=Advance","/?handler=Simulate","/Fifp?handler=Simulate","/Jobs?handler=Global","/Jobs?handler=Lab","/Jobs?handler=Cancel"):
                 assert request(anon,base+route,{})[0]==403,route
-            with sqlite3.connect(db) as con:
+            with closing(sqlite3.connect(db)) as con:
                 assert con.execute("select count(*) from Courses").fetchone()[0]==0
             _,page,_=request(anon,base+"/Admin/Login")
             csrf=token(page)
@@ -100,10 +101,10 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
             assert status==200 and "Inicializar Alola" in page
             status,_,_=request(anon,base+"/?handler=Initialize",{"region":"ALO","gender":"F","year":"2026","seed":"2026","__RequestVerificationToken":token(page)})
             assert status==302
-            with sqlite3.connect(db) as con:
+            with closing(sqlite3.connect(db)) as con:
                 assert con.execute("select count(*) from Courses").fetchone()[0]==1
             subprocess.run(["dotnet",str(DLL),"--backup-sqlite",str(db),str(backup)],check=True)
-            with sqlite3.connect(backup) as con:
+            with closing(sqlite3.connect(backup)) as con:
                 assert con.execute("pragma quick_check").fetchone()[0]=="ok"
                 assert con.execute("select count(*) from Courses").fetchone()[0]==1
             assert subprocess.run(["dotnet",str(DLL),"--backup-sqlite",str(db),str(backup)],capture_output=True).returncode!=0
@@ -116,10 +117,12 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
             _,page,_=request(anon,base+"/Fifp")
             assert request(anon,base+"/Admin/Logout",{"__RequestVerificationToken":token(page)})[0]==302
             assert request(anon,base+"/Jobs")[0] in (302,401,403)
-            print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup y bloqueo.")
         finally:
             process.terminate()
             try: process.wait(timeout=15)
             except subprocess.TimeoutExpired: process.kill();process.wait()
             if process.returncode not in (0,-15,1):
                 print(log.read_text(errors="replace")[-4000:])
+
+# Report success only after the subprocess and temporary database files are closed.
+print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup, bloqueo y limpieza temporal.")
