@@ -1,6 +1,7 @@
 """Run after dotnet build. Uses an isolated SQLite DB, not the user's save."""
 from contextlib import closing
 import html
+import json
 import http.cookiejar
 import os
 import pathlib
@@ -114,6 +115,30 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
                 assert other.wait(timeout=12)!=0,"Segundo host abrió la misma base"
             finally:
                 if other.poll() is None: other.kill();other.wait()
+            # A regional lab records performance, but must not alter the real
+            # (here synthetic) season tables.
+            status,page,_=request(anon,base+"/Jobs")
+            assert status==200
+            status,_,headers=request(anon,base+"/Jobs?handler=Lab",{
+                "region":"ALO","gender":"F","year":"2026","seed":"2026","seasons":"1","runs":"1",
+                "__RequestVerificationToken":token(page)})
+            assert status==302, status
+            for _ in range(240):
+                with closing(sqlite3.connect(db)) as con:
+                    job=con.execute("SELECT Id,Status,Error,PerformanceJson FROM SimulationJobs WHERE Kind='lab'").fetchone()
+                if job and job[1] not in ("queued","running"):
+                    break
+                time.sleep(.5)
+            assert job and job[1]=="completed",job
+            metrics=json.loads(job[3])
+            assert metrics["SchemaVersion"]==1 and metrics["Total"]["WallMs"]>0
+            assert any("Motor de partidos" in phase["Phase"] for phase in metrics["Phases"])
+            status,body,_=request(anon,base+"/Jobs?"+urllib.parse.urlencode({"handler":"Download","id":job[0],"format":"performance"}))
+            assert status==200 and json.loads(body)["SchemaVersion"]==1
+            assert "Rendimiento de la ejecución" in request(anon,base+"/Jobs?id="+job[0])[1]
+            assert request(client(),base+"/Jobs?"+urllib.parse.urlencode({"handler":"Download","id":job[0],"format":"performance"}))[0] in (302,401,403)
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==1
             _,page,_=request(anon,base+"/Fifp")
             assert request(anon,base+"/Admin/Logout",{"__RequestVerificationToken":token(page)})[0]==302
             assert request(anon,base+"/Jobs")[0] in (302,401,403)
@@ -125,4 +150,4 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha10-") as tmp:
                 print(log.read_text(errors="replace")[-4000:])
 
 # Report success only after the subprocess and temporary database files are closed.
-print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup, bloqueo y limpieza temporal.")
+print("OK: público, autorización, CSRF, login, logout, mutación protegida, backup, bloqueo, rendimiento del laboratorio y limpieza temporal.")
