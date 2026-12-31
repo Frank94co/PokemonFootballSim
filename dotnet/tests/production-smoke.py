@@ -114,7 +114,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha12-") as tmp:
                 assert status==429,status
                 time.sleep(.5)
             assert status==302,status
-            assert "PFS.Lab=" in headers.get("Set-Cookie","") and "HttpOnly" in headers.get("Set-Cookie","")
+            assert any(value.lower().startswith("pfs.lab=") and "httponly" in value.lower() for value in headers.get_all("Set-Cookie",[])), "Falta cookie privada del laboratorio"
             assert request(client(),base+"/Lab?handler=Download")[0]==404
             for _ in range(120):
                 status,body,_=request(visitor,base+"/Lab?handler=Download")
