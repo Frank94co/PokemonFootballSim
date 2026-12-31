@@ -1,4 +1,6 @@
-# Pokémon Football Sim — v2.0.0-alpha.11 candidata (.NET)
+# Pokémon Football Sim — v2.0.0-alpha.11.1 candidata (.NET)
+
+**alpha.11.1 candidata:** telemetría por fase de simulación global y laboratorio, descarga de rendimiento, benchmark del codec y diagnóstico de columnas JSON; menor trabajo repetido del mercado interregional y menos índices de plantillas en memoria. Nueva columna nullable de telemetría, sin reconstruir temporadas ni cambiar el formato de actas alpha.11. Ver [guía de rendimiento](PERFORMANCE.md). Compilación .NET y medición real pendientes.
 
 **alpha.11 candidata:** primera fase de optimización: actas SQLite con compresión reversible y lectura transparente del formato antiguo, utilidades de diagnóstico y copia compactada, cierre de temporada sin materializar actas históricas, historial FIFP acotado por competición, menor retención de datos en laboratorio y página de trabajos. Sin cambios de esquema ni reglas. **Conservar una copia de alpha.10: las actas comprimidas solo son compatibles con esta versión y posteriores que soporten el formato.** Ver [guía de optimización](OPTIMIZATION.md). Compilación y validación sobre la base real pendientes.
 
