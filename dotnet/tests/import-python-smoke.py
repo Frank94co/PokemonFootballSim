@@ -2,8 +2,11 @@
 Usage: python tests/import-python-smoke.py [dotnet executable]
 Requires the Worker already built; uses a temporary directory, never the real DB.
 """
+from contextlib import closing
 import sys, sqlite3, tempfile, pathlib, json, subprocess, hashlib, os
 root=pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'tools'))
+from sqlite_storage import decode
 dn=sys.argv[1] if len(sys.argv)>1 else 'dotnet'
 worker=root/'src/Worker/bin/Debug/net10.0/Worker.dll'
 def run(*args,ok=True,env=None):
@@ -56,13 +59,13 @@ with tempfile.TemporaryDirectory() as directory:
     run('import-python',source,target,'--dry-run')
     assert not target.exists() and not pathlib.Path(str(target)+'.python-archive.db').exists()
     run('import-python',source,target)
-    with sqlite3.connect(target) as migrated:
+    with closing(sqlite3.connect(target)) as migrated:
         assert migrated.execute('SELECT Year,ArchiveOnly FROM Courses ORDER BY Year').fetchall()==[(2026,1),(2027,0)]
         assert migrated.execute('SELECT count(*) FROM Fixtures').fetchone()[0]==229
         assert migrated.execute('SELECT count(*) FROM Players').fetchone()[0]==200
         assert migrated.execute('SELECT count(*) FROM FifpEditions').fetchone()[0]==1
         score=migrated.execute('SELECT HomeGoals,AwayGoals,HomePenalties,AwayPenalties,ReportJson FROM Fixtures WHERE LegacyMatchId=?',(historical_final,)).fetchone()
-        assert score[:4]==(1,1,4,2) and 'Hist' in score[4]
+        assert score[:4]==(1,1,4,2) and 'Hist' in decode(score[4])
         state=json.loads(migrated.execute('SELECT ManagementJson FROM Courses WHERE Year=2027').fetchone()[0])
         assert state['Funds']['PY-JHT-T-1']['Balance']==123457
         assert state['Contracts']['PY-P-101']['Wage']==1234
@@ -73,11 +76,11 @@ with tempfile.TemporaryDirectory() as directory:
     env=os.environ.copy();env['ConnectionStrings__Football']=f'Data Source={target}'
     run('JHT','F','2026','2026',ok=False,env=env)
     run('JHT','F','2027','2026',env=env)
-    with sqlite3.connect(target) as migrated:
+    with closing(sqlite3.connect(target)) as migrated:
         assert migrated.execute('SELECT Status FROM Courses WHERE Year=2027').fetchone()[0]==1
         assert migrated.execute('SELECT count(*) FROM Fixtures WHERE LegacyMatchId>? AND HomeGoals IS NOT NULL',(historical_final,)).fetchone()[0]==4
         assert migrated.execute('SELECT HomeGoals,AwayGoals FROM Fixtures WHERE LegacyMatchId=?',(historical_final,)).fetchone()==(1,1)
     run('advance','JHT','F','2027',env=env)
-    with sqlite3.connect(target) as migrated:assert migrated.execute('SELECT count(*) FROM Courses WHERE Year=2028 AND ArchiveOnly=0').fetchone()[0]==1
+    with closing(sqlite3.connect(target)) as migrated:assert migrated.execute('SELECT count(*) FROM Courses WHERE Year=2028 AND ArchiveOnly=0').fetchone()[0]==1
     assert hashlib.sha256(source.read_bytes()).hexdigest()==before
     print('Importación SQLite: diagnóstico, archivo, historia, FIFP, salarios, protección y continuación OK.')
