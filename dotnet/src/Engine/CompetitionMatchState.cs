@@ -28,13 +28,13 @@ public sealed class CompetitionMatchState(DisciplinePolicy policy)
         return state;
     }
     public MatchReport Play(Fixture fixture,CourseTeam home,CourseTeam away,IReadOnlyList<Player> h,IReadOnlyList<Player> a,
-        RandomSource rng,bool knockout=false,bool neutral=false)
+        RandomSource rng,bool knockout=false,bool neutral=false,bool retainReport=true)
     {
         var hs=Team(home.TeamId);var ass=Team(away.TeamId);
         var hb=Unavailable(hs,h);var ab=Unavailable(ass,a);
         var report=MatchEngine.Play(fixture,home,away,h.Where(p=>!hs.Bans.ContainsKey(p.Id)).ToArray(),
             a.Where(p=>!ass.Bans.ContainsKey(p.Id)).ToArray(),rng,knockout,neutral,
-            hs.Fatigue,ass.Fatigue,hb.Length>0?hb:null,ab.Length>0?ab:null);
+            hs.Fatigue,ass.Fatigue,hb.Length>0?hb:null,ab.Length>0?ab:null,retainReport);
         Record(report);
         return report;
     }
