@@ -17,13 +17,7 @@ public static class DatabaseSetup
         {
             if(provider.Equals("Sqlite",StringComparison.OrdinalIgnoreCase))
             {
-                if(string.IsNullOrWhiteSpace(connection))
-                {
-                    var directory=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PokemonFootballSim","v2");
-                    Directory.CreateDirectory(directory);
-                    connection=$"Data Source={Path.Combine(directory,"football-v2.db")}";
-                }
-                options.UseSqlite(connection);
+                options.UseSqlite(SqliteOperations.ConnectionString(config));
             }
             else if(provider.Equals("SqlServer",StringComparison.OrdinalIgnoreCase))
                 options.UseSqlServer(connection??throw new InvalidOperationException("Falta ConnectionStrings:Football"));

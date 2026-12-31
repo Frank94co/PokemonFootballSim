@@ -6,12 +6,14 @@
 <body style="--accent:@(Model.Federation?.Color ?? "#174a7c")">
 <header style="border-bottom:4px solid var(--accent)"><div class="shell"><a asp-page="/Index" class="brand">@(Model.Federation?.Name ?? "FIFP") <span>Football Simulator</span></a><a class="header-link" asp-page="/Fifp">Competiciones FIFP →</a></div></header>
 <main class="shell">
+@{bool admin=PokemonFootballSim.Web.SiteAccess.IsAdmin(User);}
+<partial name="_AdminNav" />
 <h1>@(Model.Federation?.Name ?? "Federaciones regionales")</h1>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
 <nav class="regions" aria-label="Federaciones">
 @foreach(var f in Catalog.Federations){<a style="--accent:@f.Color" class="@(Model.Federation?.Code==f.Code?"active-region":"")" asp-route-region="@f.Code">@f.Name</a>}
 </nav>
-@if(Model.Federation is {} region){
+@if(admin&&Model.Federation is {} region){
 <section class="panel" id="create">
 <h2>Inicializar @region.Name</h2>
 <form method="post" asp-page-handler="Initialize" class="filters">
@@ -42,7 +44,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 </select></label><button>Consultar</button>
 </form>
 @if(c.ImportNote is not null){<p class="notice">@c.ImportNote</p>}
-@if(!c.ArchiveOnly&&c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
+@if(admin&&!c.ArchiveOnly&&c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
 @if(Model.ReformPhase is int phase){<p class="notice">Reforma de Johto · @(phase==5?"Pirámide definitiva":$"Fase {phase+1} de 6")</p>}
 <div class="season-actions">
 <a asp-page="/Management" asp-route-course="@c.Id">Gestión de clubes y mercado →</a>
@@ -52,7 +54,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 @if(Model.Successor is {} next){
 <a asp-route-course="@next.Id">Temporada @next.Year →</a>
 <span class="muted">@Model.Teams.Count(t=>Model.Destinations.TryGetValue(t.TeamId,out int d)&&d<t.Division) ascensos · @Model.Teams.Count(t=>Model.Destinations.TryGetValue(t.TeamId,out int d)&&d>t.Division) descensos · @Model.Admitted nuevas admisiones</span>
-}else if(!c.ArchiveOnly&&c.Status==CourseStatus.Completed&&!Model.SuccessorConflict){
+}else if(admin&&!c.ArchiveOnly&&c.Status==CourseStatus.Completed&&!Model.SuccessorConflict){
 <form method="post" asp-page-handler="Advance" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Preparando…';"><input type="hidden" name="course" value="@c.Id"><button>Preparar temporada @(c.Year+1)</button></form>
 }else if(Model.SuccessorConflict){<p class="notice">Ya existe un curso independiente del año siguiente. No se sobrescribirá.</p>}
 </div>

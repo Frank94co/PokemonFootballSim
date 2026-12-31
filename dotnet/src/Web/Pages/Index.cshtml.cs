@@ -7,7 +7,7 @@ using PokemonFootballSim.Infrastructure;
 using PokemonFootballSim.Engine;
 
 namespace PokemonFootballSim.Web.Pages;
-public sealed class IndexModel(FootballDb db, CourseService service, ICourseStore store, Catalog catalog) : PageModel
+public sealed class IndexModel(FootballDb db, CourseService service, ICourseStore store, Catalog catalog, SimulationGate gate) : PageModel
 {
     private IReadOnlyList<CourseSummary> AllCourses { get; set; } = [];
     public IReadOnlyList<CourseSummary> Courses { get; private set; } = [];
@@ -73,7 +73,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         IReadOnlyList<Fixture> displayPlayoffs=playedPlayoffs;
         bool provisional=false;
         HashSet<string>? uncertain=null;
-        if(!Selected.ArchiveOnly&&Successor is null&&playedPlayoffs.Count==0&&Selected.Status==CourseStatus.Completed)
+        if(SiteAccess.IsAdmin(User)&&!Selected.ArchiveOnly&&Successor is null&&playedPlayoffs.Count==0&&Selected.Status==CourseStatus.Completed)
         {
             try
             {
@@ -88,6 +88,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
             catch(InvalidOperationException){DomesticNotice="No se pudo calcular la previsión de movimientos de este curso. Los resultados guardados no se modificaron.";}
         }
         else if(Selected.ArchiveOnly)DomesticNotice="Curso histórico importado: solo se muestran los movimientos conservados en el historial.";
+        else if(Selected.Status==CourseStatus.Completed&&Successor is null&&playedPlayoffs.Count==0&&!SiteAccess.IsAdmin(User))DomesticNotice="La previsión de movimientos se confirma al preparar el siguiente curso.";
         else if(Selected.Status!=CourseStatus.Completed)DomesticNotice="Las zonas se calculan al finalizar la liga. Todavía no hay posiciones deportivas confirmadas.";
         Marks=TableConventions.Domestic(snapshot,projected,displayPlayoffs,provisional,uncertain);
         if(Selected.Status==CourseStatus.Completed && (division is null || division>0))await AddInternational(snapshot,ct);
@@ -108,7 +109,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         }
         if(Division==-1){Days=[0,..Days];DayLabels[0]="Todos los playoffs";}
         Day=day.HasValue&&Days.Contains(day.Value)?day.Value:Days.FirstOrDefault();
-        Fixtures=await matches.Where(x=>(Division==-1&&Day==0)||x.Matchday==Day).OrderBy(x=>x.Sequence).ToListAsync(ct);
+        Fixtures=await matches.Where(x=>(Division==-1&&Day==0)||x.Matchday==Day).OrderBy(x=>x.Sequence).Select(x=>new Fixture{CourseId=x.CourseId,Sequence=x.Sequence,Division=x.Division,Group=x.Group,Matchday=x.Matchday,Stage=x.Stage,HomeId=x.HomeId,AwayId=x.AwayId,HomeGoals=x.HomeGoals,AwayGoals=x.AwayGoals,HomePenalties=x.HomePenalties,AwayPenalties=x.AwayPenalties}).ToListAsync(ct);
 
     }
     private Task<List<Fixture>> QualificationFixtures(Guid[] ids,CancellationToken ct)=>db.Fixtures.AsNoTracking()
@@ -130,6 +131,7 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
         }
         else
         {
+            if(!SiteAccess.IsAdmin(User)){InternationalNotice="Las plazas FIFP se mostrarán cuando se archive la edición.";return;}
             if(snapshot.ArchiveOnly||Selected?.ArchiveOnly==true){InternationalNotice="Historial Python: no se proyectan plazas nuevas sin una edición archivada.";return;}
             try
             {
@@ -161,10 +163,12 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
             marks.Add(new(key,key,InternationalProvisional,Detail:t.Qualification));
         }
     }
-    private Task<bool> GlobalActive(CancellationToken ct)=>db.SimulationJobs.AnyAsync(j=>j.Kind=="global"&&(j.Status=="queued"||j.Status=="running"),ct);
+    private Task<bool> GlobalActive(CancellationToken ct)=>db.SimulationJobs.AnyAsync(j=>j.Status=="queued"||j.Status=="running",ct);
     public async Task<IActionResult> OnPostInitializeAsync(string region,Gender gender,int year,int seed,CancellationToken ct)
     {
-        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage(new{region});}
+        using var lease=gate.TryEnter();
+        if(lease is null){Message="Otra operación de simulación está activa.";return RedirectToPage(new{region});}
+        if(await GlobalActive(ct)){Message="Hay una ejecución en cola o activa.";return RedirectToPage(new{region});}
         if(!ModelState.IsValid || !Enum.IsDefined(gender)) { Message="Parámetros incorrectos."; return RedirectToPage(new{region}); }
         try { var course=await service.Initialize(region,gender,year,seed,ct); return RedirectToPage(new{course=course.Id}); }
         catch(Exception ex) when(ex is ArgumentException or InvalidOperationException or DbUpdateException)
@@ -172,7 +176,9 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     }
     public async Task<IActionResult> OnPostAdvanceAsync(Guid course,CancellationToken ct)
     {
-        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage(new{course});}
+        using var lease=gate.TryEnter();
+        if(lease is null){Message="Otra operación de simulación está activa.";return RedirectToPage(new{course});}
+        if(await GlobalActive(ct)){Message="Hay una ejecución en cola o activa.";return RedirectToPage(new{course});}
         try
         {
             var next=await service.Advance(course,ct);
@@ -184,7 +190,9 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     }
     public async Task<IActionResult> OnPostSimulateAsync(Guid course,CancellationToken ct)
     {
-        if(await GlobalActive(ct)){Message="Hay una simulación global activa.";return RedirectToPage(new{course});}
+        using var lease=gate.TryEnter();
+        if(lease is null){Message="Otra operación de simulación está activa.";return RedirectToPage(new{course});}
+        if(await GlobalActive(ct)){Message="Hay una ejecución en cola o activa.";return RedirectToPage(new{course});}
         try { await service.Run(course,ct); Message="Simulación finalizada."; }
         catch(DbUpdateConcurrencyException) { Message="El curso ya se ha actualizado en otra sesión."; }
         catch(KeyNotFoundException) { Message="Curso no encontrado."; }

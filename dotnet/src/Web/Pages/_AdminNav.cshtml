@@ -1,0 +1,10 @@
+@inject PokemonFootballSim.Web.SiteAccess Access
+@if(Access.Public){
+<div class="season-actions">
+@if(PokemonFootballSim.Web.SiteAccess.IsAdmin(User)){
+<span class="status">Administrador</span><a asp-page="/Jobs">Ejecuciones</a><form method="post" asp-page="/Admin/Logout"><button type="submit">Cerrar sesión</button></form>
+}else{
+<span class="status">Consulta pública</span><a asp-page="/Admin/Login">Acceso administrativo →</a>
+}
+</div>
+}

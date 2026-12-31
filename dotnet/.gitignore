@@ -10,3 +10,11 @@
 **/App_Data/
 appsettings.Local.json
 TestResults/
+
+# Local deployment secrets and state
+.env
+.env.*
+!.env.example
+*.pfs-lock
+backups/
+keys/

@@ -1,0 +1,60 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: dotnet/Dockerfile
+    environment:
+      Site__Mode: Public
+      Site__AdminUser: ${PFS_ADMIN_USER:-admin}
+      Site__AdminPasswordHash: ${PFS_ADMIN_HASH:?Genera PFS_ADMIN_HASH antes de iniciar}
+      Site__TrustedProxy: 172.30.91.10
+      Site__KeysDirectory: /data/keys
+      ConnectionStrings__Football: Data Source=/data/football-v2.db
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+    volumes:
+      - football_data:/data
+    restart: unless-stopped
+    stop_grace_period: 2m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD","dotnet","Web.dll","--check-health","http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - football
+  proxy:
+    image: caddy:2
+    environment:
+      PFS_DOMAIN: ${PFS_DOMAIN:?Configura el dominio público}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      football:
+        ipv4_address: 172.30.91.10
+networks:
+  football:
+    ipam:
+      config:
+        - subnet: 172.30.91.0/24
+volumes:
+  football_data:
+  caddy_data:
+  caddy_config:

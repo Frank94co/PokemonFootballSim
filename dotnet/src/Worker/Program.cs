@@ -31,6 +31,7 @@ if(args.Length!=4||!Enum.TryParse<Gender>(args[1+offset],true,out var gender)||!
 var builder=Host.CreateApplicationBuilder([]);
 builder.Services.AddFootball(builder.Configuration);
 using var host=builder.Build();
+using var databaseLease=SqliteOperations.AcquireHostLease(builder.Configuration);
 await host.Services.InitializeFootball();
 await using var scope=host.Services.CreateAsyncScope();
 var service=scope.ServiceProvider.GetRequiredService<CourseService>();

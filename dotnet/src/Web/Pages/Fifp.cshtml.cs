@@ -6,7 +6,7 @@ using PokemonFootballSim.Domain;
 using PokemonFootballSim.Engine;
 
 namespace PokemonFootballSim.Web.Pages;
-public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore domestic,PokemonFootballSim.Infrastructure.FootballDb db):PageModel
+public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore domestic,PokemonFootballSim.Infrastructure.FootballDb db,SimulationGate gate):PageModel
 {
     [TempData] public string? Message {get;set;}
     public IReadOnlyList<FifpSummary> Editions {get;private set;}=[];
@@ -46,7 +46,9 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
     {
         try
         {
-            if(await db.SimulationJobs.AnyAsync(j=>j.Kind=="global"&&(j.Status=="queued"||j.Status=="running"),ct))throw new InvalidOperationException("Hay una simulación global activa.");
+            using var lease=gate.TryEnter();
+            if(lease is null)throw new InvalidOperationException("Otra operación de simulación está activa.");
+            if(await db.SimulationJobs.AnyAsync(j=>j.Status=="queued"||j.Status=="running",ct))throw new InvalidOperationException("Hay una ejecución en cola o activa.");
             if(!ModelState.IsValid)throw new InvalidOperationException("Parámetros inválidos.");
             var edition=await service.Run(kind,gender,year,seed,ct);
             Message="Edición archivada. Los resultados domésticos no se han modificado.";

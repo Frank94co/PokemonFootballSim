@@ -5,11 +5,12 @@ using PokemonFootballSim.Infrastructure;
 
 namespace PokemonFootballSim.Web;
 
-public sealed class SimulationWorker(IServiceScopeFactory scopes,GlobalRunner global,LabRunner lab,ILogger<SimulationWorker> logger):BackgroundService
+public sealed class SimulationWorker(IServiceScopeFactory scopes,GlobalRunner global,LabRunner lab,SimulationGate gate,ILogger<SimulationWorker> logger):BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // One host per database. Unfinished previous executions are visible, never silently rerun.
+        using(var startupLease=await gate.EnterAsync(stoppingToken))
         await using(var scope=scopes.CreateAsyncScope())
         {
             var db=scope.ServiceProvider.GetRequiredService<FootballDb>();
@@ -20,14 +21,17 @@ public sealed class SimulationWorker(IServiceScopeFactory scopes,GlobalRunner gl
             SimulationJob? job=null;
             try
             {
+                using(var lease=await gate.EnterAsync(stoppingToken))
+                {
                 await using(var scope=scopes.CreateAsyncScope())
                 {
                     var db=scope.ServiceProvider.GetRequiredService<FootballDb>();
                     job=await db.SimulationJobs.AsNoTracking().Where(j=>j.Status=="queued").OrderBy(j=>j.CreatedUtc).FirstOrDefaultAsync(stoppingToken);
                     if(job is not null&&await db.SimulationJobs.Where(j=>j.Id==job.Id&&j.Status=="queued").ExecuteUpdateAsync(s=>s.SetProperty(j=>j.Status,"running"),stoppingToken)!=1)job=null;
                 }
-                if(job is null){await Task.Delay(1000,stoppingToken);continue;}
-                await ExecuteJob(job,stoppingToken);
+                if(job is not null)await ExecuteJob(job,stoppingToken);
+                }
+                if(job is null)await Task.Delay(1000,stoppingToken);
             }
             catch(OperationCanceledException) when(stoppingToken.IsCancellationRequested){break;}
             catch(Exception e){logger.LogError(e,"Error en el trabajador de simulación");await Task.Delay(1500,stoppingToken);}

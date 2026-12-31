@@ -1,0 +1,14 @@
+**
+!catalogo_*.json
+!dotnet/
+!dotnet/**
+dotnet/**/bin/
+dotnet/**/obj/
+dotnet/**/TestResults/
+dotnet/**/.env*
+dotnet/**/*.db*
+dotnet/**/*.sqlite*
+dotnet/**/*.pfs-lock
+dotnet/**/appsettings.Local.json
+dotnet/**/backups/
+dotnet/**/keys/

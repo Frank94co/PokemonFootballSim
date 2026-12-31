@@ -1,11 +1,122 @@
+using Microsoft.EntityFrameworkCore;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using PokemonFootballSim.Infrastructure;
+using PokemonFootballSim.Web;
 
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddRazorPages();
+if(args.Length==1&&args[0]=="--hash-admin-password")
+{
+    Environment.ExitCode=SiteAccess.HashFromConsole();return;
+}
+if(args.Length==3&&args[0]=="--backup-sqlite")
+{
+    try{SqliteOperations.Backup(args[1],args[2]);Console.WriteLine("Copia SQLite verificada.");}
+    catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}
+    return;
+}
+if(args.Length==2&&args[0]=="--check-health")
+{
+    try{using var client=new HttpClient{Timeout=TimeSpan.FromSeconds(5)};using var response=await client.GetAsync(args[1]);response.EnsureSuccessStatusCode();}
+    catch(Exception){Environment.ExitCode=1;}
+    return;
+}
+var builder=WebApplication.CreateBuilder(args);
+var access=new SiteAccess(builder.Configuration);
+builder.WebHost.ConfigureKestrel(o=>o.Limits.MaxRequestBodySize=64*1024);
+if(access.AllowInsecureLoopback&&!builder.Environment.IsDevelopment())
+    throw new InvalidOperationException("Site:AllowInsecureLoopback solo se admite en Development.");
+if(access.Public&&!string.Equals(builder.Configuration["Database:Provider"]??"Sqlite","Sqlite",StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("Alpha 10: el modo público solo está validado para SQLite de una instancia.");
+builder.Services.Configure<HostOptions>(o=>o.ShutdownTimeout=TimeSpan.FromSeconds(90));
+using var databaseLease=SqliteOperations.AcquireHostLease(builder.Configuration,access.Public);
+builder.Services.AddSingleton(access);
+builder.Services.AddSingleton<SimulationGate>();
+builder.Services.AddRazorPages(options=>options.Conventions.AuthorizePage("/Jobs",SiteAccess.AdminPolicy));
+builder.Services.AddAuthentication(SiteAccess.Scheme).AddCookie(SiteAccess.Scheme,options=>
+{
+    options.LoginPath="/Admin/Login";options.AccessDeniedPath="/Admin/Login";
+    options.Cookie.Name="PFS.Admin";options.Cookie.HttpOnly=true;options.Cookie.SameSite=SameSiteMode.Strict;
+    options.Cookie.SecurePolicy=access.Public&&!access.AllowInsecureLoopback?CookieSecurePolicy.Always:CookieSecurePolicy.SameAsRequest;
+    options.ExpireTimeSpan=TimeSpan.FromHours(8);options.SlidingExpiration=false;
+    options.Events.OnValidatePrincipal=access.ValidateCookie;
+});
+builder.Services.AddAuthorization(o=>o.AddPolicy(SiteAccess.AdminPolicy,p=>p.RequireRole(SiteAccess.AdminRole)));
+builder.Services.AddAntiforgery(o=>
+{
+    o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Strict;
+    o.Cookie.SecurePolicy=access.Public&&!access.AllowInsecureLoopback?CookieSecurePolicy.Always:CookieSecurePolicy.SameAsRequest;
+});
+if(access.KeysDirectory is {} keys)
+{
+    Directory.CreateDirectory(keys);
+    builder.Services.AddDataProtection().SetApplicationName("PokemonFootballSim").PersistKeysToFileSystem(new DirectoryInfo(keys));
+}
+if(access.TrustedProxy is {} proxy)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(o=>
+    {
+        o.ForwardedHeaders=ForwardedHeaders.XForwardedFor|ForwardedHeaders.XForwardedProto;
+        o.KnownProxies.Clear();o.KnownIPNetworks.Clear();o.KnownProxies.Add(proxy);o.ForwardLimit=1;
+    });
+}
+builder.Services.AddRateLimiter(o=>
+{
+    o.RejectionStatusCode=StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("login",ctx=>RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString()??"unknown",_=>
+        new FixedWindowRateLimiterOptions{PermitLimit=8,Window=TimeSpan.FromMinutes(1),QueueLimit=0}));
+    o.GlobalLimiter=PartitionedRateLimiter.CreateChained(
+        PartitionedRateLimiter.Create<HttpContext,string>(ctx=>!access.Public||SiteAccess.IsAdmin(ctx.User)||ctx.Request.Path=="/healthz"
+            ?RateLimitPartition.GetNoLimiter("trusted")
+            :RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString()??"unknown",_=>
+                new FixedWindowRateLimiterOptions{PermitLimit=100,Window=TimeSpan.FromMinutes(1),QueueLimit=0})),
+        PartitionedRateLimiter.Create<HttpContext,string>(ctx=>!access.Public||SiteAccess.IsAdmin(ctx.User)||ctx.Request.Path=="/healthz"
+            ?RateLimitPartition.GetNoLimiter("trusted")
+            :RateLimitPartition.GetConcurrencyLimiter("public",_=>new ConcurrencyLimiterOptions{PermitLimit=4,QueueLimit=0})));
+});
 builder.Services.AddFootball(builder.Configuration);
-builder.Services.AddHostedService<PokemonFootballSim.Web.SimulationWorker>();
-var app = builder.Build();
+builder.Services.AddHostedService<SimulationWorker>();
+builder.Services.AddHealthChecks();
+var app=builder.Build();
 await app.Services.InitializeFootball();
+if(access.TrustedProxy is not null)app.UseForwardedHeaders();
+if(access.Public)
+{
+    app.UseExceptionHandler(error=>error.Run(async ctx=>{ctx.Response.StatusCode=500;await ctx.Response.WriteAsync("Error del servidor.");}));
+    if(!access.AllowInsecureLoopback)app.UseHsts();
+}
+app.Use(async (ctx,next)=>
+{
+    bool loopback=SiteAccess.IsLoopback(ctx.Connection.RemoteIpAddress);
+    bool probe=ctx.Request.Path=="/healthz"&&loopback;
+    if((!access.Public&&(!loopback||!SiteAccess.IsLocalHost(ctx.Request.Host.Host)))||(access.Public&&!ctx.Request.IsHttps&&!probe&&!(access.AllowInsecureLoopback&&loopback)))
+    {ctx.Response.StatusCode=403;await ctx.Response.WriteAsync("Acceso no permitido. Utiliza HTTPS público o la dirección local.");return;}
+    ctx.Response.Headers["X-Content-Type-Options"]="nosniff";
+    ctx.Response.Headers["X-Frame-Options"]="DENY";
+    ctx.Response.Headers["Referrer-Policy"]="same-origin";
+    ctx.Response.Headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()";
+    await next();
+});
 app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
+app.Use(async(ctx,next)=>
+{
+    if(!access.Public)ctx.User=access.Principal("Local");
+    // All state-changing HTTP requests are denied to visitors, not merely hidden in the UI.
+    bool safe=HttpMethods.IsGet(ctx.Request.Method)||HttpMethods.IsHead(ctx.Request.Method);
+    bool login=HttpMethods.IsPost(ctx.Request.Method)&&string.Equals(ctx.Request.Path.Value,"/Admin/Login",StringComparison.OrdinalIgnoreCase);
+    if(!safe&&!login&&!SiteAccess.IsAdmin(ctx.User))
+    {ctx.Response.StatusCode=403;return;}
+    ctx.Response.Headers["Cache-Control"]="no-store"; // dynamic/admin views never shared-cached
+    await next();
+});
+app.UseRateLimiter();
+app.UseAuthorization();
 app.MapRazorPages();
+app.MapGet("/healthz",async (FootballDb db,CancellationToken ct)=>
+    await db.Database.CanConnectAsync(ct)?Results.Ok("ok"):Results.StatusCode(503));
 app.Run();

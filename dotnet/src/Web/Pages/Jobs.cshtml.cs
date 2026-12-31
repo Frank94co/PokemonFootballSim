@@ -10,7 +10,7 @@ using PokemonFootballSim.Domain;
 using PokemonFootballSim.Infrastructure;
 
 namespace PokemonFootballSim.Web.Pages;
-public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp):PageModel
+public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp,SimulationGate gate):PageModel
 {
     [TempData]public string? Message {get;set;}
     public List<SimulationJob> Jobs {get;private set;}=[];
@@ -35,6 +35,8 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
     {
         try
         {
+            using var lease=gate.TryEnter();
+            if(lease is null)throw new InvalidOperationException("Otra operación de simulación está activa.");
             if(!ModelState.IsValid)throw new InvalidOperationException("Configuración inválida.");
             if(kind=="lab")LabRunner.Validate(o);
             else
@@ -53,16 +55,18 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
     }
     public async Task<IActionResult> OnPostCancelAsync(Guid id,CancellationToken ct)
     {
-        var j=await db.SimulationJobs.FindAsync([id],ct);if(j is null)return NotFound();
-        if(j.Status=="queued"){j.Status="cancelled";j.FinishedUtc=DateTime.UtcNow;j.CancelRequested=true;}
-        else if(j.Status=="running")j.CancelRequested=true;
-        await db.SaveChangesAsync(ct);return RedirectToPage(new{id});
+        if(!await db.SimulationJobs.AnyAsync(j=>j.Id==id,ct))return NotFound();
+        int cancelled=await db.SimulationJobs.Where(j=>j.Id==id&&j.Status=="queued").ExecuteUpdateAsync(s=>s
+            .SetProperty(j=>j.Status,"cancelled").SetProperty(j=>j.FinishedUtc,DateTime.UtcNow).SetProperty(j=>j.CancelRequested,true),ct);
+        if(cancelled==0)await db.SimulationJobs.Where(j=>j.Id==id&&j.Status=="running").ExecuteUpdateAsync(s=>s.SetProperty(j=>j.CancelRequested,true),ct);
+        return RedirectToPage(new{id});
     }
     // Export compact summaries from existing snapshots, without changing them or
     // loading historical match reports. Read one economic snapshot at a time.
     public async Task<IActionResult> OnGetMarketsAsync(CancellationToken ct)
     {
-        if(await db.SimulationJobs.AnyAsync(j=>j.Status=="running"||j.Status=="queued",ct))
+        using var lease=gate.TryEnter();
+        if(lease is null||await db.SimulationJobs.AnyAsync(j=>j.Status=="running"||j.Status=="queued",ct))
             return BadRequest("Espera a que termine la simulación antes de exportar.");
         await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
         var courses=await db.Courses.AsNoTracking().Where(c=>c.ManagementJson!=null&&!c.ArchiveOnly)
