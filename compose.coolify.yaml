@@ -9,10 +9,12 @@ services:
     environment:
       Site__Mode: Public
       Site__AdminUser: ${PFS_ADMIN_USER:-admin}
-      Site__AdminPasswordHash: ${PFS_ADMIN_HASH:?Genera PFS_ADMIN_HASH antes de iniciar}
+      # Coolify interpolates Compose during build with runtime secrets absent.
+      # SiteAccess rejects missing/invalid credentials at startup.
+      Site__AdminPasswordHash: ${PFS_ADMIN_HASH}
       Site__TrustedProxy: ${PFS_PROXY_IP:-172.30.93.10}
       Site__CloudflareTunnel: "true"
-      Site__PublicHost: ${PFS_DOMAIN:?Configura el dominio público}
+      Site__PublicHost: ${PFS_DOMAIN}
       Site__KeysDirectory: /data/keys
       ConnectionStrings__Football: Data Source=/data/football-v2.db
       ASPNETCORE_ENVIRONMENT: Production
@@ -47,7 +49,8 @@ services:
     image: ${PFS_TUNNEL_IMAGE:-cloudflare/cloudflared:2026.12.2}
     command: ["tunnel","--no-autoupdate","run"]
     environment:
-      TUNNEL_TOKEN: ${PFS_TUNNEL_TOKEN:?Configura el token del túnel en .env}
+      # cloudflared requires its token at runtime, never at image build.
+      TUNNEL_TOKEN: ${PFS_TUNNEL_TOKEN}
     depends_on:
       web:
         condition: service_healthy
