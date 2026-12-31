@@ -60,9 +60,11 @@ def diagnosis(con):
                           ("WorldWindows", "Detail")):
         if column not in {r[1] for r in con.execute(f'PRAGMA table_info("{table}")')}:
             continue
-        count, size = con.execute(
-            f'SELECT count("{column}"),coalesce(sum(length(CAST("{column}" AS BLOB))),0) FROM "{table}"').fetchone()
-        result["json_payloads"][f"{table}.{column}"] = {"count": count, "stored_bytes": size}
+        count, size, encoded = con.execute(
+            f'SELECT count("{column}"),coalesce(sum(length(CAST("{column}" AS BLOB))),0),'
+            f'coalesce(sum(substr("{column}",1,?)=?),0) FROM "{table}"',
+            (len(PREFIX), PREFIX)).fetchone()
+        result["json_payloads"][f"{table}.{column}"] = {"count": count, "stored_bytes": size, "encoded_count": encoded}
     try:
         result["objects_by_bytes"] = dict(con.execute("SELECT name,sum(pgsize) FROM dbstat GROUP BY name ORDER BY sum(pgsize) DESC"))
     except sqlite3.OperationalError:
@@ -76,7 +78,7 @@ def analyze(source):
         return diagnosis(con)
 
 
-def compact_copy(source, destination, progress=None):
+def compact_copy(source, destination, progress=None, extended=False):
     source, destination = Path(source).resolve(), Path(destination).resolve()
     if not source.is_file():
         raise FileNotFoundError(source)
@@ -118,17 +120,48 @@ def compact_copy(source, destination, progress=None):
                 last = rows[-1][0]
                 if progress and (processed % (BATCH * 40) == 0):
                     progress(processed)
+            extra = {}
+            if extended:
+                # A management snapshot can be several MiB; keep the batch small.
+                for table, column in (("Courses", "ManagementJson"), ("FifpEditions", "Payload")):
+                    if column not in {r[1] for r in copy.execute(f'PRAGMA table_info("{table}")')}:
+                        continue
+                    changed, total, last_row = 0, 0, None
+                    while True:
+                        where = f'"{column}" IS NOT NULL'
+                        args = ()
+                        if last_row is not None:
+                            where += " AND rowid>?"
+                            args = (last_row,)
+                        batch = copy.execute(f'SELECT rowid,"{column}" FROM "{table}" WHERE {where} ORDER BY rowid LIMIT 4', args).fetchall()
+                        if not batch:
+                            break
+                        for key, value in batch:
+                            raw = decode(value)
+                            packed = encode(value)
+                            if decode(packed) != raw:
+                                raise ValueError(f"Error de ida y vuelta en {table}.{column}, fila {key}.")
+                            if packed != value:
+                                copy.execute(f'UPDATE "{table}" SET "{column}"=? WHERE rowid=?', (packed, key))
+                                changed += 1
+                        total += len(batch)
+                        last_row = batch[-1][0]
+                        copy.commit()
+                    extra[f"{table}.{column}"] = {"verified": total, "newly_compressed": changed}
             copy.execute("VACUUM")
             if copy.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                 raise ValueError("La copia no superó quick_check.")
             after = diagnosis(copy)
             if before["tables"] != after["tables"] or processed != before["match_reports"]["count"] or processed != after["match_reports"]["count"]:
                 raise ValueError("Los recuentos no coinciden.")
+            for key, detail in extra.items():
+                if before["json_payloads"][key]["count"] != detail["verified"] or after["json_payloads"][key]["count"] != detail["verified"]:
+                    raise ValueError("Los recuentos de gestión/FIFP no coinciden.")
         # Atomic no-overwrite publication on filesystems that support hardlinks.
         # If unsupported, fail safely and never replace a prior destination.
         os.link(tmp, destination)
         return {"source": str(source), "destination": str(destination), "newly_compressed": compressed,
-                "before": before, "after": after, "saved_bytes": before["database_bytes"] - after["database_bytes"]}
+                "extended": extra, "before": before, "after": after, "saved_bytes": before["database_bytes"] - after["database_bytes"]}
     finally:
         for path in (tmp, Path(temp+"-journal"), Path(temp+"-wal"), Path(temp+"-shm")):
             path.unlink(missing_ok=True)
@@ -139,9 +172,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--copy", type=Path, help="Crea una copia comprimida nueva; cerrar PFS antes.")
+    parser.add_argument("--extended", action="store_true", help="Comprime gestión y FIFP además de actas; copia requiere alpha 11.2 o posterior.")
     args = parser.parse_args()
+    if args.extended and not args.copy:
+        parser.error("--extended requiere --copy")
     try:
-        result = compact_copy(args.source, args.copy, lambda n: print(f"Actas verificadas: {n}", file=sys.stderr)) if args.copy else analyze(args.source)
+        result = compact_copy(args.source, args.copy, lambda n: print(f"Actas verificadas: {n}", file=sys.stderr), extended=args.extended) if args.copy else analyze(args.source)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, sqlite3.Error, ValueError) as exc:
         parser.exit(1, f"Operación cancelada: {exc}\n")
