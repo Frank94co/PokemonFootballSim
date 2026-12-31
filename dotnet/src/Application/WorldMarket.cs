@@ -14,28 +14,35 @@ public static class WorldMarket
     {
         public ClubFund Fund=>State.Funds[Team.TeamId];
         public AnnualAccount Account=>State.Accounts[Team.TeamId];
-        public long Wages=>State.Contracts.Values.Where(c=>c.OwnerId==Team.TeamId).Sum(c=>c.Wage);
+        public long Wages {get;set;}
         public long Budget=>Math.Max(0,Math.Min(Fund.TransferLimit-Account.TransfersOut-Account.ForeignTransfersOut,Fund.Balance-Fund.CashReserve-(long)(Fund.Debt*.27)));
     }
     private static Player Copy(Player p,Club dest,int number,string origin)=>new(){CourseId=dest.Course.Id,Id=p.Id,TeamId=dest.Team.TeamId,Number=number,FirstName=p.FirstName,LastName=p.LastName,Nationality=Nation(p,origin),Position=p.Position,BirthYear=p.BirthYear,Overall=p.Overall};
     private static long Quote(Club c,Player p)=>Math.Max(120,(long)(c.Fund.PayrollLimit/25d*Math.Clamp(p.Overall/65,.45,1.5)*.88));
     private static bool Eligible(Club c)=>c.Team.ParentId is null&&c.Fund.Status=="Solvente"&&!(c.Course.Region=="PAL"&&c.Team.Name.StartsWith("Athletic Club Hozkailu",StringComparison.Ordinal));
-    private static void EnsureReady(IReadOnlyList<Course> courses,int year)
+    private static Dictionary<Guid,ManagementState> ReadyStates(IReadOnlyList<Course> courses,int year)
     {
-        if(courses.Any(c=>c.Year!=year||c.Status!=CourseStatus.Ready||c.Fixtures.Any(f=>f.Played)||c.ManagementJson is null||ManagementEngine.Read(c).SettledYear!=year-1))
+        if(courses.Any(c=>c.Year!=year||c.Status!=CourseStatus.Ready||c.Fixtures.Any(f=>f.Played)||c.ManagementJson is null))
             throw new InvalidOperationException("Hay cursos iniciados o sin cierre de gestión; no se puede reabrir esta ventana.");
+        var states=courses.ToDictionary(c=>c.Id,ManagementEngine.Read);
+        if(states.Values.Any(s=>s.SettledYear!=year-1))
+            throw new InvalidOperationException("Hay cursos iniciados o sin cierre de gestión; no se puede reabrir esta ventana.");
+        return states;
     }
     public static WorldWindow Run(IReadOnlyList<Course> courses,int year,Gender gender,IReadOnlyDictionary<string,NamePool> names,CancellationToken ct=default)
     {
-        EnsureReady(courses,year);
+        var states=ReadyStates(courses,year);
         if(courses.Count!=9||courses.Any(c=>c.Gender!=gender)||courses.Select(c=>c.Region).Distinct().Count()!=9)throw new InvalidOperationException("Se necesitan las nueve federaciones de la rama.");
-        var states=courses.ToDictionary(c=>c.Id,ManagementEngine.Read);
         var clubs=new List<Club>();
         foreach(var c in courses)
         {
             var s=states[c.Id];s.InternationalMarket=new MarketWindowAudit();
             var squads=c.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>g.ToList());
-            clubs.AddRange(c.Teams.Where(t=>t.ParentId is null&&s.Accounts.ContainsKey(t.TeamId)).Select(t=>new Club(c,t,s,squads[t.TeamId])));
+            // Include all contracts owned by the club, including loaned-out
+            // players, exactly as the former payroll scan did.
+            var payroll=s.Contracts.Values.GroupBy(x=>x.OwnerId).ToDictionary(g=>g.Key,g=>g.Sum(x=>x.Wage));
+            clubs.AddRange(c.Teams.Where(t=>t.ParentId is null&&s.Accounts.ContainsKey(t.TeamId))
+                .Select(t=>new Club(c,t,s,squads[t.TeamId]){Wages=payroll.GetValueOrDefault(t.TeamId)}));
         }
         var starters=clubs.ToDictionary(c=>c.Team.TeamId,c=>MatchEngine.Select(c.Team.TeamId,c.Roster).Starting.Select(p=>p.Id).ToHashSet());
         var traded=states.Values.SelectMany(s=>s.Movements.Where(m=>m.Kind is "Traspaso" or "Agente libre" or "Cantera" or "Retorno de cesión" or "Cesión").Select(m=>m.PlayerId)).ToHashSet();
@@ -51,7 +58,7 @@ public static class WorldMarket
         void Credit(Club c,long amount){c.Fund.Balance+=amount;c.Account.Closing=c.Account.CalculatedClosing;}
         void Release(Club c,Player p,long severance)
         {
-            c.Roster.Remove(p);c.Course.Players.Remove(p);c.State.Contracts.Remove(p.Id);traded.Add(p.Id);
+            c.Roster.Remove(p);c.Course.Players.Remove(p);c.Wages-=c.State.Contracts[p.Id].Wage;c.State.Contracts.Remove(p.Id);traded.Add(p.Id);
             c.State.FreeAgents.Add(new(new Player{Id=p.Id,FirstName=p.FirstName,LastName=p.LastName,Nationality=Nation(p,c.Course.Region),Position=p.Position,BirthYear=p.BirthYear,Overall=p.Overall,CourseId=c.Course.Id},year,c.Team.TeamId));
             c.Account.Severance+=severance;Debit(c,severance);
             c.State.Movements.Add(new(p.Id,Label(p),"Rescisión interregional",c.Team.TeamId,null));
@@ -59,7 +66,7 @@ public static class WorldMarket
         void Hire(Club c,Player p,int number,string origin,long salary)
         {
             var n=Copy(p,c,number,origin);c.Course.Players.Add(n);c.Roster.Add(n);
-            c.State.Contracts[n.Id]=new(n.Id,c.Team.TeamId,year,year+3,salary);traded.Add(n.Id);
+            c.State.Contracts[n.Id]=new(n.Id,c.Team.TeamId,year,year+3,salary);c.Wages+=salary;traded.Add(n.Id);
         }
         void Adjust(Club c,double before)
         {
@@ -86,7 +93,7 @@ public static class WorldMarket
                 ct.ThrowIfCancellationRequested();
                 long payroll=c.Wages;int foreign=c.Roster.Count(p=>Nation(p,c.Course.Region)!=c.Course.Region);
                 // Consider the weakest reserve at every position, not just one position.
-                var currentXI=MatchEngine.Select(c.Team.TeamId,c.Roster).Starting.Select(p=>p.Id).ToHashSet();
+                var currentXI=starters[c.Team.TeamId]; // Adjust refreshes after every roster change
                 var needs=c.Roster.Where(p=>Owned(c,p)&&!currentXI.Contains(p.Id)&&!traded.Contains(p.Id))
                     .GroupBy(p=>p.Position).Select(g=>g.OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).First())
                     .OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
@@ -141,7 +148,7 @@ public static class WorldMarket
                                 long fee=Math.Max(250,(long)Math.Min(460*Math.Pow(Math.Max(15,p.Overall)/25,5)*relative*term*age*(starter?1.35:1)*(seller.Fund.Status=="Solvente"?1:.8),sellerBase*(starter ? .32 : .22)));
                                 if(fee+severance>c.Budget){audit.LiquidityRejected++;continue;}
                                 double sellerBefore=seller.Roster.Average(x=>x.Overall);
-                                Release(c,weak,severance);seller.Roster.Remove(p);seller.Course.Players.Remove(p);seller.State.Contracts.Remove(p.Id);
+                                Release(c,weak,severance);seller.Roster.Remove(p);seller.Course.Players.Remove(p);seller.Wages-=sc.Wage;seller.State.Contracts.Remove(p.Id);
                                 Hire(c,p,weak.Number,seller.Course.Region,Quote(c,p));
                                 c.Account.ForeignTransfersOut+=fee;Debit(c,fee);seller.Account.ForeignTransfersIn+=fee;Credit(seller,fee);
                                 var move=new MarketMovement(p.Id,Label(p),"Traspaso interregional",seller.Team.TeamId,c.Team.TeamId,fee);
@@ -168,6 +175,12 @@ public static class WorldMarket
             var s=states[c.Id];ManagementEngine.Validate(c,s);
             c.ManagementJson=ManagementEngine.Write(s);
         }
+        foreach(var group in clubs.GroupBy(c=>c.Course.Id))
+        {
+            var payroll=states[group.Key].Contracts.Values.GroupBy(x=>x.OwnerId).ToDictionary(g=>g.Key,g=>g.Sum(x=>x.Wage));
+            if(group.Any(c=>c.Wages!=payroll.GetValueOrDefault(c.Team.TeamId)))
+                throw new InvalidOperationException("Nómina del mercado interregional descuadrada.");
+        }
         var allIds=courses.SelectMany(c=>c.Players).Select(p=>p.Id).ToArray();
         var freeIds=states.Values.SelectMany(s=>s.FreeAgents).Select(a=>a.Player.Id).ToArray();
         if(allIds.Distinct().Count()!=allIds.Length||freeIds.Distinct().Count()!=freeIds.Length||allIds.Intersect(freeIds).Any())
@@ -177,9 +190,8 @@ public static class WorldMarket
     }
     public static WorldWindow Consolidate(IReadOnlyList<Course> courses,int year,CancellationToken ct=default)
     {
-        EnsureReady(courses,year);
+        var states=ReadyStates(courses,year);
         if(courses.Count!=18||courses.Select(c=>(c.Region,c.Gender)).Distinct().Count()!=18)throw new InvalidOperationException("Se necesitan los 18 circuitos.");
-        var states=courses.ToDictionary(c=>c.Id,ManagementEngine.Read);
         var result=new WorldWindow{Year=year,Kind="institutions"};
         foreach(var g in courses.SelectMany(c=>c.Teams.Where(t=>states[c.Id].Accounts.ContainsKey(t.TeamId)).Select(t=>(Course:c,Team:t,State:states[c.Id]))).GroupBy(x=>(x.Course.Region,x.Team.InstitutionId)).Where(g=>g.Count()>1))
         {
