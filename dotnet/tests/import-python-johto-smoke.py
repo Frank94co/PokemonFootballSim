@@ -27,9 +27,9 @@ def run(source, target):
 def make_source(source):
     clubs = json.loads((ROOT.parent / "catalogo_historico_johto.json").read_text(encoding="utf-8"))["clubs"]
     assert len(clubs) == 292
-    with closing(sqlite3.connect(source)) as db, closing(sqlite3.connect((ROOT.parent / "football_league.db").as_uri() + "?mode=ro", uri=True)) as schema:
-        for sql, in schema.execute("SELECT sql FROM sqlite_master WHERE type='table' AND sql IS NOT NULL"):
-            db.execute(sql)
+    with closing(sqlite3.connect(source)) as db, db:
+        db.executescript((ROOT / "tests" / "legacy-python-schema.sql").read_text(encoding="utf-8"))
+        db.execute("PRAGMA foreign_keys=ON")
         db.execute("INSERT INTO countries(id,name,code) VALUES(1,'Johto','JHT')")
         for div in range(1, 7):
             db.execute("INSERT INTO competitions(id,country_id,name,type,division,gender) VALUES(?,1,?,'LEAGUE',?,'M')", (div, f"Liga D{div}", div))
@@ -58,11 +58,16 @@ def make_source(source):
             db.execute("INSERT INTO matches(season_id,home_team_id,away_team_id,round,status,notes) VALUES(7,?,?,'ROUND_OF_64','SCHEDULED','copa_johto_r64')", (home, home + 1))
         assert db.execute("SELECT COUNT(*) FROM matches").fetchone()[0] == 5186
         db.commit()
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
 
 with tempfile.TemporaryDirectory() as directory:
     base = pathlib.Path(directory)
     source = base / "johto.db"
     make_source(source)
+    if "--fixture-only" in sys.argv[1:]:
+        print("Fixture Python válida; prueba de importación .NET omitida.")
+        sys.exit(0)
     before = hashlib.sha256(source.read_bytes()).hexdigest()
     target = base / "converted.db"
     report = run(source, target)
