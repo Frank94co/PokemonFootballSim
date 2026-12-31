@@ -1,7 +1,7 @@
-name: PFS alpha 12.1 - Linux validation
+name: PFS - Linux validation
 on:
   push:
-    branches: [v2-dotnet-alpha12, v2-dotnet-alpha12.1]
+    branches: [v2-dotnet-alpha12, v2-dotnet-alpha12.1, v2-dotnet-beta0.1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,3 +40,6 @@ jobs:
           python3 tests/import-python-sinnoh-smoke.py
       - name: Docker rehearsal (3 GiB, 2 CPU limit)
         run: bash tests/linux-rehearsal.sh
+      - name: Coolify raw-compose rehearsal (no tunnel token)
+        if: github.ref == 'refs/heads/v2-dotnet-beta0.1'
+        run: bash tests/coolify-rehearsal.sh
