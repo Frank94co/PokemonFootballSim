@@ -1,5 +1,7 @@
 # Alpha 10: preparación para publicar
 
+> Para alpha 12 usa la [guía actualizada](DEPLOYMENT-12.md). Este documento conserva las instrucciones históricas.
+
 La rama C# se mantiene en `v2-dotnet`. No hay migración de esquema ni cambios en las reglas o el historial de alpha.9.1. Esta versión **no publica automáticamente** ningún sitio. Está pensada para una sola instancia ASP.NET Core, con una base SQLite en disco persistente y un proxy HTTPS.
 
 ## Modalidades
