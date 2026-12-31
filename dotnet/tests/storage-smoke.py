@@ -21,10 +21,10 @@ with tempfile.TemporaryDirectory(prefix="pfs-storage-") as directory:
     assert encode(report).startswith(PREFIX)
     assert encode("{}") == "{}"
     with closing(sqlite3.connect(source)) as con:
-        con.executescript("CREATE TABLE Courses(Id TEXT PRIMARY KEY,Region TEXT,Year INTEGER);"
+        con.executescript("CREATE TABLE Courses(Id TEXT PRIMARY KEY,Region TEXT,Year INTEGER,ManagementJson TEXT);"
                           "CREATE TABLE Fixtures(CourseId TEXT,Sequence INTEGER,ReportJson TEXT,HomeGoals INTEGER,AwayGoals INTEGER,PRIMARY KEY(CourseId,Sequence));"
                           "CREATE TABLE Players(Id TEXT,Name TEXT);"
-                          "INSERT INTO Courses VALUES('A','JHT',2020);"
+                          "INSERT INTO Courses VALUES('A','JHT',2020,'{}');"
                           "INSERT INTO Players VALUES('P1','Héctor');")
         rows = [("A", n, report + " " * (n % 10), 1, 0) for n in range(1,1200)]
         rows += [("A",1200,None,None,None),("A",1201,encode(report),2,1),("A",1202,"{}",0,0)]
@@ -32,6 +32,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-storage-") as directory:
         con.commit()
     before_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     before = analyze(source)
+    assert before["json_payloads"]["Courses.ManagementJson"] == {"count": 1, "stored_bytes": 2}
     result = compact_copy(source, dest)
     assert result["newly_compressed"] == 1199
     assert result["before"] == before
