@@ -77,9 +77,10 @@ with tempfile.TemporaryDirectory() as directory:
         assert migrated.execute('SELECT count(*) FROM Fixtures').fetchone()[0]==229
         assert migrated.execute('SELECT count(*) FROM Players').fetchone()[0]==200
         assert migrated.execute('SELECT count(*) FROM FifpEditions').fetchone()[0]==1
+        assert json.loads(decode(migrated.execute('SELECT Payload FROM FifpEditions').fetchone()[0]))['Year']==2027
         score=migrated.execute('SELECT HomeGoals,AwayGoals,HomePenalties,AwayPenalties,ReportJson FROM Fixtures WHERE LegacyMatchId=?',(historical_final,)).fetchone()
         assert score[:4]==(1,1,4,2) and 'Hist' in decode(score[4])
-        state=json.loads(migrated.execute('SELECT ManagementJson FROM Courses WHERE Year=2027').fetchone()[0])
+        state=json.loads(decode(migrated.execute('SELECT ManagementJson FROM Courses WHERE Year=2027').fetchone()[0]))
         assert state['Funds']['PY-JHT-T-1']['Balance']==123457
         assert state['Contracts']['PY-P-101']['Wage']==1234
     assert hashlib.sha256(source.read_bytes()).hexdigest()==before
