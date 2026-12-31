@@ -32,7 +32,7 @@ public sealed class GlobalRunner(IServiceScopeFactory scopes)
                 throw new InvalidOperationException($"{f.Name} {g}: existe un sucesor independiente; no se sobrescribirá.");
         }
     }
-    public async Task<string> Run(JobOptions options,Func<string,int,int,Task> progress,CancellationToken ct)
+    public async Task<string> Run(JobOptions options,Func<string,int,int,Task> progress,CancellationToken ct,PerformanceRecorder? profiler=null)
     {
         int year=options.Year;
         IReadOnlyList<CourseSummary> courses;IReadOnlyList<FifpSummary> history;
@@ -48,8 +48,13 @@ public sealed class GlobalRunner(IServiceScopeFactory scopes)
         async Task Step(string phase,Func<IServiceProvider,Task<string>> action)
         {
             ct.ThrowIfCancellationRequested();await progress(phase,done,total);
-            await using var scope=scopes.CreateAsyncScope();
-            string detail=await action(scope.ServiceProvider);log.Add($"{phase}: {detail}");
+            string detail;
+            using(profiler?.Begin(phase))
+            {
+                await using var scope=scopes.CreateAsyncScope();
+                detail=await action(scope.ServiceProvider);
+            }
+            log.Add($"{phase}: {detail}");
             await progress(detail,++done,total);
         }
         foreach(var f in Catalog.Federations)foreach(var g in Enum.GetValues<Gender>())
@@ -60,7 +65,7 @@ public sealed class GlobalRunner(IServiceScopeFactory scopes)
                 var row=courses.SingleOrDefault(c=>c.Region==f.Code&&c.Gender==g&&c.Year==year);
                 if(row is not null&&row.Status==CourseStatus.Completed){ids[(f.Code,g)]=row.Id;return "Curso ya completado; conservado.";}
                 var id=row?.Id??(await service.Initialize(f.Code,g,year,options.Seed,ct)).Id;
-                ids[(f.Code,g)]=id;var c=await service.Run(id,ct);
+                ids[(f.Code,g)]=id;var c=await service.Run(id,ct,profiler);
                 return $"{f.Name} {g}: {c.Fixtures.Count(x=>x.Played)} partidos archivados.";
             });
         }
@@ -75,11 +80,11 @@ public sealed class GlobalRunner(IServiceScopeFactory scopes)
             {
                 var existing=courses.SingleOrDefault(c=>c.Region==f.Code&&c.Gender==g&&c.Year==year+1);
                 if(existing is not null)return $"Curso {existing.Year} {existing.Status} conservado.";
-                var c=await sp.GetRequiredService<CourseService>().Advance(ids[(f.Code,g)],ct);
+                var c=await sp.GetRequiredService<CourseService>().Advance(ids[(f.Code,g)],ct,profiler);
                 return $"Curso {c.Year} {c.Status}; {c.Teams.Count} equipos.";
             });
         foreach(var k in new[]{"institutions","M","F"})
-            await Step($"Ventana {k} · {year+1}",sp=>sp.GetRequiredService<WorldWindowService>().Run(year+1,k,ct));
+            await Step($"Ventana {k} · {year+1}",sp=>sp.GetRequiredService<WorldWindowService>().Run(year+1,k,ct,profiler));
         return System.Text.Json.JsonSerializer.Serialize(new{year,seed=options.Seed,domesticCourses=ids.Count,fifpCreated=plan.Count,steps=log});
     }
 }
