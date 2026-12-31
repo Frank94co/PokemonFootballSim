@@ -1,7 +1,7 @@
 name: PFS - Linux validation
 on:
   push:
-    branches: [v2-dotnet-alpha12, v2-dotnet-alpha12.1, v2-dotnet-beta0.1]
+    branches: [v2-dotnet-alpha12, v2-dotnet-alpha12.1, v2-dotnet-beta0.1, v2-dotnet-beta0.2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,5 +41,8 @@ jobs:
       - name: Docker rehearsal (3 GiB, 2 CPU limit)
         run: bash tests/linux-rehearsal.sh
       - name: Coolify raw-compose rehearsal (no tunnel token)
-        if: github.ref == 'refs/heads/v2-dotnet-beta0.1'
+        if: startsWith(github.ref, 'refs/heads/v2-dotnet-beta')
         run: bash tests/coolify-rehearsal.sh
+      - name: Multi-game switching and persistence
+        if: github.ref == 'refs/heads/v2-dotnet-beta0.2'
+        run: python3 tests/games-smoke.py

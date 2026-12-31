@@ -1,13 +1,14 @@
 @inject PokemonFootballSim.Web.SiteAccess Access
+@inject PokemonFootballSim.Web.GameLibrary Games
 @inject PokemonFootballSim.Web.PublicLabService PublicLab
 @if(Access.Public){
 <div class="season-actions">
 @if(PokemonFootballSim.Web.SiteAccess.IsAdmin(User)){
-<span class="status">Administrador</span><a asp-page="/Admin/Control">Centro de control</a><a asp-page="/Jobs">Ejecuciones</a><form method="post" asp-page="/Admin/Logout"><button type="submit">Cerrar sesión</button></form>
+<span class="status">Administrador</span><a asp-page="/Admin/Control">Centro de control</a>@if(Games.Enabled){<a asp-page="/Admin/Games">Partidas</a>}<a asp-page="/Jobs">Ejecuciones</a><form method="post" asp-page="/Admin/Logout"><button type="submit">Cerrar sesión</button></form>
 }else{
 <span class="status">Consulta pública</span>@if(PublicLab.Enabled){<a asp-page="/Lab">Laboratorio público</a>}<a asp-page="/Admin/Login">Acceso administrativo →</a>
 }
 </div>
 }
 
-@if(!Access.Public&&PokemonFootballSim.Web.SiteAccess.IsAdmin(User)){<div class="season-actions"><a asp-page="/Admin/Control">Centro de control</a><a asp-page="/Jobs">Ejecuciones</a></div>}
+@if(!Access.Public&&PokemonFootballSim.Web.SiteAccess.IsAdmin(User)){<div class="season-actions"><a asp-page="/Admin/Control">Centro de control</a>@if(Games.Enabled){<a asp-page="/Admin/Games">Partidas</a>}<a asp-page="/Jobs">Ejecuciones</a></div>}

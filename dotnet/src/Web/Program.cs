@@ -42,7 +42,12 @@ if(access.AllowInsecureLoopback&&!builder.Environment.IsDevelopment())
 if(access.Public&&!string.Equals(builder.Configuration["Database:Provider"]??"Sqlite","Sqlite",StringComparison.OrdinalIgnoreCase))
     throw new InvalidOperationException("El modo público solo está validado para SQLite de una instancia.");
 builder.Services.Configure<HostOptions>(o=>o.ShutdownTimeout=TimeSpan.FromSeconds(90));
+// Acquire the stable original-file lease before reading or changing the selected game.
 using var databaseLease=SqliteOperations.AcquireHostLease(builder.Configuration,access.Public);
+var games=new GameLibrary(builder.Configuration);
+using var selectedLease=games.Enabled&&games.ActiveId!=GameLibrary.OriginalId
+    ?SqliteOperations.AcquireHostLease(builder.Configuration,access.Public):null;
+builder.Services.AddSingleton(games);
 builder.Services.AddSingleton(access);
 builder.Services.AddSingleton<SimulationGate>();
 builder.Services.AddSingleton<ServerControl>();
@@ -157,6 +162,8 @@ app.Use(async(ctx,next)=>
         string.Equals(ctx.Request.Path.Value,"/Lab",StringComparison.OrdinalIgnoreCase)&&ctx.Request.Query["handler"].Count==1&&
         string.Equals(ctx.Request.Query["handler"].ToString(),"Start",StringComparison.OrdinalIgnoreCase);
     bool loginPage=string.Equals(ctx.Request.Path.Value,"/Admin/Login",StringComparison.OrdinalIgnoreCase);
+    if(games.PendingId is not null&&!safe)
+    {ctx.Response.StatusCode=503;ctx.Response.Headers["Retry-After"]="10";return;}
     if(access.Public&&!SiteAccess.IsAdmin(ctx.User)&&!loginPage&&ctx.Request.Path!="/healthz"&&ctx.RequestServices.GetRequiredService<ServerControl>().Maintenance)
     {
         ctx.Response.StatusCode=503;ctx.Response.Headers["Retry-After"]="300";ctx.Response.Headers["Cache-Control"]="no-store";

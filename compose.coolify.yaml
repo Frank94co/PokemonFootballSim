@@ -19,6 +19,8 @@ services:
       ConnectionStrings__Football: Data Source=/data/football-v2.db
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
+      Games__Enabled: ${PFS_GAMES_ENABLED:-true}
+      Games__RestartOnSwitch: "true"
       PublicLab__Enabled: ${PFS_PUBLIC_LAB:-false}
       Backups__Enabled: ${PFS_AUTO_BACKUPS:-true}
       Backups__Directory: /data/backups/automatic
