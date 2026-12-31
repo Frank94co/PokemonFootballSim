@@ -25,8 +25,10 @@ public sealed class JobsModel(FootballDb db,ICourseStore courses,IFifpStore fifp
         var all=await courses.List(ct);
         SuggestedYear=all.GroupBy(c=>(c.Region,c.Gender)).Select(g=>g.Max(c=>c.Year)).DefaultIfEmpty(2026).Min();
         Windows=await db.WorldWindows.AsNoTracking().OrderByDescending(w=>w.Year).ThenBy(w=>w.Kind).Take(9).ToListAsync(ct);
-        Jobs=await db.SimulationJobs.AsNoTracking().OrderByDescending(j=>j.CreatedUtc).Take(30).ToListAsync(ct);
-        Selected=id.HasValue?await db.SimulationJobs.AsNoTracking().SingleOrDefaultAsync(j=>j.Id==id,ct):Jobs.FirstOrDefault();
+        Jobs=await db.SimulationJobs.AsNoTracking().OrderByDescending(j=>j.CreatedUtc).Take(30)
+            .Select(j=>new SimulationJob{Id=j.Id,Kind=j.Kind,Status=j.Status,CreatedUtc=j.CreatedUtc,Done=j.Done,Total=j.Total}).ToListAsync(ct);
+        var selectedId=id??Jobs.FirstOrDefault()?.Id;
+        Selected=selectedId.HasValue?await db.SimulationJobs.AsNoTracking().SingleOrDefaultAsync(j=>j.Id==selectedId.Value,ct):null;
         if(Selected?.Kind=="lab"&&Selected.Report is { } report)Lab=JsonSerializer.Deserialize<LabReport>(report);
     }
     public Task<IActionResult> OnPostGlobalAsync(int year,int seed,CancellationToken ct)=>Enqueue("global",new(year,seed),ct);
