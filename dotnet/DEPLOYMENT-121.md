@@ -39,13 +39,13 @@ No hay recuperación destructiva ni restauración automática.
 
 ## Backups
 
-La pantalla muestra copias de rotación disponibles, fecha, tamaño, últimos
+La pantalla muestra copias de rotación disponibles, fecha, tamaño, último
 intento y resultado desde el arranque. Descarga únicamente por nombre del
 inventario y mediante sesión administrativa. El archivo se transmite en
 streaming, no se materializa en RAM. Una copia puede desaparecer si se rota
 justo antes de solicitarla: refresca el inventario. La verificación se realiza
 al crearla; para una restauración comprueba quick_check y usa un volumen de ensayo.
-Las copias locales no sustituyen una copia externa.
+Si el bloqueo está ocupado al vencer el intervalo, el scheduler reintenta cada cinco segundos; si falla una copia, conserva las anteriores y reintenta al minuto. Las copias locales no sustituyen una copia externa.
 
 ## Pruebas
 

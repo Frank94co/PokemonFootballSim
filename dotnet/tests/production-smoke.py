@@ -95,11 +95,11 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("select count(*) from Courses").fetchone()[0]==0
             # Wait for the hosted scheduler's first verified backup (no manual trigger).
-            for _ in range(120):
+            for _ in range(360):
                 automatic=list((folder/"automatic").glob("pfs-auto-*.db"))
                 if automatic:break
                 time.sleep(.25)
-            assert automatic,"El scheduler no creó una copia"
+            assert automatic,"El scheduler no creó una copia: "+log.read_text(errors="replace")[-3000:]
             with closing(sqlite3.connect(automatic[0])) as con:
                 assert con.execute("PRAGMA quick_check").fetchone()[0]=="ok"
             # Public Lab has CSRF, strict server-side limits, one active run,

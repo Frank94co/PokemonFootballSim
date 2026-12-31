@@ -31,14 +31,19 @@ public sealed class AutomaticBackupWorker(IConfiguration configuration,Simulatio
                     if(latest is null||DateTime.UtcNow-File.GetLastWriteTimeUtc(latest)>=interval)
                     {
                         using var lease=gate.TryEnter();
-                        if(lease is not null)
+                        if(lease is null)
                         {
-                            var copy=BackupRotation.Run(source,directory,keep);
-                            control.BackupFinished(true);
-                            logger.LogInformation("Backup automático verificado: {Name}",Path.GetFileName(copy));
+                            // At startup the job poll can briefly own the gate. Do not
+                            // defer an overdue first backup for an entire minute.
+                            await Task.Delay(TimeSpan.FromSeconds(5),stoppingToken);
+                            continue;
                         }
+                        var copy=BackupRotation.Run(source,directory,keep);
+                        control.BackupFinished(true);
+                        logger.LogInformation("Backup automático verificado: {Name}",Path.GetFileName(copy));
                     }
                 }
+                catch(OperationCanceledException) when(stoppingToken.IsCancellationRequested){break;}
                 catch(Exception ex){control.BackupFinished(false);logger.LogError(ex,"Falló el backup automático; se conservan las copias anteriores.");}
                 await Task.Delay(TimeSpan.FromMinutes(1),stoppingToken);
             }
