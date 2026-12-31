@@ -1,4 +1,7 @@
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using PokemonFootballSim.Infrastructure;
 using PokemonFootballSim.Application;
 using PokemonFootballSim.Domain;
 using PokemonFootballSim.Engine;
@@ -482,6 +485,52 @@ if(args.Contains("--long"))
         longCourse=n;
     }
 }
+// Real SQLite: new compressed storage and legacy plaintext must both work
+// through EF materialization and projections. Closing must not rewrite reports.
+await using(var connection=new SqliteConnection("Data Source=:memory:"))
+{
+    await connection.OpenAsync();
+    var options=new DbContextOptionsBuilder<FootballDb>().UseSqlite(connection).Options;
+    Guid id=Guid.NewGuid(), successorId=Guid.NewGuid();
+    string original=JsonSerializer.Serialize(new{Text=string.Concat(Enumerable.Repeat("Héctor 松本 ",200))});
+    Check(MatchReportStorage.Decode(MatchReportStorage.Encode(original))==original,"Compresión reversible Unicode");
+    await using(var db=new FootballDb(options))
+    {
+        await db.Database.EnsureCreatedAsync();
+        db.Courses.Add(new Course{Id=id,Region="JHT",Gender=Gender.M,Year=2020,Status=CourseStatus.Completed,
+            Fixtures=[new Fixture{CourseId=id,Sequence=1,HomeId="a",AwayId="b",HomeGoals=2,AwayGoals=1,ReportJson=original},
+                new Fixture{CourseId=id,Sequence=2,HomeId="b",AwayId="a",HomeGoals=1,AwayGoals=0,ReportJson=original},
+                new Fixture{CourseId=id,Sequence=3,HomeId="a",AwayId="b",ReportJson=null}]});
+        for(int year=2020;year<=2027;year++)
+        {
+            db.FifpEditions.Add(new FifpEdition{Id=Guid.NewGuid(),Kind="clubs",Gender=Gender.M,Year=year});
+            if(year%2==0)db.FifpEditions.Add(new FifpEdition{Id=Guid.NewGuid(),Kind="nations",Gender=Gender.M,Year=year});
+        }
+        await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE Fixtures SET ReportJson={original} WHERE Sequence=2");
+        await using var command=connection.CreateCommand();
+        command.CommandText="SELECT ReportJson FROM Fixtures WHERE Sequence=1";
+        Check(((string)(await command.ExecuteScalarAsync())!).StartsWith(MatchReportStorage.Prefix),"SQLite guarda acta comprimida");
+    }
+    await using(var db=new FootballDb(options))
+    {
+        var reports=await db.Fixtures.AsNoTracking().OrderBy(f=>f.Sequence).Select(f=>f.ReportJson).ToListAsync();
+        Check(reports.SequenceEqual(new string?[]{original,original,null}),"EF lee ambos formatos y conserva null");
+        var store=new EfCourseStore(db);
+        var old=(await store.LoadForAdvance(id,CancellationToken.None))!;
+        Check(old.Fixtures.Count==3&&old.Fixtures.All(f=>f.ReportJson is null)&&old.Fixtures.Count(f=>f.Played)==2,"Cerrar curso no carga actas");
+        old.Fixtures.Add(new Fixture{CourseId=id,Sequence=4,Division=-1,HomeId="a",AwayId="b",HomeGoals=1,AwayGoals=0,ReportJson=original});
+        await store.AddSuccessor(old,new Course{Id=successorId,Region="JHT",Gender=Gender.M,Year=2021,PreviousCourseId=id},CancellationToken.None);
+        var saved=await db.Fixtures.AsNoTracking().OrderBy(f=>f.Sequence).Select(f=>f.ReportJson).ToListAsync();
+        Check(saved.SequenceEqual(new string?[]{original,original,null,original}),"Playoff nuevo y actas históricas conservadas");
+        var fifp=new EfFifpStore(db);
+        var clubs=await fifp.History(Gender.M,"clubs",CancellationToken.None);
+        var nations=await fifp.History(Gender.M,"nations",CancellationToken.None);
+        Check(clubs.Select(e=>e.Year).SequenceEqual(Enumerable.Range(2023,5))&&clubs.All(e=>e.Kind=="clubs"),"Historial clubes acotado");
+        Check(nations.Count==4&&nations.All(e=>e.Kind=="nations"),"Historial nacional completo, sin clubes");
+    }
+}
+
 Console.WriteLine("Todas las comprobaciones del núcleo superadas.");
 sealed class MemoryStore : ICourseStore
 {
