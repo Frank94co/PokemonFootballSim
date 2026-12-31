@@ -8,6 +8,7 @@ namespace PokemonFootballSim.Infrastructure;
 public static class MatchReportStorage
 {
     public const string Prefix="pfs:gzip:v1:";
+    // Also used for management snapshots and FIFP payloads as of alpha 11.2.
     public static string Encode(string json)
     {
         byte[] plain=Encoding.UTF8.GetBytes(json);
