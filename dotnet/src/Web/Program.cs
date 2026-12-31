@@ -18,6 +18,16 @@ if(args.Length==3&&args[0]=="--backup-sqlite")
     catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}
     return;
 }
+if(args.Length==4&&args[0]=="--backup-rotate")
+{
+    try
+    {
+        if(!int.TryParse(args[3],out var keep))throw new ArgumentException("Retención inválida.");
+        Console.WriteLine(BackupRotation.Run(args[1],args[2],keep));
+    }
+    catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}
+    return;
+}
 if(args.Length==2&&args[0]=="--check-health")
 {
     try{using var client=new HttpClient{Timeout=TimeSpan.FromSeconds(5)};using var response=await client.GetAsync(args[1]);response.EnsureSuccessStatusCode();}
@@ -30,7 +40,7 @@ builder.WebHost.ConfigureKestrel(o=>o.Limits.MaxRequestBodySize=64*1024);
 if(access.AllowInsecureLoopback&&!builder.Environment.IsDevelopment())
     throw new InvalidOperationException("Site:AllowInsecureLoopback solo se admite en Development.");
 if(access.Public&&!string.Equals(builder.Configuration["Database:Provider"]??"Sqlite","Sqlite",StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("Alpha 10: el modo público solo está validado para SQLite de una instancia.");
+    throw new InvalidOperationException("El modo público solo está validado para SQLite de una instancia.");
 builder.Services.Configure<HostOptions>(o=>o.ShutdownTimeout=TimeSpan.FromSeconds(90));
 using var databaseLease=SqliteOperations.AcquireHostLease(builder.Configuration,access.Public);
 builder.Services.AddSingleton(access);
@@ -60,6 +70,7 @@ if(access.TrustedProxy is {} proxy)
     builder.Services.Configure<ForwardedHeadersOptions>(o=>
     {
         o.ForwardedHeaders=ForwardedHeaders.XForwardedFor|ForwardedHeaders.XForwardedProto;
+        if(access.CloudflareTunnel)o.ForwardedForHeaderName="CF-Connecting-IP";
         o.KnownProxies.Clear();o.KnownIPNetworks.Clear();o.KnownProxies.Add(proxy);o.ForwardLimit=1;
     });
 }
@@ -79,9 +90,30 @@ builder.Services.AddRateLimiter(o=>
 });
 builder.Services.AddFootball(builder.Configuration);
 builder.Services.AddHostedService<SimulationWorker>();
+builder.Services.AddSingleton<PublicLabService>();
+builder.Services.AddHostedService<PublicLabService>(sp=>sp.GetRequiredService<PublicLabService>());
+builder.Services.AddHostedService<AutomaticBackupWorker>();
 builder.Services.AddHealthChecks();
 var app=builder.Build();
 await app.Services.InitializeFootball();
+if(access.CloudflareTunnel)
+{
+    // Only the private cloudflared sidecar may supply Cloudflare headers.
+    // A direct connection to web cannot forge them, even on the Docker network.
+    app.Use(async (ctx,next)=>
+    {
+        var remote=ctx.Connection.RemoteIpAddress;
+        bool probe=ctx.Request.Path=="/healthz"&&SiteAccess.IsLoopback(remote);
+        bool trusted=remote is not null&&access.TrustedProxy is {} expected&&
+            (remote.Equals(expected)||remote.IsIPv4MappedToIPv6&&remote.MapToIPv4().Equals(expected));
+        var clientIp=ctx.Request.Headers["CF-Connecting-IP"];
+        var proto=ctx.Request.Headers["X-Forwarded-Proto"];
+        if(!probe&&(!trusted||clientIp.Count!=1||!System.Net.IPAddress.TryParse(clientIp.ToString(),out _)||
+            proto.Count!=1||!string.Equals(proto.ToString(),"https",StringComparison.OrdinalIgnoreCase)))
+        {ctx.Response.StatusCode=403;return;}
+        await next();
+    });
+}
 if(access.TrustedProxy is not null)app.UseForwardedHeaders();
 if(access.Public)
 {
@@ -92,6 +124,8 @@ app.Use(async (ctx,next)=>
 {
     bool loopback=SiteAccess.IsLoopback(ctx.Connection.RemoteIpAddress);
     bool probe=ctx.Request.Path=="/healthz"&&loopback;
+    if(access.Public&&!probe&&access.PublicHost is {} host&&!string.Equals(ctx.Request.Host.Host.TrimEnd('.'),host,StringComparison.OrdinalIgnoreCase))
+    {ctx.Response.StatusCode=403;return;}
     if((!access.Public&&(!loopback||!SiteAccess.IsLocalHost(ctx.Request.Host.Host)))||(access.Public&&!ctx.Request.IsHttps&&!probe&&!(access.AllowInsecureLoopback&&loopback)))
     {ctx.Response.StatusCode=403;await ctx.Response.WriteAsync("Acceso no permitido. Utiliza HTTPS público o la dirección local.");return;}
     ctx.Response.Headers["X-Content-Type-Options"]="nosniff";
@@ -109,7 +143,10 @@ app.Use(async(ctx,next)=>
     // All state-changing HTTP requests are denied to visitors, not merely hidden in the UI.
     bool safe=HttpMethods.IsGet(ctx.Request.Method)||HttpMethods.IsHead(ctx.Request.Method);
     bool login=HttpMethods.IsPost(ctx.Request.Method)&&string.Equals(ctx.Request.Path.Value,"/Admin/Login",StringComparison.OrdinalIgnoreCase);
-    if(!safe&&!login&&!SiteAccess.IsAdmin(ctx.User))
+    bool publicLabStart=ctx.RequestServices.GetRequiredService<PublicLabService>().Enabled&&HttpMethods.IsPost(ctx.Request.Method)&&
+        string.Equals(ctx.Request.Path.Value,"/Lab",StringComparison.OrdinalIgnoreCase)&&ctx.Request.Query["handler"].Count==1&&
+        string.Equals(ctx.Request.Query["handler"].ToString(),"Start",StringComparison.OrdinalIgnoreCase);
+    if(!safe&&!login&&!publicLabStart&&!SiteAccess.IsAdmin(ctx.User))
     {ctx.Response.StatusCode=403;return;}
     ctx.Response.Headers["Cache-Control"]="no-store"; // dynamic/admin views never shared-cached
     await next();
