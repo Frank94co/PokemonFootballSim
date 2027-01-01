@@ -1,3 +1,7 @@
+# Pokémon Football Sim — versión estable .NET 2.0.0
+
+Esta rama contiene la primera versión estable C# de Pokémon Football Sim (nombre de rama `v2-dotnet-stable1.0`). Consulta [la documentación de .NET](dotnet/README.md) y [las notas de despliegue y recuperación](dotnet/RELEASE-2.0.0.md). El código y la documentación Python 1.17.0 se conservan íntegros a continuación; para la aplicación Python sigue utilizando `main`.
+
 # Ligas Pokémon — Johto + Kanto + Hoenn + Sinnoh + Teselia + Kalos + Alola + Galar + Paldea (v1.17.0 — Ciclo de vida, recuperación y expansión femenina de Johto)
 
 Aplicación local FastAPI + SQLAlchemy + SQLite. No necesita servicios externos una vez instaladas las dependencias.

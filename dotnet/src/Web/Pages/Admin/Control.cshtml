@@ -10,6 +10,7 @@
 @if(Model.Message is {} message){<p class="notice">@message</p>}
 <section class="panel">
 <div class="heading"><h2>Servidor</h2><div class="season-actions"><a asp-page="/Admin/Control">Actualizar</a><a asp-page-handler="Diagnostics">Diagnóstico JSON</a></div></div>
+<p>Versión instalada: <strong data-application-version="@Model.ApplicationVersion">@Model.ApplicationVersion.Split('+')[0]</strong></p>
 <p class="muted">@Model.Resources.Runtime · @Model.Resources.Architecture · muestra @Model.Resources.SampledUtc.ToString("yyyy-MM-dd HH:mm:ss") UTC · activo @Model.Resources.Uptime.ToString(@"d\.hh\:mm\:ss")</p>
 <div class="management-stats">
 <article><small>CPU del proceso</small><strong>@(Model.Resources.CpuCores is double cores?$"{cores:N2} núcleos":"—")</strong><small>@Model.Resources.LogicalProcessors CPU lógicas · cuota @(Model.Resources.ContainerCpuLimit?.ToString("N2")??"no disponible")</small></article>

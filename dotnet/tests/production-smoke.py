@@ -175,6 +175,8 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             status,diagnostics,_=request(anon,base+"/Admin/Control?handler=Diagnostics")
             diagnostics=json.loads(diagnostics)
             assert status==200 and diagnostics["schemaVersion"]==1 and diagnostics["resources"]["workingSet"]>0
+            assert diagnostics["applicationVersion"].split("+",1)[0]=="2.0.0", diagnostics.get("applicationVersion")
+            assert 'data-application-version="2.0.0' in control_page
             assert diagnostics["backupKeep"]==2 and not diagnostics["maintenance"]
             assert str(folder) not in json.dumps(diagnostics) and hashed not in json.dumps(diagnostics)
             name=diagnostics["backups"][0]["name"]

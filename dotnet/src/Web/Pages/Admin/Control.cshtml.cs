@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -11,6 +12,7 @@ namespace PokemonFootballSim.Web.Pages.Admin;
 public sealed class ControlModel(FootballDb db,ServerControl control,SimulationGate gate):PageModel
 {
     [TempData]public string? Message {get;set;}
+    public string ApplicationVersion=>typeof(ControlModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion??typeof(ControlModel).Assembly.GetName().Version?.ToString()??"Desconocida";
     public ResourceStatus Resources {get;private set;}=null!;
     public IReadOnlyList<BackupEntry> Backups {get;private set;}=[];
     public List<SimulationJob> Jobs {get;private set;}=[];
@@ -34,7 +36,7 @@ public sealed class ControlModel(FootballDb db,ServerControl control,SimulationG
     public async Task<IActionResult> OnGetDiagnosticsAsync(CancellationToken ct)
     {
         await Load(ct);
-        return new JsonResult(new{schemaVersion=1,maintenance=Maintenance,busy=Busy,resources=Resources,
+        return new JsonResult(new{schemaVersion=1,applicationVersion=ApplicationVersion,maintenance=Maintenance,busy=Busy,resources=Resources,
             automaticBackups=AutomaticBackups,backupHours=BackupHours,backupKeep=BackupKeep,
             backupAttempt=new{at=BackupAttempt.At,success=BackupAttempt.Success},backups=Backups,
             jobs=Jobs.Select(j=>new{j.Id,j.Kind,j.Status,j.Phase,j.Done,j.Total,j.CreatedUtc})});

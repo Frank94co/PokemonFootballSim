@@ -1,4 +1,15 @@
-# Pokémon Football Sim — v2.0.0-alpha.12.1 candidata (.NET)
+# Pokémon Football Sim — 2.0.0 (.NET, primera versión estable)
+
+## Versión estable 1.0 de C# (versión técnica 2.0.0)
+
+Rama `v2-dotnet-stable1.0`, derivada de la beta 0.9 validada, sin cambios en motor, reglas deportivas, formato de partida o esquema SQLite. La rama `main` conserva Python 1.17.0. La numeración de ensamblados continúa la serie .NET 2.0.0 iniciada en las alfas.
+
+- [Notas de la versión estable, despliegue y recuperación](RELEASE-2.0.0.md).
+- La aplicación muestra su versión real en el centro de control y en el diagnóstico JSON privado.
+- Simulación regional por jornada y ronda; clasificación histórica y filtros FIFP; simulación global completa y archivo histórico.
+- Las instrucciones operativas vigentes están en las notas de versión; el historial de alfas que sigue es documentación antigua, no una descripción del estado actual de las pruebas.
+
+## Historial de desarrollo (alfas)
 
 **alpha.12.1 candidata:** centro de control privado, métricas del proceso y volumen SQLite, descarga de copias automáticas, mantenimiento persistente y recuperación explícita tras interrupción. [Guía y ensayo con copia real](DEPLOYMENT-121.md). Sin cambios al motor ni al esquema.
 
