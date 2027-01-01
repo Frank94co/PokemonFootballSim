@@ -223,7 +223,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             assert status==200 and 'data-kind="player"' in player_results and "/Career?" in player_results
             status,escaped,_=search("%%")
             assert status==200 and 'data-kind="club"' not in escaped and 'data-kind="player"' not in escaped
-            assert "Selecciona una región" in search("a",scope="INVALID")[1]
+            assert "Selecciona una región" in html.unescape(search("a",scope="INVALID")[1])
             assert 'data-kind="club"' not in search("a")[1]
             if os.environ.get("PFS_BROWSER_TEST")=="true":
                 for label,rendered in (("portal",landing),("search",player_results)):
