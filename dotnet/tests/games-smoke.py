@@ -1,6 +1,8 @@
 """Isolated beta 0.2 lifecycle test; never accesses the user's save."""
 from contextlib import closing
 import html
+import hashlib
+import shutil
 import http.cookiejar
 import json
 import os
@@ -231,6 +233,49 @@ with tempfile.TemporaryDirectory(prefix="pfs-games-") as tmp:
             assert count(original)==1 and count(backups[0])==1 and manifest()["ActiveId"]=="original"
             assert count(registry.parent/restored/"football.db")==1
             assert count(fresh)==0
+            # Staged native imports are new independent saves. The uploaded bytes
+            # and all existing games must remain unchanged, even on rejection.
+            inbox=registry.parent/"imports"
+            staged=inbox/"alola-externa.db"
+            shutil.copyfile(backups[0],staged)
+            fingerprint=hashlib.sha256(staged.read_bytes()).hexdigest()
+            shutil.copyfile(staged,inbox/"incomplete.db.part")
+            shutil.copyfile(staged,inbox/"busy.db")
+            (inbox/"busy.db-wal").write_bytes(b"pending")
+            (inbox/"not-sqlite.db").write_bytes(b"not a database")
+            with closing(sqlite3.connect(inbox/"legacy.db")) as old:
+                old.execute("CREATE TABLE matches(id integer primary key)")
+            if os.name!="nt":(inbox/"linked.db").symlink_to(staged)
+            status,page=request(admin,"/Admin/Games")
+            assert status==200 and "Importar partida externa" in page and "alola-externa.db" in page
+            assert "incomplete.db.part" not in page and "linked.db" not in page and "Archivos recibidos" in page
+            assert request(visitor,"/Admin/Games")[0] in (302,401,403)
+            assert request(admin,"/Admin/Games?handler=Import",{"expected":"original","staged":staged.name,"name":"Sin CSRF"})[0]==400
+            before=len(manifest()["Games"])
+            for bad in ("../games.json","incomplete.db.part","busy.db","not-sqlite.db","legacy.db","linked.db"):
+                operation(admin,"Import",{"expected":"original","staged":bad,"name":"Rechazada"},False)
+                assert len(manifest()["Games"])==before
+            operation(admin,"Import",{"expected":"original","staged":staged.name,"name":"Alola externa"})
+            imported=next(x["Id"] for x in manifest()["Games"] if x["Name"]=="Alola externa")
+            imported_path=registry.parent/imported/"football.db"
+            assert count(imported_path)==1 and count(original)==1
+            assert hashlib.sha256(staged.read_bytes()).hexdigest()==fingerprint
+            assert manifest()["ActiveId"]=="original"
+            with closing(sqlite3.connect(imported_path)) as db:
+                assert db.execute("SELECT Status FROM SimulationJobs").fetchone()[0]=="interrupted"
+                assert db.execute("PRAGMA quick_check").fetchone()[0]=="ok"
+            operation(admin,"Import",{"expected":"original","staged":staged.name,"name":"ALOLA EXTERNA"},False)
+            assert len(manifest()["Games"])==before+1
+            retry_action(admin,"Activate",{"expected":"original","id":imported,"confirmation":"CAMBIAR"},lambda:manifest()["ActiveId"]==imported)
+            assert p.wait(timeout=40)==0
+            p=start(log);admin=login()
+            assert "Alola externa" in request(admin,"/Fifp")[1]
+            assert count(imported_path)==1 and count(original)==1
+            retry_action(admin,"Activate",{"expected":imported,"id":"original","confirmation":"CAMBIAR"},lambda:manifest()["ActiveId"]=="original")
+            assert p.wait(timeout=40)==0
+            p=start(log);admin=login()
+            assert hashlib.sha256(staged.read_bytes()).hexdigest()==fingerprint and count(original)==1
+            print("OK: importación nativa, comprobaciones de formato/rutas, archivo original intacto y activación independiente.")
             print("OK: copia manual persistente, duplicación, restauración manual/automática, rutas rechazadas y eliminación protegida.")
             print("OK: administrador, CSRF, espera sin redirección, estado real, reinicio controlado, aislamiento, backups independientes, regreso y archivo reversible.")
         except BaseException:

@@ -63,7 +63,17 @@
 </section>
 }else{
 <div class="heading"><h1>Partidas</h1><a asp-page="/Admin/Control">Estado y recursos del servidor →</a></div>
-@if(Model.FreeBytes is long free){<p class="muted">Espacio libre del volumen: <strong>@Model.Size(free)</strong></p>}
+<section class="panel"><h2>Almacenamiento</h2>
+<div class="management-stats">
+<article><small>Partidas y WAL</small><strong>@Model.Size(Model.GamesBytes)</strong></article>
+<article><small>Copias automáticas</small><strong>@Model.Size(Model.AutoBytes)</strong></article>
+<article><small>Copias manuales</small><strong>@Model.Size(Model.ManualBytes)</strong></article>
+<article><small>Archivos recibidos</small><strong>@Model.Size(Model.StagedBytes)</strong></article>
+<article><small>Espacio libre del volumen</small><strong>@(Model.FreeBytes is long free?Model.Size(free):"No disponible")</strong></article>
+</div>
+<p class="muted">Cifras de archivos registrados y recibidos; no incluyen otros servicios, temporales ni archivos huérfanos.</p>
+@if(Model.FreeBytes is long remaining&&remaining<2L*1024*1024*1024){<p class="notice">Quedan menos de 2 GiB libres. Revisa el almacenamiento antes de simular o copiar.</p>}
+</section>
 @if(Model.Operation is {} operation){
 <section class="panel" id="game-work" data-status-url="@Url.Page("/Admin/Games","OperationStatus")" data-operation="@operation.Id">
 <h2>@operation.Label</h2><p role="status" id="game-work-message">@operation.Message</p>
@@ -93,6 +103,24 @@
 <button type="submit">Crear</button>
 </form><p class="muted">Después de crearla, podrás seleccionarla para comenzar desde cero.</p></section>
 }
+<section class="panel"><h2>Importar partida externa</h2>
+<p>Recibe una copia SQLite nativa de la versión C# actual y conviértela en una partida independiente. La partida activa y el archivo recibido se conservan.</p>
+<details class="game-options"><summary>Cómo recibir un archivo</summary><p>Transfiere una copia SQLite verificada por SSH al servidor, primero con extensión .part. Cuando termine la transferencia, colócala en <code>@Model.ImportDirectory</code> y renómbrala a .db. Usa solo letras ASCII, números, guiones, puntos y guiones bajos. No copies una base abierta con WAL o SHM ni un archivo Python sin convertir.</p></details>
+@if(Model.Staged.Count==0){<p class="muted">No hay archivos .db recibidos.</p>}
+@foreach(var file in Model.Staged){
+<article class="game-backup">
+<div class="heading"><strong>@file.Name</strong><span>@Model.Size(file.Bytes)</span></div>
+<p class="muted">@file.ModifiedUtc.ToString("yyyy-MM-dd HH:mm") UTC · @(file.Ready?"Pendiente de validar":"No disponible: archivo vacío o con auxiliares SQLite")</p>
+@if(file.Ready&&!Model.Working&&Model.PendingId is null){
+<form method="post" asp-page-handler="Import" class="filters">
+<input type="hidden" name="expected" value="@Model.ActiveId"/><input type="hidden" name="staged" value="@file.Name"/>
+<label>Nombre de la nueva partida<input name="name" maxlength="60" required placeholder="Partida importada"/></label>
+<button type="submit">Validar e importar</button>
+</form>
+}
+</article>
+}
+</section>
 <section class="panel"><h2>Partidas guardadas</h2>
 @if(!Model.Entries.Any(x=>!x.Active)){<p>No hay otras partidas todavía.</p>}
 @foreach(var game in Model.Entries.Where(x=>!x.Active)){

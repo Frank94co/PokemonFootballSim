@@ -14,6 +14,12 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
     public GameWorkState? Operation{get;private set;}
     public bool Working=>Operation?.Status is "queued" or "running";
     public long? FreeBytes{get;private set;}
+    public IReadOnlyList<StagedGame> Staged{get;private set;}=[];
+    public string ImportDirectory=>games.ImportDirectory;
+    public long GamesBytes=>Entries.Sum(x=>x.Bytes);
+    public long AutoBytes=>Entries.SelectMany(x=>x.Backups).Where(x=>x.Kind=="automatic").Sum(x=>x.Bytes);
+    public long ManualBytes=>Entries.SelectMany(x=>x.Backups).Where(x=>x.Kind=="manual").Sum(x=>x.Bytes);
+    public long StagedBytes=>Staged.Sum(x=>x.Bytes);
     public string Size(long bytes)=>$"{bytes/1073741824d:N2} GiB";
     public string ActiveId=>games.ActiveId;
     public string? PendingId=>games.PendingId;
@@ -28,7 +34,7 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
         TransitionTarget=games.PendingId;
         if(TransitionTarget is not null)return Page();
         Operation=work.State;
-        Entries=games.Entries();FreeBytes=games.FreeBytes();
+        Entries=games.Entries();Staged=games.Staged();FreeBytes=games.FreeBytes();
         Courses=await db.Courses.CountAsync(ct);
         LastYear=await db.Courses.Select(c=>(int?)c.Year).MaxAsync(ct);
         return Page();
@@ -59,6 +65,11 @@ public sealed class GamesModel(GameLibrary games,FootballDb db,SimulationGate ga
         if(!games.Enabled)return NotFound();
         Response.Headers["Cache-Control"]="no-store";
         return new JsonResult(work.State);
+    }
+    public Task<IActionResult> OnPostImportAsync(string expected,string? staged,string? name,CancellationToken ct)
+    {
+        var library=games;
+        return Queue(expected,"Importando partida externa",()=>library.Import(expected,staged,name),ct);
     }
     public Task<IActionResult> OnPostBackupAsync(string expected,string id,CancellationToken ct)
     {

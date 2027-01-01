@@ -5,6 +5,7 @@ using PokemonFootballSim.Infrastructure;
 namespace PokemonFootballSim.Web;
 
 public sealed record GameSlot(string Id,string Name,DateTimeOffset CreatedUtc,bool Archived=false);
+public sealed record StagedGame(string Name,long Bytes,DateTimeOffset ModifiedUtc,bool Ready);
 public sealed record GameBackup(string Kind,string Name,long Bytes,DateTimeOffset CreatedUtc);
 public sealed record GameEntry(string Id,string Name,DateTimeOffset CreatedUtc,bool Archived,bool Active,long Bytes,bool Available,IReadOnlyList<GameBackup> Backups);
 public sealed record GameManifest(int Version,string ActiveId,List<GameSlot> Games);
@@ -15,7 +16,7 @@ public sealed class GameLibrary
 {
     public const string OriginalId="original";
     private readonly object sync=new();
-    private readonly string original="",root="",manifestPath="",originalBackups="";
+    private readonly string original="",root="",manifestPath="",originalBackups="",inbox="";
     private GameManifest? manifest;
     public bool Enabled {get;}
     public bool RestartOnSwitch {get;}
@@ -40,6 +41,9 @@ public sealed class GameLibrary
         originalBackups=Path.GetFullPath(config["Backups:Directory"]??Path.Combine(parent,"backups","automatic"));
         Directory.CreateDirectory(root);
         RequireRegular(root,true);
+        inbox=Path.Combine(root,"imports");
+        Directory.CreateDirectory(inbox);
+        RequireRegular(inbox,true);
         if(File.Exists(manifestPath))
         {
             RequireRegular(manifestPath,false);
@@ -86,6 +90,9 @@ public sealed class GameLibrary
             throw new IOException("La ruta de la partida no es un archivo o directorio regular.");
     }
     private static long Length(string path)=>File.Exists(path)?new FileInfo(path).Length:0;
+    public string ImportDirectory=>inbox;
+    private static bool SafeImportName(string? name)=>name is {Length:>3 and <=120}&&char.IsAsciiLetterOrDigit(name[0])&&name.EndsWith(".db",StringComparison.OrdinalIgnoreCase)&&name.All(ch=>char.IsAsciiLetterOrDigit(ch)||ch is '.' or '-' or '_');
+    private static bool HasSidecars(string path)=>new[]{"-wal","-shm","-journal"}.Any(suffix=>File.Exists(path+suffix)||Directory.Exists(path+suffix));
     private void Save(GameManifest value)
     {
         var temp=Path.Combine(root,".manifest-"+Guid.NewGuid().ToString("N")+".tmp");
@@ -115,6 +122,51 @@ public sealed class GameLibrary
                     Length(path)+Length(path+"-wal"),File.Exists(path),ListBackups(x.Id));
             }).OrderByDescending(x=>x.Active).ThenBy(x=>x.Archived).ThenByDescending(x=>x.CreatedUtc).ToList();
         }
+    }
+    public IReadOnlyList<StagedGame> Staged()
+    {
+        if(!Enabled)return [];
+        RequireRegular(root,true);RequireRegular(inbox,true);
+        var result=new List<StagedGame>();
+        foreach(var path in Directory.EnumerateFiles(inbox,"*",SearchOption.TopDirectoryOnly))
+        {
+            if(!SafeImportName(Path.GetFileName(path)))continue;
+            try
+            {
+                RequireRegular(path,false);
+                var file=new FileInfo(path);
+                result.Add(new(file.Name,file.Length,file.LastWriteTimeUtc,file.Length>0&&!HasSidecars(path)));
+            }
+            catch(IOException){/* Unavailable or non-regular entries are never offered. */}
+            catch(UnauthorizedAccessException){}
+        }
+        return result.OrderBy(x=>x.Name,StringComparer.Ordinal).ToArray();
+    }
+    public void Import(string expected,string? staged,string? name)
+    {
+        string source,newName,newId,target;
+        lock(sync)
+        {
+            RequireCurrent(expected);newName=NewName(name);
+            if(!SafeImportName(staged))throw new InvalidOperationException("Selecciona un nombre de archivo válido de la carpeta de recepción.");
+            RequireRegular(root,true);RequireRegular(inbox,true);
+            source=Path.Combine(inbox,staged!);
+            RequireRegular(source,false);
+            if(HasSidecars(source)||Length(source)==0)throw new InvalidOperationException("La base debe ser una copia SQLite autónoma, no estar en uso ni tener archivos WAL, SHM o journal.");
+            RequireSpace(source);
+            newId=Guid.NewGuid().ToString("N");target=Database(newId);
+        }
+        // The administrator must publish a completely transferred immutable file
+        // by renaming a .part file. Check metadata before/after copying.
+        using var input=new FileStream(source,FileMode.Open,FileAccess.Read,FileShare.Read);
+        long bytes=input.Length;var modified=File.GetLastWriteTimeUtc(source);
+        NativeSave.Validate(source);
+        PublishCopy(expected,newName,newId,source,target,()=>
+        {
+            if(Length(source)!=bytes||File.GetLastWriteTimeUtc(source)!=modified||HasSidecars(source))
+                throw new InvalidOperationException("El archivo de recepción cambió durante la copia; vuelve a transferirlo.");
+            NativeSave.Validate(target);
+        });
     }
     public void Create(string expected,string? name)
     {
@@ -315,12 +367,17 @@ public sealed class GameLibrary
             newId=Guid.NewGuid().ToString("N");
             target=Database(newId);
         }
+        PublishCopy(expected,newName,newId,source,target,null);
+    }
+    private void PublishCopy(string expected,string newName,string newId,string source,string target,Action? validate)
+    {
         string folder=Path.GetDirectoryName(target)!;
         if(Directory.Exists(folder))throw new IOException("El directorio de destino ya existe.");
         Directory.CreateDirectory(folder);
         try
         {
             CopyVerified(source,target);
+            validate?.Invoke();
             InterruptCopiedJobs(target);
             lock(sync)
             {
