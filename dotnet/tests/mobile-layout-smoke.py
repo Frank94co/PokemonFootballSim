@@ -15,13 +15,19 @@ page=pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 css=pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
 page=re.sub(r'<link\b[^>]*href="[^"]*style\.css[^"]*"[^>]*>', "", page, flags=re.I)
 page=page.replace("</head>", "<style>"+css+"</style></head>",1)
-assert 'name="year"' in page and 'name="seed"' in page
-assert 'name="kind"' in page and 'name="gender"' in page
+mode=sys.argv[3] if len(sys.argv)>3 else "fifp"
+assert mode in ("fifp","portal","search")
+if mode=="fifp":
+    assert 'name="year"' in page and 'name="seed"' in page
+    assert 'name="kind"' in page and 'name="gender"' in page
+else:
+    assert 'name="q"' in page and 'name="handler" value="Search"' in page
 # The iframe's own viewport drives the media queries, even on a wide headless display.
 script=r"""
 const widths=[320,360,393,430,540,650,1024];
 const failures=[];
 const body=__HTML__;
+const mode=__MODE__;
 async function test(width){
  const frame=document.createElement('iframe');
  frame.style.cssText='border:0;display:block;width:'+width+'px;height:1800px';
@@ -31,8 +37,12 @@ async function test(width){
  const epsilon=1.5;
  const root=doc.documentElement;
  if(root.scrollWidth>root.clientWidth+epsilon)failures.push(width+': document overflow '+root.scrollWidth+'/'+root.clientWidth);
- const forms=[...doc.querySelectorAll('.admin-tools .filters')];
- if(forms.length<2)failures.push(width+': missing forms');
+ const forms=[...doc.querySelectorAll(mode==='fifp'?'.admin-tools .filters':mode==='portal'?'.portal-quick-search':'.portal-search-form')];
+ if(forms.length<(mode==='fifp'?2:1))failures.push(width+': missing forms');
+ for(const card of doc.querySelectorAll('.portal-region,.portal-metrics>div,.portal-result,.portal-champion')){
+   const r=card.getBoundingClientRect();
+   if(card.scrollWidth>card.clientWidth+epsilon||r.left<0||r.right>root.clientWidth+epsilon)failures.push(width+': card overflow '+card.className);
+ }
  for(const form of forms){
    const bounds=form.getBoundingClientRect();
    const controls=[...form.querySelectorAll('input:not([type=hidden]),select,button')];
@@ -52,7 +62,7 @@ async function test(width){
 catch(error){document.querySelector('#result').textContent='FAIL '+error.message;}})();
 """
 # JSON is a JS string literal; escape script-closing markup from the rendered page.
-script=script.replace("__HTML__",json.dumps(page,ensure_ascii=True).replace("<","\\u003c"))
+script=script.replace("__HTML__",json.dumps(page,ensure_ascii=True).replace("<","\\u003c")).replace("__MODE__",json.dumps(mode))
 doc='<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><script>'+script+'</script>'
 chrome=next((p for name in ("google-chrome","google-chrome-stable","chromium","chromium-browser") if (p:=shutil.which(name))),None)
 assert chrome,"Chromium/Chrome is required"

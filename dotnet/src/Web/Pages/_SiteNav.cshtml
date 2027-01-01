@@ -6,18 +6,22 @@
     bool admin=PokemonFootballSim.Web.SiteAccess.IsAdmin(User);
     var course=Context.Request.Query["course"].FirstOrDefault();
     var region=Context.Request.Query["region"].FirstOrDefault();
-    bool domestic=page is "/Index" or "/Management" or "/Match" or "/Career" or "/ClubHistory" || ((page is "/Statistics" or "/Honours") && !string.IsNullOrEmpty(course));
+    bool search=page=="/Index"&&string.Equals(Context.Request.Query["handler"].ToString(),"Search",StringComparison.OrdinalIgnoreCase);
+    bool home=page=="/Index"&&!search&&string.IsNullOrEmpty(course)&&string.IsNullOrEmpty(region);
+    bool domestic=(page=="/Index"&&!home&&!search)||page is "/Management" or "/Match" or "/Career" or "/ClubHistory" || ((page is "/Statistics" or "/Honours") && !string.IsNullOrEmpty(course));
     bool international=page=="/Fifp" || (page=="/Statistics" && !domestic);
 }
 <header class="site-header">
 <div class="shell site-head">
-<div class="site-title"><a asp-page="/Fifp" class="brand">FIFP <span>Football Simulator</span></a>
+<div class="site-title"><a asp-page="/Index" asp-page-handler="" class="brand">FIFP <span>Football Simulator</span></a>
 @if(admin&&Games.Enabled){<a class="active-game" asp-page="/Admin/Games"><small>Partida activa</small><strong>@Games.ActiveName</strong></a>}
 </div>
 <nav class="site-primary" aria-label="Navegación principal" id="site-navigation">
-<a asp-page="/Index" asp-route-course="@(domestic?course:null)" asp-route-region="@(domestic&&string.IsNullOrEmpty(course)?region:null)" class="@(domestic?"is-active":"")" aria-current="@(domestic?"location":null)">Federaciones</a>
+<a asp-page="/Index" asp-page-handler="" class="@(home?"is-active":"")" aria-current="@(home?"page":null)">Portada</a>
+<a asp-page="/Index" asp-page-handler="" asp-fragment="@(domestic?null:"federaciones")" asp-route-course="@(domestic?course:null)" asp-route-region="@(domestic&&string.IsNullOrEmpty(course)?region:null)" class="@(domestic?"is-active":"")" aria-current="@(domestic?"location":null)">Federaciones</a>
 <a asp-page="/Fifp" class="@(international?"is-active":"")" aria-current="@(international?"location":null)">FIFP internacional</a>
 <a asp-page="/Honours" class="@(page=="/Honours"&&!domestic?"is-active":"")" aria-current="@(page=="/Honours"&&!domestic?"page":null)">Palmarés internacional</a>
+<a asp-page="/Index" asp-page-handler="Search" class="@(search?"is-active":"")" aria-current="@(search?"page":null)">Buscar</a>
 </nav>
 <nav class="site-admin" aria-label="Administración y acceso">
 @if(admin){

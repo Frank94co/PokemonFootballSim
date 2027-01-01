@@ -7,9 +7,34 @@ using PokemonFootballSim.Infrastructure;
 using PokemonFootballSim.Engine;
 
 namespace PokemonFootballSim.Web.Pages;
+public sealed record PortalRegion(Federation Federation,CourseSummary? Men,CourseSummary? Women);
+public sealed record PortalChampion(Guid CourseId,string TeamId,string Name,string Region,Gender Gender,int Year);
+public sealed record PortalClub(Guid CourseId,string TeamId,string Name,string City,int Division,string Region,Gender Gender,int Year);
+public sealed record PortalPlayer(Guid CourseId,string PlayerId,string Name,string Team,string Region,Gender Gender,int Year,Position Position);
 public sealed class IndexModel(FootballDb db, CourseService service, ICourseStore store, Catalog catalog, SimulationGate gate) : PageModel
 {
     private IReadOnlyList<CourseSummary> AllCourses { get; set; } = [];
+    public List<PortalRegion> PortalRegions {get;private set;}=[];
+    public List<PortalChampion> PortalChampions {get;private set;}=[];
+    public int RegisteredCourses=>AllCourses.Count;
+    public int CompletedCourses=>AllCourses.Count(c=>c.Status==CourseStatus.Completed);
+    public int InternationalEditions {get;private set;}
+    public string HistoryYears=>AllCourses.Count==0?"Sin cursos":AllCourses.Min(c=>c.Year)==AllCourses.Max(c=>c.Year)?AllCourses.Min(c=>c.Year).ToString():$"{AllCourses.Min(c=>c.Year)}–{AllCourses.Max(c=>c.Year)}";
+    public bool SearchActive {get;private set;}
+    public bool SearchPerformed {get;private set;}
+    public string SearchTerm {get;private set;}="";
+    public string SearchRegion {get;private set;}="";
+    public string SearchBranch {get;private set;}="";
+    public int? SearchYear {get;private set;}
+    public int[] SearchYears=>AllCourses.Select(c=>c.Year).Distinct().OrderDescending().ToArray();
+    public string? SearchError {get;private set;}
+    public List<PortalClub> ClubHits {get;private set;}=[];
+    public List<PortalPlayer> PlayerHits {get;private set;}=[];
+    public bool MoreClubs {get;private set;}
+    public bool MorePlayers {get;private set;}
+    public static string RegionName(string code)=>Catalog.Federations.FirstOrDefault(f=>f.Code==code)?.Name??code;
+    public static string BranchName(Gender gender)=>gender==Gender.M?"Masculina":"Femenina";
+    public static string PositionName(Position position)=>position switch{Position.GK=>"Portería",Position.DEF=>"Defensa",Position.MID=>"Centrocampo",Position.FWD=>"Delantera",_=>position.ToString()};
     public IReadOnlyList<CourseSummary> Courses { get; private set; } = [];
     public Federation? Federation { get; private set; }
     public CourseSummary? Selected { get; private set; }
@@ -41,13 +66,72 @@ public sealed class IndexModel(FootballDb db, CourseService service, ICourseStor
     public Dictionary<string,string> International {get;private set;}=[];
     [TempData] public string? Message { get; set; }
     public Dictionary<string,CourseTeam> Club { get; private set; } = [];
+    // Portal queries never select report or management payload columns.
+    private async Task LoadPortalAsync(CancellationToken ct)
+    {
+        CourseSummary? Preferred(string region,Gender gender)=>AllCourses.Where(c=>c.Region==region&&c.Gender==gender)
+            .OrderByDescending(c=>c.Status==CourseStatus.Completed).ThenByDescending(c=>c.Year).FirstOrDefault();
+        PortalRegions=Catalog.Federations.Select(f=>new PortalRegion(f,Preferred(f.Code,Gender.M),Preferred(f.Code,Gender.F))).ToList();
+        InternationalEditions=await db.FifpEditions.AsNoTracking().CountAsync(ct);
+        var latest=AllCourses.Where(c=>c.Status==CourseStatus.Completed&&c.Region!="ALO")
+            .GroupBy(c=>new{c.Region,c.Gender}).Select(g=>g.OrderByDescending(c=>c.Year).First()).ToArray();
+        var ids=latest.Select(c=>c.Id).ToArray();
+        if(ids.Length==0)return;
+        var candidates=await (from r in db.Standings.AsNoTracking()
+            join t in db.Teams.AsNoTracking() on new{r.CourseId,r.TeamId} equals new{t.CourseId,t.TeamId}
+            where ids.Contains(r.CourseId)&&r.Division==1&&r.Rank==1&&r.Played>0
+            select new{r.CourseId,r.TeamId,t.Name}).ToListAsync(ct);
+        var lookup=latest.ToDictionary(c=>c.Id);
+        // Multiple first-place groups may mean no single champion; don't infer one.
+        var champions=candidates.GroupBy(c=>c.CourseId).Where(g=>g.Count()==1).Select(g=>g.Single())
+            .Select(r=>new PortalChampion(r.CourseId,r.TeamId,r.Name,lookup[r.CourseId].Region,lookup[r.CourseId].Gender,lookup[r.CourseId].Year));
+        PortalChampions=champions.GroupBy(c=>c.Gender).OrderBy(g=>g.Key)
+            .SelectMany(g=>g.OrderByDescending(c=>c.Year).ThenBy(c=>c.Region).Take(3)).ToList();
+    }
+    private static string LiteralLike(string value)=>"%"+value.Replace("\\","\\\\").Replace("%","\\%").Replace("_","\\_")+"%";
+    public async Task<IActionResult> OnGetSearchAsync(string? q,string? scope,string? branch,int? year,CancellationToken ct)
+    {
+        SearchActive=true;
+        AllCourses=await store.List(ct);
+        SearchTerm=(q??"").Trim();
+        SearchRegion=scope??"";SearchBranch=branch??"";SearchYear=year;
+        if(!ModelState.IsValid||SearchRegion.Length>0&&!Catalog.Federations.Any(f=>f.Code==SearchRegion)||
+            SearchBranch is not ("" or "M" or "F")||year.HasValue&&!SearchYears.Contains(year.Value))
+        {SearchError="Selecciona una región, rama y temporada válidas.";return Page();}
+        if(SearchTerm.Length==0)return Page();
+        if(SearchTerm.Length<2||SearchTerm.Length>60)
+        {SearchError="Escribe entre 2 y 60 caracteres.";return Page();}
+        SearchPerformed=true;
+        var scopeCourses=AllCourses.Where(c=>(SearchRegion==""||c.Region==SearchRegion)&&
+            (SearchBranch==""||c.Gender.ToString()==SearchBranch)&&(!year.HasValue||c.Year==year.Value));
+        // Default: one recent snapshot per regional branch, never the entire historical player table.
+        var ids=scopeCourses.GroupBy(c=>new{c.Region,c.Gender})
+            .Select(g=>g.OrderByDescending(c=>c.Year).First().Id).ToArray();
+        if(ids.Length==0)return Page();
+        var pattern=LiteralLike(SearchTerm);
+        var clubs=await (from t in db.Teams.AsNoTracking()
+            join c in db.Courses.AsNoTracking() on t.CourseId equals c.Id
+            where ids.Contains(t.CourseId)&&(EF.Functions.Like(t.Name,pattern,"\\")||EF.Functions.Like(t.City,pattern,"\\"))
+            orderby t.Name,c.Region,c.Gender,t.TeamId
+            select new PortalClub(c.Id,t.TeamId,t.Name,t.City,t.Division,c.Region,c.Gender,c.Year)).Take(41).ToListAsync(ct);
+        var players=await (from p in db.Players.AsNoTracking()
+            join c in db.Courses.AsNoTracking() on p.CourseId equals c.Id
+            join t in db.Teams.AsNoTracking() on new{p.CourseId,p.TeamId} equals new{t.CourseId,t.TeamId}
+            where ids.Contains(p.CourseId)&&(EF.Functions.Like(p.FirstName+" "+p.LastName,pattern,"\\")||
+                EF.Functions.Like(p.LastName+" "+p.FirstName,pattern,"\\"))
+            orderby p.LastName,p.FirstName,c.Region,c.Gender,p.Id
+            select new PortalPlayer(c.Id,p.Id,p.FirstName+" "+p.LastName,t.Name,c.Region,c.Gender,c.Year,p.Position)).Take(41).ToListAsync(ct);
+        MoreClubs=clubs.Count>40;MorePlayers=players.Count>40;
+        ClubHits=clubs.Take(40).ToList();PlayerHits=players.Take(40).ToList();
+        return Page();
+    }
     public async Task OnGetAsync(Guid? course, string? region, int? division, string? group, int? day, Gender? gender, int? year, CancellationToken ct)
     {
         AllCourses = await store.List(ct);
         var requested=AllCourses.FirstOrDefault(x=>x.Id==course);
         var federation=Catalog.Federations.FirstOrDefault(f=>f.Code==(region??requested?.Region));
         Federation=federation;
-        if(federation is null)return;
+        if(federation is null){await LoadPortalAsync(ct);return;}
         Courses=AllCourses.Where(c=>c.Region==federation.Code).ToArray();
         Selected=RegionalCourseSelector.Select(Courses,federation.Code,course,gender,year);
         if (Selected is null) return;

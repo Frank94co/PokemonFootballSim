@@ -2,12 +2,22 @@
 @model IndexModel
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@(Model.Federation?.Name ?? "FIFP") | Football Simulator</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@(Model.SearchActive?"Buscador":Model.Federation?.Name??"Fútbol en nueve regiones") | FIFP</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
 <body style="--accent:@(Model.Federation?.Color ?? "#174a7c")">
 <partial name="_SiteNav" />
 <main class="shell">
 @{bool admin=PokemonFootballSim.Web.SiteAccess.IsAdmin(User);}
-<h1>@(Model.Federation?.Name ?? "Federaciones regionales")</h1>
+@if(Model.SearchActive)
+{
+    <partial name="_PortalSearch" model="Model" />
+}
+else if(Model.Federation is null)
+{
+    <partial name="_PortalHome" model="Model" />
+}
+else
+{
+<h1>@Model.Federation.Name</h1>
 @if(Model.Message is not null){<p class="notice">@Model.Message</p>}
 <nav class="regions" aria-label="Federaciones">
 @foreach(var f in Catalog.Federations){<a style="--accent:@f.Color" class="@(Model.Federation?.Code==f.Code?"active-region":"")" asp-route-region="@f.Code">@f.Name</a>}
@@ -94,4 +104,5 @@ else{<span class="@css" title="@m.Detail">@m.Text</span>}
 @if(Model.Division==-1){<h4 class="playoff-label">@f.Stage</h4>}
 <a class="match" asp-page="/Match" asp-route-course="@c.Id" asp-route-sequence="@f.Sequence"><span>@Model.Club[f.HomeId].Name @if(Model.Division<=0){<small>D@(Model.Club[f.HomeId].Division)</small>}</span><strong>@(f.Played?$"{f.HomeGoals} : {f.AwayGoals}":"–") @if(f.HomePenalties.HasValue){<small>(@f.HomePenalties : @f.AwayPenalties pen.)</small>}</strong><span>@Model.Club[f.AwayId].Name @if(Model.Division<=0){<small>D@(Model.Club[f.AwayId].Division)</small>}</span></a>
 }</div></section>}
+}
 </main></body></html>

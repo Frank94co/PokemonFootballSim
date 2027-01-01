@@ -1,0 +1,81 @@
+@model IndexModel
+<section class="portal-hero" aria-labelledby="portal-title">
+    <div class="portal-hero-copy">
+        <p class="portal-kicker">Federación Internacional de Fútbol Pokémon</p>
+        <h1 id="portal-title">El fútbol de nueve regiones</h1>
+        <p>Explora ligas, copas, selecciones y el historial de clubes y futbolistas de un universo futbolístico ficticio, iniciado en 2020.</p>
+        <div class="portal-actions">
+            <a class="portal-primary" href="#federaciones">Explorar federaciones</a>
+            <a class="portal-secondary" asp-page="/Fifp">Competiciones internacionales</a>
+        </div>
+    </div>
+    <dl class="portal-metrics">
+        <div><dt>Federaciones</dt><dd>@Catalog.Federations.Count()</dd></div>
+        <div><dt>Cursos finalizados</dt><dd>@Model.CompletedCourses.ToString("N0")</dd></div>
+        <div><dt>Archivo de temporadas</dt><dd>@Model.HistoryYears</dd></div>
+        <div><dt>Ediciones internacionales</dt><dd>@Model.InternationalEditions.ToString("N0")</dd></div>
+    </dl>
+</section>
+<section class="portal-searchbox" aria-labelledby="portal-search-title">
+    <div>
+        <h2 id="portal-search-title">Encuentra tu club o futbolista</h2>
+        <form method="get" asp-page="/Index" class="portal-quick-search">
+            <input type="hidden" name="handler" value="Search">
+            <label class="sr-only" for="portal-q">Nombre del club, ciudad o futbolista</label>
+            <input id="portal-q" name="q" type="search" required minlength="2" maxlength="60" placeholder="Club, ciudad o futbolista">
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+    <a asp-page="/Index" asp-page-handler="Search">Filtros de búsqueda →</a>
+</section>
+<section class="portal-section" id="federaciones" aria-labelledby="portal-regions-title">
+    <div class="portal-section-head"><h2 id="portal-regions-title">Federaciones regionales</h2><p>Última temporada finalizada disponible por rama.</p></div>
+    <div class="portal-regions">
+        @foreach(var r in Model.PortalRegions)
+        {
+            <article class="portal-region" style="--region-accent:@r.Federation.Color">
+                <h3><a asp-page="/Index" asp-route-region="@r.Federation.Code">@r.Federation.Name</a></h3>
+                @foreach(var item in new[]{(Gender.M,r.Men),(Gender.F,r.Women)})
+                {
+                    if(item.Item2 is {} course)
+                    {
+                        <a class="portal-branch" asp-page="/Index" asp-route-course="@course.Id">
+                            <span>@IndexModel.BranchName(item.Item1)</span><strong>@course.Year <span aria-hidden="true">→</span></strong>
+                            @if(course.Status!=CourseStatus.Completed){<small>Preparada</small>}
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="portal-branch" asp-page="/Index" asp-route-region="@r.Federation.Code" asp-route-gender="@item.Item1">
+                            <span>@IndexModel.BranchName(item.Item1)</span><small>Sin cursos →</small>
+                        </a>
+                    }
+                }
+            </article>
+        }
+    </div>
+</section>
+@if(Model.PortalChampions.Count>0)
+{
+<section class="portal-section" aria-labelledby="portal-champions-title">
+    <div class="portal-section-head"><h2 id="portal-champions-title">Campeones recientes</h2><p>Primeras divisiones con un campeón único registrado en su último curso cerrado.</p></div>
+    <div class="portal-champions">
+        @foreach(var winner in Model.PortalChampions)
+        {
+            <article class="portal-champion">
+                <p class="portal-meta">@IndexModel.RegionName(winner.Region) · @IndexModel.BranchName(winner.Gender) · @winner.Year</p>
+                <h3><a asp-page="/ClubHistory" asp-route-course="@winner.CourseId" asp-route-club="@winner.TeamId">@winner.Name</a></h3>
+                <a asp-page="/Honours" asp-route-course="@winner.CourseId">Palmarés regional →</a>
+            </article>
+        }
+    </div>
+</section>
+}
+<section class="portal-international" aria-labelledby="portal-int-title">
+    <div><h2 id="portal-int-title">El fútbol internacional</h2><p>Consulta las ediciones de clubes, las copas mundiales y las ligas de selecciones, en ambas ramas.</p></div>
+    <div class="portal-actions"><a class="portal-primary" asp-page="/Fifp">Competiciones FIFP</a><a class="portal-secondary" asp-page="/Honours">Palmarés internacional</a></div>
+</section>
+<footer class="portal-footer">
+    <strong>Sobre el proyecto</strong>
+    <p>Pokemon Football Sim es un proyecto independiente de ficción y simulación deportiva, iniciado en 2020. Los resultados, clubes y futbolistas son simulados. No es un sitio oficial ni está afiliado a The Pokémon Company, Nintendo o sus socios.</p>
+</footer>

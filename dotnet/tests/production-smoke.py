@@ -82,6 +82,13 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
         try:
             wait_ready(process,base)
             anon = client()
+            status,landing,_=request(anon,base+"/")
+            assert status==200 and "El fútbol de nueve regiones" in landing and 'id="federaciones"' in landing
+            assert landing.count('class="portal-region"')==9 and "Sin cursos" in landing
+            assert "Simular todas las regiones" not in landing
+            status,search_page,_=request(anon,base+"/?handler=Search")
+            assert status==200 and "Buscador de clubes y futbolistas" in search_page
+            assert "Simular curso" not in search_page
             status, page, _ = request(anon,base+"/?region=ALO")
             assert status==200 and "Inicializar Alola" not in page
             assert "Simular todas las regiones" not in request(anon,base+"/Fifp")[1]
@@ -200,6 +207,29 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             assert status==302
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("select count(*) from Courses").fetchone()[0]==1
+            # Public portal discovers actual rows without loading match reports.
+            with closing(sqlite3.connect(db)) as con:
+                club_name=con.execute("SELECT Name FROM Teams ORDER BY TeamId LIMIT 1").fetchone()[0]
+                first,last=con.execute("SELECT FirstName,LastName FROM Players ORDER BY Id LIMIT 1").fetchone()
+            visitor_portal=client()
+            status,landing,_=request(visitor_portal,base+"/")
+            assert status==200 and "2026" in landing and 'class="portal-branch"' in landing
+            assert "Inicializar Alola" not in landing
+            def search(q,**kwargs):
+                return request(visitor_portal,base+"/?"+urllib.parse.urlencode({"handler":"Search","q":q,**kwargs}))
+            status,club_results,_=search(club_name[:60],scope="ALO",branch="F",year=2026)
+            assert status==200 and 'data-kind="club"' in club_results and "/ClubHistory?" in club_results
+            status,player_results,_=search((first+" "+last)[:60],scope="ALO",branch="F",year=2026)
+            assert status==200 and 'data-kind="player"' in player_results and "/Career?" in player_results
+            status,escaped,_=search("%%")
+            assert status==200 and 'data-kind="club"' not in escaped and 'data-kind="player"' not in escaped
+            assert "Selecciona una región" in search("a",scope="INVALID")[1]
+            assert 'data-kind="club"' not in search("a")[1]
+            if os.environ.get("PFS_BROWSER_TEST")=="true":
+                for label,rendered in (("portal",landing),("search",player_results)):
+                    fixture=folder/(label+"-rendered.html")
+                    fixture.write_text(rendered,encoding="utf-8")
+                    subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css"),label],check=True)
             subprocess.run(["dotnet",str(DLL),"--backup-sqlite",str(db),str(backup)],check=True)
             with closing(sqlite3.connect(backup)) as con:
                 assert con.execute("pragma quick_check").fetchone()[0]=="ok"

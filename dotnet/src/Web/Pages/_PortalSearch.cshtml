@@ -1,0 +1,43 @@
+@model IndexModel
+<section class="portal-section portal-search-page">
+    <h1>Buscador de clubes y futbolistas</h1>
+    <p class="muted">Consulta por nombre o ciudad. Por defecto se busca en el curso más reciente de cada región y rama.</p>
+    <form method="get" asp-page="/Index" class="panel portal-search-form">
+        <input type="hidden" name="handler" value="Search">
+        <label class="portal-search-query">Nombre o ciudad<input name="q" type="search" minlength="2" maxlength="60" required value="@Model.SearchTerm" placeholder="Busca un club, ciudad o futbolista"></label>
+        <label>Federación<select name="scope"><option value="">Todas</option>@foreach(var f in Catalog.Federations){<option value="@f.Code" selected="@(Model.SearchRegion==f.Code)">@f.Name</option>}</select></label>
+        <label>Rama<select name="branch"><option value="">Ambas</option><option value="M" selected="@(Model.SearchBranch=="M")">Masculina</option><option value="F" selected="@(Model.SearchBranch=="F")">Femenina</option></select></label>
+        <label>Temporada<select name="year"><option value="">Más reciente</option>@foreach(var y in Model.SearchYears){<option value="@y" selected="@(Model.SearchYear==y)">@y</option>}</select></label>
+        <button type="submit">Buscar</button>
+    </form>
+    @if(Model.SearchError is not null){<p class="notice" role="alert">@Model.SearchError</p>}
+    @if(Model.SearchPerformed)
+    {
+        <h2>Resultados para «@Model.SearchTerm»</h2>
+        <div class="portal-results">
+            <section aria-labelledby="clubs-title">
+                <h3 id="clubs-title">Clubes (@(Model.ClubHits.Count.ToString()+(Model.MoreClubs?"+":"")))</h3>
+                @if(Model.ClubHits.Count==0){<p class="muted">No se encontraron clubes.</p>}
+                @foreach(var club in Model.ClubHits)
+                {
+                    <article class="portal-result" data-kind="club">
+                        <div><a asp-page="/ClubHistory" asp-route-course="@club.CourseId" asp-route-club="@club.TeamId">@club.Name</a><small>@club.City · @IndexModel.RegionName(club.Region) · @IndexModel.BranchName(club.Gender) · @club.Year · D@(club.Division)</small></div>
+                        <a class="portal-result-link" asp-page="/Management" asp-route-course="@club.CourseId" asp-route-club="@club.TeamId">Ficha →</a>
+                    </article>
+                }
+                @if(Model.MoreClubs){<p class="muted">Más resultados disponibles. Acota la búsqueda con los filtros.</p>}
+            </section>
+            <section aria-labelledby="players-title">
+                <h3 id="players-title">Futbolistas (@(Model.PlayerHits.Count.ToString()+(Model.MorePlayers?"+":"")))</h3>
+                @if(Model.PlayerHits.Count==0){<p class="muted">No se encontraron futbolistas.</p>}
+                @foreach(var player in Model.PlayerHits)
+                {
+                    <article class="portal-result" data-kind="player">
+                        <div><a asp-page="/Career" asp-route-course="@player.CourseId" asp-route-player="@player.PlayerId">@player.Name</a><small>@player.Team · @IndexModel.PositionName(player.Position) · @IndexModel.RegionName(player.Region) · @IndexModel.BranchName(player.Gender) · @player.Year</small></div>
+                    </article>
+                }
+                @if(Model.MorePlayers){<p class="muted">Más resultados disponibles. Acota la búsqueda con los filtros.</p>}
+            </section>
+        </div>
+    }
+</section>
