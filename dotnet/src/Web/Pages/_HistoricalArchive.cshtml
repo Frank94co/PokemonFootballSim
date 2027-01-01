@@ -3,6 +3,8 @@
     var a=Model.Archive!;
     string branch=IndexModel.BranchName(a.Gender);
     var selected=a.Clubs.FirstOrDefault(c=>c.Id==a.Club);
+    int wins=a.HeadToHead.Count(m=>(m.HomeId==a.Club?m.Home:m.Away)>(m.HomeId==a.Club?m.Away:m.Home));
+    int draws=a.HeadToHead.Count(m=>m.Home==m.Away);
 }
 <section class="archive-page" data-archive-courses="@a.Courses" data-archive-matches="@a.Matches" style="--accent:@a.Color" aria-labelledby="archive-title">
 <h1 id="archive-title">Archivo histórico</h1>
@@ -84,7 +86,6 @@ else{
 <p class="muted">Rachas de liga por jornada dentro de cada curso, sin mezclar temporadas. No se cuentan partidos coperos ni playoffs.</p>
 @if(a.Rival.Length>0&&a.Rival!=a.Club){
 <h3>Enfrentamientos directos</h3>
-@{int wins=a.HeadToHead.Count(m=>(m.HomeId==a.Club?m.Home:m.Away)>(m.HomeId==a.Club?m.Away:m.Home));int draws=a.HeadToHead.Count(m=>m.Home==m.Away);}
 <p>@a.HeadToHead.Count partidos · @wins victorias · @draws empates · @(a.HeadToHead.Count-wins-draws) derrotas del club seleccionado</p>
 @foreach(var m in a.HeadToHead.Take(50)){<a class="match" asp-page="/Match" asp-route-course="@m.CourseId" asp-route-sequence="@m.Sequence"><span>@a.Name(m.CourseId,m.HomeId)<small>@m.Year</small></span><strong>@m.Home : @m.Away</strong><span>@a.Name(m.CourseId,m.AwayId)</span></a>}
 }
