@@ -203,10 +203,20 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             status,page,_=request(anon,base+"/?region=ALO")
             assert status==200 and "Inicializar Alola" in page
             assert re.search(r'/style\.css\?v=[^"]+',page), "CSS sin versión"
-            status,_,_=request(anon,base+"/?handler=Initialize",{"region":"ALO","gender":"F","year":"2026","seed":"2026","__RequestVerificationToken":token(page)})
-            assert status==302
-            with closing(sqlite3.connect(db)) as con:
-                assert con.execute("select count(*) from Courses").fetchone()[0]==1
+            # Initialization may contend with the first scheduled backup
+            # immediately after maintenance is disabled. Retry only an
+            # explicitly rejected (no-write) operation, never a committed POST.
+            for attempt in range(40):
+                status,_,headers=request(anon,base+"/?handler=Initialize",{"region":"ALO","gender":"F","year":"2026","seed":"2026","__RequestVerificationToken":token(page)})
+                assert status==302,status
+                with closing(sqlite3.connect(db)) as con:
+                    count=con.execute("select count(*) from Courses").fetchone()[0]
+                if count==1:break
+                assert count==0,count
+                status,page,_=request(anon,urllib.parse.urljoin(base,headers["Location"]))
+                assert status==200 and any(msg in html.unescape(page) for msg in ("Otra operación de simulación está activa","Hay una ejecución en cola o activa")),(html.unescape(page)[-5000:],log.read_text(errors="replace")[-5000:])
+                time.sleep(.25)
+            assert count==1,log.read_text(errors="replace")[-5000:]
             # Public portal discovers actual rows without loading match reports.
             with closing(sqlite3.connect(db)) as con:
                 club_name=con.execute("SELECT Name FROM Teams ORDER BY TeamId LIMIT 1").fetchone()[0]
