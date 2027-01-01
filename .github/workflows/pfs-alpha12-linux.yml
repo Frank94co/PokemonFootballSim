@@ -48,3 +48,8 @@ jobs:
       - name: Multi-game switching and persistence
         if: startsWith(github.ref, 'refs/heads/v2-dotnet-beta0.2') || github.ref == 'refs/heads/v2-dotnet-beta0.3' || github.ref == 'refs/heads/v2-dotnet-beta0.4'
         run: python3 tests/games-smoke.py
+      - name: Encrypted offsite backup and restore (local crypt backend)
+        if: github.ref == 'refs/heads/v2-dotnet-beta0.4' && matrix.runner == 'ubuntu-24.04'
+        run: |
+          command -v rclone || (sudo apt-get update && sudo apt-get install -y rclone)
+          python3 tests/offsite-backup-smoke.py

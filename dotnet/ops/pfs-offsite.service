@@ -1,0 +1,17 @@
+[Unit]
+Description=Pokemon Football Sim - encrypted offsite snapshot
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+Environment=RCLONE_CONFIG=/root/.config/rclone/rclone.conf
+EnvironmentFile=/etc/pfs-offsite.conf
+ExecStart=/usr/bin/python3 /opt/pfs-offsite/offsite-backup.py snapshot --volume ${PFS_VOLUME} --remote ${PFS_REMOTE} --work-dir /var/lib/pfs-offsite
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=12h
