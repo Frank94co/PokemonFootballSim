@@ -10,6 +10,8 @@ var catalog=new Catalog(Path.Combine(AppContext.BaseDirectory,"Catalogs"));
 var service=new CourseService(catalog,new MemoryStore());
 var expected=new Dictionary<string,int>{{"JHT",300},{"KNT",598},{"HON",558},{"SIN",864},{"TES",1540},{"KAL",708},{"ALO",28},{"GAL",1592},{"PAL",692}};
 void Check(bool result,string message){if(!result)throw new Exception(message);}
+var volcanic=catalog.Load("JHT").Single(t=>t.Id=="JHT-D1-G01-08");
+Check(volcanic.Identity?.Inspiration=="Entei"&&volcanic.Identity.Colors=="Rojo y beige","Identidad de catálogo Johto");
 // Course navigation preserves direct links and never crosses regions.
 var selectM=new CourseSummary(Guid.NewGuid(),"JHT",Gender.M,2026,2026,CourseStatus.Completed);
 var selectF=new CourseSummary(Guid.NewGuid(),"JHT",Gender.F,2026,2026,CourseStatus.Completed);
@@ -40,6 +42,7 @@ var sora=archive.Players.Single(p=>p.PlayerId=="s");
 Check(sora.Appearances==1&&sora.Starts==0&&sora.Goals==1&&sora.Yellow==1,"Archivo: suplente, gol y amarilla sin duplicar PJ ni tanda");
 Check(archive.Players.Single(p=>p.PlayerId=="a").Goals==0&&archive.OwnGoals==1,"Archivo: autogol no es gol personal");
 Check(archive.Matches==2&&archive.Reports==1&&archive.FullLineups==0&&archive.ScoreGoals==6&&archive.RecordedGoals==4&&archive.UnidentifiedGoals==1,"Archivo: cobertura independiente del resultado");
+Check(archive.BestXI().Count==0,"No hay once ideal con información incompleta");
 Check(SportArchive.Read("{no-json")==null&&SportArchive.Read(null)==null,"Archivo: acta ausente o inválida");
 Check(SportArchive.FinalWinner(new(){HomeId="H",AwayId="A",HomeGoals=1,AwayGoals=1}) is null,"Palmarés: empate sin tanda no da título");
 Check(SportArchive.FinalWinner(new(){HomeId="H",AwayId="A",HomeGoals=1,AwayGoals=1,HomePenalties=3,AwayPenalties=4})=="A","Palmarés: vencedor tras tanda");

@@ -53,7 +53,8 @@ public sealed class Catalog
                 Read(row,"institution_id") ?? parent ?? id,
                 Read(row,"institution_name") ?? (parent is not null ? namesById.GetValueOrDefault(parent,name) : name),
                 parent,Boolean(row,"cup_eligible",parent is null) && parent is null,attack,defense,
-                Read(row,"stadium"),Read(row,"history") ?? Read(row,"historical_role"),size,Read(row,"territory") ?? Read(row,"association"),Read(row,"side")));
+                Read(row,"stadium"),Read(row,"history") ?? Read(row,"historical_role"),size,Read(row,"territory") ?? Read(row,"association"),Read(row,"side"),
+                new CatalogIdentity(Read(row,"founded"),Read(row,"colors"),Read(row,"inspiration"),Read(row,"identity"),Read(row,"philosophy"),Read(row,"situation"),Read(row,"notes"),Read(row,"surface"),Read(row,"capacity"),Read(row,"predecessor"))));
         }
         if (johto)
         {

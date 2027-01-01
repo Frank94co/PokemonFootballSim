@@ -16,8 +16,15 @@
 </nav>
 @if(Model.View=="profile"){
 <section class="panel"><h2>Identidad institucional</h2>
-<dl class="profile-facts"><div><dt>Institución</dt><dd>@(Model.Institution??"No registrada en catálogo")</dd></div><div><dt>Ciudad</dt><dd>@(string.IsNullOrWhiteSpace(Model.City)?"—":Model.City)</dd></div><div><dt>Estadio</dt><dd>@(Model.Stadium??"Sin dato registrado")</dd></div></dl>
+<dl class="profile-facts"><div><dt>Institución</dt><dd>@(Model.Institution??"No registrada en catálogo")</dd></div><div><dt>Ciudad</dt><dd>@(string.IsNullOrWhiteSpace(Model.City)?"—":Model.City)</dd></div><div><dt>Estadio</dt><dd>@(Model.Stadium??"Sin dato registrado")</dd></div>
+@if(Model.Identity is {} identity){
+@foreach(var fact in new[]{("Fundación",identity.Founded),("Colores",identity.Colors),("Inspiración",identity.Inspiration),("Identidad",identity.Identity),("Superficie",identity.Surface),("Aforo",identity.Capacity),("Predecesor",identity.Predecessor)}){if(!string.IsNullOrWhiteSpace(fact.Item2)){<div><dt>@fact.Item1</dt><dd>@fact.Item2</dd></div>}}
+}
+</dl>
 @if(!string.IsNullOrWhiteSpace(Model.History)){<h3>Historia del club</h3><p class="profile-story">@Model.History</p>}else{<p class="muted">No hay una reseña histórica registrada en el catálogo para este identificador.</p>}
+@if(Model.Identity is {} details){
+@foreach(var fact in new[]{("Filosofía",details.Philosophy),("Situación de partida",details.Situation),("Notas del catálogo",details.Notes)}){if(!string.IsNullOrWhiteSpace(fact.Item2)){<h3>@fact.Item1</h3><p class="profile-story">@fact.Item2</p>}}
+}
 @if(Model.Sections.Count>0){<h3>Secciones y filiales en @Model.Year</h3><div class="profile-related">
 @foreach(var s in Model.Sections){<a asp-page="/ClubHistory" asp-route-course="@s.CourseId" asp-route-club="@s.Id"><strong>@s.Name</strong><small>@s.Label · @IndexModel.BranchName(s.Gender) · D@s.Division</small></a>}
 </div>}

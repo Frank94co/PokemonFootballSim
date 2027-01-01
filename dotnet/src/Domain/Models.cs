@@ -8,7 +8,9 @@ public sealed record Federation(string Code, string Name, string Slug, string Co
 public sealed record CatalogTeam(string Id, string Region, Gender Gender, string Name,
     string City, int Division, string Group, string InstitutionId, string InstitutionName,
     string? ParentId, bool CupEligible, double Attack, double Defense, string? Stadium,
-    string? History, string? Size, string? Territory = null, string? Side = null);
+    string? History, string? Size, string? Territory = null, string? Side = null, CatalogIdentity? Identity = null);
+
+public sealed record CatalogIdentity(string? Founded,string? Colors,string? Inspiration,string? Identity,string? Philosophy,string? Situation,string? Notes,string? Surface,string? Capacity,string? Predecessor);
 
 public sealed class Course
 {

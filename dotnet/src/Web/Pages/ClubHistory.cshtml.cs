@@ -29,6 +29,7 @@ public sealed class ClubHistoryModel(FootballDb db,Catalog catalog):PageModel
     public string? Stadium {get;private set;}
     public string? History {get;private set;}
     public string? Institution {get;private set;}
+    public CatalogIdentity? Identity {get;private set;}
     public List<ClubSeason> Seasons {get;}=[];
     public List<ClubInternational> Entries {get;}=[];
     public List<ClubProfileLink> Sections {get;}=[];
@@ -58,7 +59,7 @@ public sealed class ClubHistoryModel(FootballDb db,Catalog catalog):PageModel
         Name=team.Name;City=team.City;Region=origin.Region;Gender=origin.Gender;Year=origin.Year;Division=team.Division;
         Color=Catalog.Federations.FirstOrDefault(f=>f.Code==origin.Region)?.Color??"#174a7c";
         var info=catalog.Load(origin.Region).FirstOrDefault(t=>t.Id==club&&t.Gender==origin.Gender);
-        Stadium=info?.Stadium;History=info?.History;Institution=info?.InstitutionName;
+        Stadium=info?.Stadium;History=info?.History;Institution=info?.InstitutionName;Identity=info?.Identity;
         var snapshots=await (from t in db.Teams.AsNoTracking()
             join c in db.Courses.AsNoTracking() on t.CourseId equals c.Id
             where t.TeamId==club&&c.Region==origin.Region&&c.Gender==origin.Gender
