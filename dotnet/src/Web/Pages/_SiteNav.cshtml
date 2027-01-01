@@ -7,8 +7,9 @@
     var course=Context.Request.Query["course"].FirstOrDefault();
     var region=Context.Request.Query["region"].FirstOrDefault();
     bool search=page=="/Index"&&string.Equals(Context.Request.Query["handler"].ToString(),"Search",StringComparison.OrdinalIgnoreCase);
-    bool home=page=="/Index"&&!search&&string.IsNullOrEmpty(course)&&string.IsNullOrEmpty(region);
-    bool domestic=(page=="/Index"&&!home&&!search)||page is "/Management" or "/Match" or "/Career" or "/ClubHistory" || ((page is "/Statistics" or "/Honours") && !string.IsNullOrEmpty(course));
+    bool archive=page=="/Index"&&string.Equals(Context.Request.Query["handler"].ToString(),"Archive",StringComparison.OrdinalIgnoreCase);
+    bool home=page=="/Index"&&!search&&!archive&&string.IsNullOrEmpty(course)&&string.IsNullOrEmpty(region);
+    bool domestic=(page=="/Index"&&!home&&!search&&!archive)||page is "/Management" or "/Match" or "/Career" or "/ClubHistory" || ((page is "/Statistics" or "/Honours") && !string.IsNullOrEmpty(course));
     bool international=page=="/Fifp" || (page=="/Statistics" && !domestic);
 }
 <header class="site-header">
@@ -21,6 +22,7 @@
 <a asp-page="/Index" asp-page-handler="" asp-fragment="@(domestic?null:"federaciones")" asp-route-course="@(domestic?course:null)" asp-route-region="@(domestic&&string.IsNullOrEmpty(course)?region:null)" class="@(domestic?"is-active":"")" aria-current="@(domestic?"location":null)">Federaciones</a>
 <a asp-page="/Fifp" class="@(international?"is-active":"")" aria-current="@(international?"location":null)">FIFP internacional</a>
 <a asp-page="/Honours" class="@(page=="/Honours"&&!domestic?"is-active":"")" aria-current="@(page=="/Honours"&&!domestic?"page":null)">Palmarés internacional</a>
+<a asp-page="/Index" asp-page-handler="Archive" class="@(archive?"is-active":"")" aria-current="@(archive?"page":null)">Archivo histórico</a>
 <a asp-page="/Index" asp-page-handler="Search" class="@(search?"is-active":"")" aria-current="@(search?"page":null)">Buscar</a>
 </nav>
 <nav class="site-admin" aria-label="Administración y acceso">

@@ -16,10 +16,12 @@ css=pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
 page=re.sub(r'<link\b[^>]*href="[^"]*style\.css[^"]*"[^>]*>', "", page, flags=re.I)
 page=page.replace("</head>", "<style>"+css+"</style></head>",1)
 mode=sys.argv[3] if len(sys.argv)>3 else "fifp"
-assert mode in ("fifp","portal","search")
+assert mode in ("fifp","portal","search","archive")
 if mode=="fifp":
     assert 'name="year"' in page and 'name="seed"' in page
     assert 'name="kind"' in page and 'name="gender"' in page
+elif mode=="archive":
+    assert 'name="handler" value="Archive"' in page and 'name="federation"' in page
 else:
     assert 'name="q"' in page and 'name="handler" value="Search"' in page
 # The iframe's own viewport drives the media queries, even on a wide headless display.
@@ -37,7 +39,7 @@ async function test(width){
  const epsilon=1.5;
  const root=doc.documentElement;
  if(root.scrollWidth>root.clientWidth+epsilon)failures.push(width+': document overflow '+root.scrollWidth+'/'+root.clientWidth);
- const forms=[...doc.querySelectorAll(mode==='fifp'?'.admin-tools .filters':mode==='portal'?'.portal-quick-search':'.portal-search-form')];
+ const forms=[...doc.querySelectorAll(mode==='fifp'?'.admin-tools .filters':mode==='portal'?'.portal-quick-search':mode==='archive'?'.archive-filters':'.portal-search-form')];
  if(forms.length<(mode==='fifp'?2:1))failures.push(width+': missing forms');
  for(const card of doc.querySelectorAll('.portal-region,.portal-metrics>div,.portal-result,.portal-champion')){
    const r=card.getBoundingClientRect();

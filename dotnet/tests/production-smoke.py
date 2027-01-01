@@ -278,6 +278,42 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             assert request(client(),base+"/Jobs?"+urllib.parse.urlencode({"handler":"Download","id":job[0],"format":"performance"}))[0] in (302,401,403)
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==1
+            # Historical archive: verify a real completed Alola season against SQLite.
+            with closing(sqlite3.connect(db)) as con:
+                cid=con.execute("SELECT Id FROM Courses WHERE Region='ALO' AND Gender=1").fetchone()[0]
+            _,page,_=request(anon,base+"/?course="+cid)
+            assert request(anon,base+"/?handler=Simulate",{"course":cid,"__RequestVerificationToken":token(page)})[0]==302
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT Status FROM Courses WHERE Id=?",(cid,)).fetchone()[0]==1
+                count=con.execute("SELECT COUNT(*) FROM Fixtures WHERE CourseId=? AND Division=1 AND HomeGoals IS NOT NULL AND AwayGoals IS NOT NULL",(cid,)).fetchone()[0]
+                actual=con.execute("SELECT TeamId,Points,Played FROM Standings WHERE CourseId=? AND Division=1 AND Played>0 ORDER BY Points DESC,TeamId",(cid,)).fetchall()
+                assert count>0 and len(actual)>1
+            def archive(**kwargs):
+                return request(client(),base+"/?"+urllib.parse.urlencode({"handler":"Archive",**kwargs}))
+            status,body,_=archive(federation="ALO",gender="F",division=1)
+            assert status==200, (status,body[:800],log.read_text(errors="replace")[-3500:])
+            assert f'data-archive-matches="{count}"' in body
+            for tid,pts,pj in actual:
+                assert f'data-archive-club="{html.escape(tid,quote=True)}" data-points="{pts}" data-played="{pj}"' in body
+            status,club_body,_=archive(federation="ALO",gender="F",division=1,club=actual[0][0],rival=actual[1][0])
+            assert status==200 and 'data-archive-player=' in club_body and "Enfrentamientos directos" in club_body, (status,club_body[:800])
+            assert "12" in archive(federation="ALO",gender="F",**{"from":2000,"to":2026})[1]
+            assert 'data-archive-club=' not in archive(federation="ALO",gender="M")[1]
+            if os.environ.get("PFS_BROWSER_TEST")=="true":
+                fixture=folder/"archive-rendered.html";fixture.write_text(club_body,encoding="utf-8")
+                subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css"),"archive"],check=True)
+            # A small synthetic FIFP payload exercises the summary projection, without seeding nine leagues.
+            eid=str(uuid.uuid4()).upper()
+            payload={"Tournaments":{"WC":{"Key":"WC","Entrants":[{"Id":"A","Name":"Alola","Region":"ALO"},{"Id":"B","Name":"Johto","Region":"JHT"}],"Champion":"A","Matches":[{"HomeId":"A","AwayId":"B","HomeGoals":2,"AwayGoals":0,"Report":{"ignored":"large"}}]}},"Coefficients":{"ALO":6.5},"Contribution":{"ALO":2.5}}
+            with closing(sqlite3.connect(db)) as con:
+                con.execute("INSERT INTO FifpEditions(Id,Kind,Gender,Year,Seed,Payload) VALUES(?,?,?,?,?,?)",(eid,"worldcup",1,2027,2026,json.dumps(payload)))
+                con.commit()
+            status,world,_=archive(scope="international",kind="worldcup",gender="F")
+            assert status==200 and "data-archive-matches=\"1\"" in world and "Alola" in world and "Johto" in world and "Coeficiente" in world, (status,world[:800],log.read_text(errors="replace")[-3500:])
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT COUNT(*) FROM Courses").fetchone()[0]==1
+                con.execute("DELETE FROM FifpEditions WHERE Id=?",(eid,))
+                con.commit()
             _,control_page,_=request(anon,base+"/Admin/Control")
             assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true","__RequestVerificationToken":token(control_page)})[0]==302
             _,page,_=request(anon,base+"/Fifp")

@@ -1,0 +1,131 @@
+@model IndexModel
+@{
+    var a=Model.Archive!;
+    string branch=IndexModel.BranchName(a.Gender);
+    var selected=a.Clubs.FirstOrDefault(c=>c.Id==a.Club);
+}
+<section class="archive-page" data-archive-courses="@a.Courses" data-archive-matches="@a.Matches" style="--accent:@a.Color" aria-labelledby="archive-title">
+<h1 id="archive-title">Archivo histórico</h1>
+<p class="muted">Resultados registrados en la partida activa. No se inventan temporadas ni estadísticas anteriores al archivo.</p>
+<nav class="archive-tabs" aria-label="Ámbito del archivo">
+<a asp-page="/Index" asp-page-handler="Archive" asp-route-scope="domestic" asp-route-gender="@a.Gender" asp-route-federation="@a.Region" aria-current="@(a.Scope=="domestic"?"page":null)">Federaciones</a>
+<a asp-page="/Index" asp-page-handler="Archive" asp-route-scope="international" asp-route-gender="@a.Gender" aria-current="@(a.Scope=="international"?"page":null)">FIFP internacional</a>
+</nav>
+<section class="panel">
+<form method="get" asp-page="/Index" class="filters archive-filters">
+<input type="hidden" name="handler" value="Archive">
+<input type="hidden" name="scope" value="@a.Scope">
+@if(a.Scope=="domestic"){
+<label>Región<select name="federation">@foreach(var f in Catalog.Federations){<option value="@f.Code" selected="@(f.Code==a.Region)">@f.Name</option>}</select></label>
+<label>Categoría<select name="division">@foreach(var d in Enumerable.Range(1,12).Where(d=>d<=6||a.Divisions.Contains(d)||d==a.Division)){<option value="@d" selected="@(d==a.Division)">División @d</option>}</select></label>
+}else{
+<label>Competición<select name="kind"><option value="clubs" selected="@(a.Kind=="clubs")">Clubes</option><option value="worldcup" selected="@(a.Kind=="worldcup")">Copa Mundial</option><option value="nations" selected="@(a.Kind=="nations")">Liga de Naciones</option></select></label>
+}
+<label>Rama<select name="gender"><option value="M" selected="@(a.Gender==Gender.M)">Masculina</option><option value="F" selected="@(a.Gender==Gender.F)">Femenina</option></select></label>
+<label>Desde<input type="number" name="from" min="1900" max="9999" value="@(a.From>0?a.From.ToString():null)" placeholder="Primer año"></label>
+<label>Hasta<input type="number" name="to" min="1900" max="9999" value="@(a.To>0?a.To.ToString():null)" placeholder="Último año"></label>
+@if(a.Scope=="domestic"){
+<label>Orden<select name="sort"><option value="points" selected="@(a.Sort=="points")">Puntos</option><option value="ppg" selected="@(a.Sort=="ppg")">Puntos por partido</option><option value="wins" selected="@(a.Sort=="wins")">Victorias</option><option value="goals" selected="@(a.Sort=="goals")">Goles a favor</option></select></label>
+}
+<button>Consultar archivo</button>
+</form>
+<p class="muted">Intervalos de hasta 12 años naturales. @if(a.Years.Length>0){<span>Datos disponibles: @a.Years.First()–@a.Years.Last().</span>}</p>
+@if(a.Error is not null){<p class="notice" role="alert">@a.Error</p>}
+</section>
+@if(a.Courses==0){<p class="panel">No hay cursos finalizados o ediciones en el ámbito y periodo seleccionados.</p>}
+else{
+<div class="management-stats archive-metrics">
+<article><small>@(a.Scope=="domestic"?"Cursos finalizados":"Ediciones registradas")</small><strong>@a.Courses</strong></article>
+<article><small>Partidos con marcador</small><strong>@a.Matches.ToString("N0")</strong></article>
+<article><small>Periodo · @branch</small><strong>@a.From–@a.To</strong></article>
+@if(a.Scope=="domestic"){<article><small>Clubes en la categoría</small><strong>@a.Clubs.Count</strong></article>}
+</div>
+@if(a.Scope=="domestic"){
+<section class="panel">
+<h2>Clasificación histórica · División @a.Division</h2>
+<p class="muted">Suma de posiciones finales registradas; cada club conserva su identidad. Los grupos se agregan y los puntos se conservan tal como se registraron, incluso si cambiaron los formatos de liga. P/PJ permite comparar temporadas de diversa duración.</p>
+@if(a.Clubs.Count==0){<p>No hay tablas registradas en esta categoría.</p>}
+else{
+<div class="table-scroll"><table class="archive-table"><thead><tr><th>Pos.</th><th>Club</th><th>Temp.</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts.</th><th>P/PJ</th></tr></thead><tbody>
+@{int rank=(a.Page-1)*50;}
+@foreach(var c in a.ClubPage){<tr data-archive-club="@c.Id" data-points="@c.Points" data-played="@c.Played"><td>@(++rank)</td><td><a asp-page="/ClubHistory" asp-route-course="@c.CourseId" asp-route-club="@c.Id">@c.Name</a></td><td>@c.Seasons</td><td>@c.Played</td><td>@c.Won</td><td>@c.Drawn</td><td>@c.Lost</td><td>@c.GF</td><td>@c.GA</td><td>@(c.GF-c.GA)</td><td><strong>@c.Points</strong></td><td>@(((double)c.Points/c.Played).ToString("0.00"))</td></tr>}
+</tbody></table></div>
+<nav class="archive-pagination" aria-label="Páginas de clasificación">
+@if(a.Page>1){<a asp-page-handler="Archive" asp-route-scope="@a.Scope" asp-route-federation="@a.Region" asp-route-gender="@a.Gender" asp-route-division="@a.Division" asp-route-from="@a.From" asp-route-to="@a.To" asp-route-sort="@a.Sort" asp-route-club="@a.Club" asp-route-rival="@a.Rival" asp-route-p="@(a.Page-1)">← Anterior</a>}
+<span>Página @a.Page de @a.PageCount</span>
+@if(a.Page<a.PageCount){<a asp-page-handler="Archive" asp-route-scope="@a.Scope" asp-route-federation="@a.Region" asp-route-gender="@a.Gender" asp-route-division="@a.Division" asp-route-from="@a.From" asp-route-to="@a.To" asp-route-sort="@a.Sort" asp-route-club="@a.Club" asp-route-rival="@a.Rival" asp-route-p="@(a.Page+1)">Siguiente →</a>}
+</nav>
+}
+</section>
+<section class="panel">
+<h2>Récords de liga en el periodo</h2>
+<div class="archive-records">
+<div><h3>Más puntos en una temporada</h3>
+<div class="table-scroll"><table class="archive-table"><thead><tr><th>Año</th><th>Club</th><th>Grupo</th><th>PJ</th><th>PG</th><th>GF</th><th>Pts.</th></tr></thead><tbody>
+@foreach(var r in a.SeasonRecords){<tr><td>@r.Year</td><td><a asp-page="/ClubHistory" asp-route-course="@r.CourseId" asp-route-club="@r.TeamId">@r.Name</a></td><td>@r.Group</td><td>@r.Played</td><td>@r.Won</td><td>@r.GoalsFor</td><td>@r.Points</td></tr>}
+</tbody></table></div></div>
+<div><h3>Mayores diferencias de goles</h3>
+@foreach(var m in a.Results){<a class="match" asp-page="/Match" asp-route-course="@m.CourseId" asp-route-sequence="@m.Sequence"><span>@a.Name(m.CourseId,m.HomeId)<small>@m.Year · @m.Group</small></span><strong>@m.Home : @m.Away</strong><span>@a.Name(m.CourseId,m.AwayId)</span></a>}
+</div>
+</div>
+</section>
+@if(a.Clubs.Count>0){
+<section class="panel" id="archivo-club">
+<h2>Comparador y futbolistas de un club</h2>
+<form method="get" asp-page="/Index" asp-fragment="archivo-club" class="filters archive-filters">
+<input type="hidden" name="handler" value="Archive"><input type="hidden" name="scope" value="domestic"><input type="hidden" name="federation" value="@a.Region"><input type="hidden" name="gender" value="@a.Gender"><input type="hidden" name="division" value="@a.Division"><input type="hidden" name="from" value="@a.From"><input type="hidden" name="to" value="@a.To"><input type="hidden" name="sort" value="@a.Sort">
+<label>Club<select name="club" required><option value="">Seleccionar</option>@foreach(var c in a.Clubs.OrderBy(c=>c.Name)){<option value="@c.Id" selected="@(c.Id==a.Club)">@c.Name</option>}</select></label>
+<label>Rival opcional<select name="rival"><option value="">Sin rival</option>@foreach(var c in a.Clubs.OrderBy(c=>c.Name)){<option value="@c.Id" selected="@(c.Id==a.Rival)">@c.Name</option>}</select></label>
+<button>Consultar club</button>
+</form>
+@if(selected is not null){
+<h3>@selected.Name</h3><p><a asp-page="/ClubHistory" asp-route-course="@selected.CourseId" asp-route-club="@selected.Id">Trayectoria completa, ascensos y descensos →</a></p>
+<div class="management-stats"><article><small>Mayor racha de victorias</small><strong>@a.MaxWins</strong></article><article><small>Mayor racha invicta</small><strong>@a.MaxUnbeaten</strong></article></div>
+<p class="muted">Rachas de liga por jornada dentro de cada curso, sin mezclar temporadas. No se cuentan partidos coperos ni playoffs.</p>
+@if(a.Rival.Length>0&&a.Rival!=a.Club){
+<h3>Enfrentamientos directos</h3>
+@{int wins=a.HeadToHead.Count(m=>(m.HomeId==a.Club?m.Home:m.Away)>(m.HomeId==a.Club?m.Away:m.Home));int draws=a.HeadToHead.Count(m=>m.Home==m.Away);}
+<p>@a.HeadToHead.Count partidos · @wins victorias · @draws empates · @(a.HeadToHead.Count-wins-draws) derrotas del club seleccionado</p>
+@foreach(var m in a.HeadToHead.Take(50)){<a class="match" asp-page="/Match" asp-route-course="@m.CourseId" asp-route-sequence="@m.Sequence"><span>@a.Name(m.CourseId,m.HomeId)<small>@m.Year</small></span><strong>@m.Home : @m.Away</strong><span>@a.Name(m.CourseId,m.AwayId)</span></a>}
+}
+<h3>Goleadores y apariciones registradas</h3>
+<p class="muted">Cobertura: @a.Reports de @a.PlayerMatches fichas; @a.DetailedReports con información detallada de minutos. Los datos ausentes no se estiman. Goles sin autor y autogoles no se atribuyen a futbolistas. Asistencias y minutos solo de fichas detalladas.</p>
+@if(a.Players.Count==0){<p>No hay estadísticas individuales registradas en esta selección.</p>}
+else{<div class="table-scroll"><table class="archive-table"><thead><tr><th>Pos.</th><th>Futbolista</th><th>PJ reg.</th><th>Goles</th><th>Asist.</th><th>Min.</th></tr></thead><tbody>
+@{int i=0;}
+@foreach(var player in a.Players){<tr data-archive-player="@player.Id" data-goals="@player.Goals"><td>@(++i)</td><td>@player.Name</td><td>@player.Appearances</td><td>@player.Goals</td><td>@player.Assists</td><td>@player.Minutes</td></tr>}
+</tbody></table></div>}
+}
+</section>
+}
+}else{
+@if(a.Nations.Count>0){
+<section class="panel"><h2>Clasificación histórica de selecciones</h2><p class="muted">Marcadores reglamentarios o de prórroga; las tandas no modifican los goles ni la condición de empate.</p>
+<div class="table-scroll"><table class="archive-table"><thead><tr><th>Pos.</th><th>Selección</th><th>Títulos</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th></tr></thead><tbody>
+@{int rank=0;}
+@foreach(var n in a.Nations){<tr><td>@(++rank)</td><td>@IndexModel.RegionName(n.Region)</td><td>@n.Titles</td><td>@n.Played</td><td>@n.Won</td><td>@n.Drawn</td><td>@n.Lost</td><td>@n.GF</td><td>@n.GA</td></tr>}
+</tbody></table></div></section>
+}
+@if(a.Coefficients.Count>0){
+<section class="panel"><h2>Evolución de coeficientes regionales</h2><p class="muted">Valores archivados por edición, sin reconstruir cifras ausentes.</p>
+<div class="table-scroll"><table class="archive-table"><thead><tr><th>Año</th><th>Federación</th><th>Coeficiente</th><th>Aportación</th></tr></thead><tbody>
+@foreach(var x in a.Coefficients.OrderByDescending(x=>x.Year).ThenByDescending(x=>x.Value)){<tr><td>@x.Year</td><td>@IndexModel.RegionName(x.Region)</td><td>@(x.Value?.ToString("0.00")??"—")</td><td>@(x.Contribution?.ToString("0.00")??"—")</td></tr>}
+</tbody></table></div></section>
+}
+}
+<section class="panel">
+<h2>Palmarés acumulado</h2>
+@if(a.Scope=="domestic"){<p class="muted">Primeros puestos por grupo de la categoría seleccionada (no necesariamente campeones de toda una región) y finales coperas inequívocas de todas las categorías.</p>}
+@if(a.Titles.Count==0){<p>No hay títulos registrados en el periodo.</p>}
+else{
+<div class="table-scroll"><table class="archive-table"><thead><tr><th>Competición</th><th>Club o selección</th><th>Región</th><th>Veces</th></tr></thead><tbody>
+@foreach(var t in a.TrophyTable){<tr><td>@t.Competition</td><td>@t.Winner</td><td>@IndexModel.RegionName(t.Region)</td><td>@t.Titles</td></tr>}
+</tbody></table></div>
+<details><summary>Ver títulos por año</summary><div class="table-scroll"><table class="archive-table"><thead><tr><th>Año</th><th>Competición</th><th>Ganador</th></tr></thead><tbody>
+@foreach(var t in a.Titles.OrderByDescending(t=>t.Year).ThenBy(t=>t.Competition)){
+<tr><td>@t.Year</td><td>@if(t.Tournament is not null){<a asp-page="/Fifp" asp-route-id="@t.Link" asp-route-tournament="@t.Tournament">@t.Competition</a>}else if(t.Sequence is int seq){<a asp-page="/Match" asp-route-course="@t.Link" asp-route-sequence="@seq">@t.Competition</a>}else{<a asp-page="/Index" asp-page-handler="" asp-route-course="@t.Link" asp-route-division="@a.Division">@t.Competition</a>}</td><td>@t.Winner</td></tr>}
+</tbody></table></div></details>
+}
+</section>
+}
+</section>

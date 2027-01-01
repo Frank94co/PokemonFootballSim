@@ -11,8 +11,9 @@ public sealed record PortalRegion(Federation Federation,CourseSummary? Men,Cours
 public sealed record PortalChampion(Guid CourseId,string TeamId,string Name,string Region,Gender Gender,int Year);
 public sealed record PortalClub(Guid CourseId,string TeamId,string Name,string City,int Division,string Region,Gender Gender,int Year);
 public sealed record PortalPlayer(Guid CourseId,string PlayerId,string Name,string Team,string Region,Gender Gender,int Year,Position Position);
-public sealed class IndexModel(FootballDb db, CourseService service, ICourseStore store, Catalog catalog, SimulationGate gate) : PageModel
+public sealed partial class IndexModel(FootballDb db, CourseService service, ICourseStore store, Catalog catalog, SimulationGate gate) : PageModel
 {
+    private FootballDb ArchiveDb=>db;
     private IReadOnlyList<CourseSummary> AllCourses { get; set; } = [];
     public List<PortalRegion> PortalRegions {get;private set;}=[];
     public List<PortalChampion> PortalChampions {get;private set;}=[];
