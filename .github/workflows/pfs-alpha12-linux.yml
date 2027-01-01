@@ -1,7 +1,7 @@
 name: PFS - Linux validation
 on:
   push:
-    branches: [v2-dotnet-alpha12, v2-dotnet-alpha12.1, v2-dotnet-beta0.1, v2-dotnet-beta0.2, v2-dotnet-beta0.2.1, v2-dotnet-beta0.3, v2-dotnet-beta0.4, v2-dotnet-beta0.5, v2-dotnet-beta0.6, v2-dotnet-beta0.7]
+    branches: [v2-dotnet-alpha12, v2-dotnet-alpha12.1, v2-dotnet-beta0.1, v2-dotnet-beta0.2, v2-dotnet-beta0.2.1, v2-dotnet-beta0.3, v2-dotnet-beta0.4, v2-dotnet-beta0.5, v2-dotnet-beta0.6, v2-dotnet-beta0.7, v2-dotnet-beta0.8]
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,10 +46,10 @@ jobs:
         if: startsWith(github.ref, 'refs/heads/v2-dotnet-beta')
         run: bash tests/coolify-rehearsal.sh
       - name: Multi-game switching and persistence
-        if: startsWith(github.ref, 'refs/heads/v2-dotnet-beta0.2') || github.ref == 'refs/heads/v2-dotnet-beta0.3' || github.ref == 'refs/heads/v2-dotnet-beta0.4' || github.ref == 'refs/heads/v2-dotnet-beta0.5' || github.ref == 'refs/heads/v2-dotnet-beta0.6' || github.ref == 'refs/heads/v2-dotnet-beta0.7'
+        if: startsWith(github.ref, 'refs/heads/v2-dotnet-beta0.2') || github.ref == 'refs/heads/v2-dotnet-beta0.3' || github.ref == 'refs/heads/v2-dotnet-beta0.4' || github.ref == 'refs/heads/v2-dotnet-beta0.5' || github.ref == 'refs/heads/v2-dotnet-beta0.6' || github.ref == 'refs/heads/v2-dotnet-beta0.7' || github.ref == 'refs/heads/v2-dotnet-beta0.8'
         run: python3 tests/games-smoke.py
       - name: Encrypted offsite backup and restore (local crypt backend)
-        if: (github.ref == 'refs/heads/v2-dotnet-beta0.4' || github.ref == 'refs/heads/v2-dotnet-beta0.5' || github.ref == 'refs/heads/v2-dotnet-beta0.6' || github.ref == 'refs/heads/v2-dotnet-beta0.7') && matrix.runner == 'ubuntu-24.04'
+        if: (github.ref == 'refs/heads/v2-dotnet-beta0.4' || github.ref == 'refs/heads/v2-dotnet-beta0.5' || github.ref == 'refs/heads/v2-dotnet-beta0.6' || github.ref == 'refs/heads/v2-dotnet-beta0.7' || github.ref == 'refs/heads/v2-dotnet-beta0.8') && matrix.runner == 'ubuntu-24.04'
         run: |
           command -v rclone || (sudo apt-get update && sudo apt-get install -y rclone)
           python3 tests/offsite-backup-smoke.py

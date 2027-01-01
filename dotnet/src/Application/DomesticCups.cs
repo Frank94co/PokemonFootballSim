@@ -4,11 +4,12 @@ using PokemonFootballSim.Engine;
 namespace PokemonFootballSim.Application;
 
 /// <summary>Domestic cup brackets, seeded entry rounds, territorial cups and supercups.</summary>
-public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,bool,bool> play,CancellationToken ct)
+public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,bool,bool> play,CancellationToken ct,Func<Fixture,bool,bool,Fixture>? append=null)
 {
     private readonly Course _course=course;
     private readonly CancellationToken _ct=ct;
     private readonly Action<Fixture,bool,bool> _play=play;
+    private readonly Func<Fixture,bool,bool,Fixture>? _append=append;
     private readonly Dictionary<string,CourseTeam> _teams=course.Teams.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
     private readonly string[] _islands=["Melemele","Akala","Ula-Ula"];
     private readonly string[] _kalos=["Luminaliense","Meridional","Costera occidental","Costera septentrional","Nororiental","Oriental y suroriental"];
@@ -35,6 +36,7 @@ public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,b
         {
             owner._ct.ThrowIfCancellationRequested();
             var f=new Fixture{CourseId=owner._course.Id,Sequence=owner._course.Fixtures.Count+1,Division=0,Group=group,Matchday=round,Stage=label,HomeId=home,AwayId=away};
+            if(owner._append is not null)return owner._append(f,knockout,neutral);
             owner._play(f,knockout,neutral);owner._course.Fixtures.Add(f);return f;
         }
         public List<string> Round(List<string> entries,int next,string label,bool priority=false,bool neutral=false,bool shuffle=true)
@@ -79,17 +81,27 @@ public sealed class DomesticCups(Course course,Course? previous,Action<Fixture,b
         private List<string> TwoSemis(List<string> p)
         {
             if(seeded)p=StrongestFirst(p.Select(id=>owner._teams[id])).Select(t=>t.TeamId).ToList();else _rng.Shuffle(p);int round=++_round;var result=new List<string>();
+            var ties=new List<(string A,string B,Fixture Ida)>();
+            // All first legs belong to the same sporting date.
             for(int i=0;i<4;i+=2)
             {
                 var a=seeded?p[i/2]:p[i];var b=seeded?p[3-i/2]:p[i+1];if(owner.Div(a)>owner.Div(b))(a,b)=(b,a);
-                var ida=Add(b,a,$"Semifinal {i/2+1} · Ida",round,false,false);
-                var vuelta=Add(a,b,$"Semifinal {i/2+1} · Vuelta",round+1,false,false);
+                ties.Add((a,b,Add(b,a,$"Semifinal {i/2+1} · Ida",round,false,false)));
+            }
+            for(int i=0;i<ties.Count;i++)
+            {
+                var (a,b,ida)=ties[i];
+                var vuelta=Add(a,b,$"Semifinal {i+1} · Vuelta",round+1,false,false);
                 var h=ida.AwayGoals!.Value+vuelta.HomeGoals!.Value;var l=ida.HomeGoals!.Value+vuelta.AwayGoals!.Value;
-                vuelta.Stage+=$" (global {h}:{l})";
+                var label=$"Semifinal {i+1} · Vuelta (global {h}:{l})";
+                vuelta.Stage=label;
                 if(h==l)
                 {
-                    var (hp,lp)=MatchEngine.ResolveShootout(vuelta,_rng);
-                    result.Add(hp>lp?a:b);
+                    // The aggregate tiebreak has its own deterministic stream,
+                    // so replay does not consume another draw or append events.
+                    if(!vuelta.HomePenalties.HasValue)
+                        MatchEngine.ResolveShootout(vuelta,new RandomSource($"aggregate:{owner._course.Seed}:{owner._course.Year}:{owner._course.Gender}:{group}:{i}"));
+                    result.Add(vuelta.HomePenalties>vuelta.AwayPenalties?a:b);
                 }
                 else result.Add(h>l?a:b);
             }

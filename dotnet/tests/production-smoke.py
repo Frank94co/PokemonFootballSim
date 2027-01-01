@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
                 assert request(anon,base+route)[0] in (302,401,403),route
             assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true"})[0]==403
             assert request(anon,base+"/Jobs?handler=Markets")[0] in (302,401,403)
-            for route in ("/?handler=Initialize","/?handler=Advance","/?handler=Simulate","/Fifp?handler=Simulate","/Jobs?handler=Global","/Jobs?handler=Lab","/Jobs?handler=Cancel"):
+            for route in ("/?handler=Initialize","/?handler=Advance","/?handler=Step","/?handler=Simulate","/Fifp?handler=Simulate","/Jobs?handler=Global","/Jobs?handler=Lab","/Jobs?handler=Cancel"):
                 assert request(anon,base+route,{})[0]==403,route
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("select count(*) from Courses").fetchone()[0]==0
@@ -282,12 +282,37 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             with closing(sqlite3.connect(db)) as con:
                 cid=con.execute("SELECT Id FROM Courses WHERE Region='ALO' AND Gender=1").fetchone()[0]
             _,page,_=request(anon,base+"/?course="+cid)
+            assert "Simular jornada 1" in html.unescape(page)
+            with closing(sqlite3.connect(db)) as con:
+                revision=con.execute("SELECT Revision FROM Courses WHERE Id=?",(cid,)).fetchone()[0]
+            step={"course":cid,"revision":revision,"__RequestVerificationToken":token(page)}
+            assert request(anon,base+"/?handler=Step",step)[0]==302
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT Status,Revision FROM Courses WHERE Id=?",(cid,)).fetchone()==(0,revision+1)
+                published=con.execute("SELECT Sequence,HomeGoals,AwayGoals,ReportJson FROM Fixtures WHERE CourseId=? AND HomeGoals IS NOT NULL ORDER BY Sequence",(cid,)).fetchall()
+                assert len(published)>0
+                assert con.execute("SELECT DISTINCT Matchday FROM Fixtures WHERE CourseId=? AND HomeGoals IS NOT NULL",(cid,)).fetchall()==[(1,)]
+                assert con.execute("SELECT SUM(Played) FROM Standings WHERE CourseId=?",(cid,)).fetchone()[0]==2*len(published)
+            assert request(anon,base+"/?handler=Step",step)[0]==302
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT Revision FROM Courses WHERE Id=?",(cid,)).fetchone()[0]==revision+1
+                assert con.execute("SELECT Sequence,HomeGoals,AwayGoals,ReportJson FROM Fixtures WHERE CourseId=? AND HomeGoals IS NOT NULL ORDER BY Sequence",(cid,)).fetchall()==published
+            status,partial,_=request(client(),base+"/?course="+cid)
+            assert status==200 and "En curso" in partial and "Simular jornada" not in partial
+            # Reopen the real database in another process before resuming.
+            process.terminate()
+            process.wait(timeout=15)
+            process=subprocess.Popen(["dotnet",str(DLL)],env=env,stdout=output,stderr=subprocess.STDOUT)
+            wait_ready(process,base)
+            _,page,_=request(anon,base+"/?course="+cid)
+            assert "Simular jornada 2" in html.unescape(page)
             assert request(anon,base+"/?handler=Simulate",{"course":cid,"__RequestVerificationToken":token(page)})[0]==302
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("SELECT Status FROM Courses WHERE Id=?",(cid,)).fetchone()[0]==1
                 count=con.execute("SELECT COUNT(*) FROM Fixtures WHERE CourseId=? AND Division=1 AND HomeGoals IS NOT NULL AND AwayGoals IS NOT NULL",(cid,)).fetchone()[0]
                 actual=con.execute("SELECT TeamId,Points,Played FROM Standings WHERE CourseId=? AND Division=1 AND Played>0 ORDER BY Points DESC,TeamId",(cid,)).fetchall()
                 assert count>0 and len(actual)>1
+                assert con.execute("SELECT Sequence,HomeGoals,AwayGoals,ReportJson FROM Fixtures WHERE CourseId=? AND Matchday=1 AND Division>0 ORDER BY Sequence",(cid,)).fetchall()==published
             def archive(**kwargs):
                 return request(client(),base+"/?"+urllib.parse.urlencode({"handler":"Archive",**kwargs}))
             status,body,_=archive(federation="ALO",gender="F",division=1)

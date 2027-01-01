@@ -18,6 +18,8 @@ public interface ICourseStore
 }
 public sealed record CourseSummary(Guid Id,string Region,Gender Gender,int Year,int Seed,CourseStatus Status,Guid? PreviousCourseId=null,bool ArchiveOnly=false,string? ImportNote=null);
 
+public sealed record CourseStep(int Played,int Division,string Group,int Matchday,bool Completed);
+
 public sealed class CourseService(Catalog catalog, ICourseStore store)
 {
     private readonly Lazy<IReadOnlyDictionary<string,NamePool>> _names=new(catalog.LoadNames);
@@ -134,10 +136,11 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         return course;
     }
 
-    public static bool Simulate(Course course,CancellationToken ct=default,Course? previous=null,bool retainReports=true)
+    public static bool Simulate(Course course,CancellationToken ct=default,Course? previous=null,bool retainReports=true,bool singleStep=false)
     {
         if(course.ArchiveOnly)throw new InvalidOperationException("El curso importado es de solo lectura.");
         if(course.Status==CourseStatus.Completed)return false;
+        if(singleStep&&!retainReports)throw new InvalidOperationException("La simulación por jornadas requiere conservar las actas.");
         var teams=course.Teams.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
         var squads=course.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>(IReadOnlyList<Player>)g.ToArray());
         var table=course.Table.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
@@ -152,16 +155,24 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         // Normally a course is atomic; imported/resumed matches can already exist.
         foreach(var f in course.Fixtures.Where(f=>f.Played).OrderBy(f=>f.Sequence))
             if(SportArchive.Read(f.ReportJson) is {} archived)State(f).Record(archived);
-        foreach(var fixture in course.Fixtures.Where(x=>x.Stage=="Liga"&&!x.Played).OrderBy(x=>x.Sequence))
+        // Matchdays are sporting rounds, not invented civil dates. All divisions
+        // advance together; the cup phase follows the league phase.
+        var league=course.Fixtures.Where(x=>x.Stage=="Liga"&&!x.Played).OrderBy(x=>x.Sequence).ToArray();
+        if(singleStep&&league.Length>0)
         {
-            ct.ThrowIfCancellationRequested();
-            Play(fixture);
-            LeagueTable.Apply(table[fixture.HomeId],table[fixture.AwayId],fixture.HomeGoals!.Value,fixture.AwayGoals!.Value);
+            int day=league.Min(f=>f.Matchday);
+            league=league.Where(f=>f.Matchday==day).ToArray();
         }
-        foreach(var group in course.Table.GroupBy(t=>(t.Division,t.Group)))
+        foreach(var fixture in league)PlayLeague(fixture);
+        foreach(var group in course.Table.GroupBy(t=>(t.Division,t.Group)).OrderBy(g=>g.Key.Division).ThenBy(g=>g.Key.Group,StringComparer.Ordinal))LeagueTable.Rank(group);
+        // Generate each split after its own initial league calendar is finished.
+        // A saved split is never drawn again on resume.
+        foreach(var group in course.Table.GroupBy(t=>(t.Division,t.Group)).OrderBy(g=>g.Key.Division).ThenBy(g=>g.Key.Group,StringComparer.Ordinal))
         {
-            var ordered=LeagueTable.Rank(group);
             if(!Format(course,group.Key.Division).Split)continue;
+            if(course.Fixtures.Any(f=>f.Division==group.Key.Division&&f.Group==group.Key.Group&&f.Stage=="Liga"&&!f.Played))continue;
+            if(course.Fixtures.Any(f=>f.Division==group.Key.Division&&f.Group==group.Key.Group&&f.Stage=="Liga"&&f.Matchday>33))continue;
+            var ordered=LeagueTable.Rank(group);
             if(ordered.Count!=12)throw new InvalidOperationException("El split exige 12 equipos.");
             var sides=new[]{ordered.Take(6).ToArray(),ordered.Skip(6).ToArray()};
             for(int i=0;i<sides.Length;i++)
@@ -171,18 +182,55 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
                 var prior=members.ToDictionary(t=>t.TeamId,t=>course.Fixtures.Count(f=>f.Division==t.Division&&f.Group==t.Group&&f.HomeId==t.TeamId));
                 var games=Fixtures.RoundRobin(course.Id,members,1,33,course.Fixtures.Count);
                 JohtoRules.BalanceSplit(games,prior);
-                foreach(var f in games){Play(f);LeagueTable.Apply(table[f.HomeId],table[f.AwayId],f.HomeGoals!.Value,f.AwayGoals!.Value);}
+                if(!singleStep)foreach(var f in games)PlayLeague(f);
                 course.Fixtures.AddRange(games);
             }
             LeagueTable.Rank(group);
         }
-        if(course.Region=="JHT")SimulateJohtoCup();
-        else new DomesticCups(course,previous,Play,ct).Simulate();
+        if(singleStep&&(league.Length>0||course.Fixtures.Any(f=>f.Stage=="Liga"&&!f.Played)))return true;
+        // Rebuild the deterministic bracket from its beginning, replaying stored
+        // winners without touching their scores, discipline or reports.
+        int sequence=course.Fixtures.Where(f=>f.Division!=0||f.LegacyMatchId.HasValue).Select(f=>f.Sequence).DefaultIfEmpty(0).Max();
+        var existing=course.Fixtures.Where(f=>f.Division==0&&!f.LegacyMatchId.HasValue).ToDictionary(f=>f.Sequence);
+        (string Group,int Day)? stepRound=null;
+        void CheckRound(Fixture f)
+        {
+            if(!singleStep)return;
+            var key=(f.Group,f.Matchday);
+            if(stepRound.HasValue&&stepRound.Value!=key)throw new RoundBoundary();
+            stepRound=key;
+        }
+        Fixture Append(Fixture f,bool knockout,bool neutral)
+        {
+            f.Sequence=++sequence;
+            if(existing.TryGetValue(f.Sequence,out var saved))
+            {
+                if(saved.Group!=f.Group||saved.Matchday!=f.Matchday||saved.HomeId!=f.HomeId||saved.AwayId!=f.AwayId||
+                    !(saved.Stage==f.Stage||saved.Stage.StartsWith(f.Stage+" (global ",StringComparison.Ordinal)))
+                    throw new InvalidOperationException("El cuadro archivado no coincide con el sorteo reproducible.");
+                if(!saved.Played){CheckRound(saved);Play(saved,knockout,neutral);}
+                return saved;
+            }
+            CheckRound(f);Play(f,knockout,neutral);course.Fixtures.Add(f);return f;
+        }
+        try
+        {
+            if(course.Region=="JHT")SimulateJohtoCup();
+            else new DomesticCups(course,previous,Play,ct,Append).Simulate();
+        }
+        catch(RoundBoundary){return true;}
+        if(existing.Keys.Any(k=>k>sequence))throw new InvalidOperationException("Hay cruces archivados que no pertenecen al cuadro reconstruido.");
         course.Status=CourseStatus.Completed;
         // The isolated lab never persists match reports. Cup ties need their
         // actas until aggregate shootouts are resolved, so release them here.
         if(!retainReports)foreach(var f in course.Fixtures)f.ReportJson=null;
         return true;
+
+        void PlayLeague(Fixture fixture)
+        {
+            ct.ThrowIfCancellationRequested();Play(fixture);
+            LeagueTable.Apply(table[fixture.HomeId],table[fixture.AwayId],fixture.HomeGoals!.Value,fixture.AwayGoals!.Value);
+        }
 
         void Play(Fixture match,bool knockout=false,bool neutral=false)
         {
@@ -196,7 +244,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             var eligible=course.Teams.Where(t=>t.CupEligible&&t.ParentId is null);
             var active=(course.Gender==Gender.M
                 ? eligible.GroupBy(t=>t.Division).OrderBy(g=>g.Key).SelectMany(g=>g.OrderBy(t=>t.Group,StringComparer.Ordinal).ThenBy(t=>t.TeamId,StringComparer.Ordinal).Take(quotas[g.Key-1]))
-                : eligible).Select(t=>t.TeamId).ToList();
+                : eligible.OrderBy(t=>t.TeamId,StringComparer.Ordinal)).Select(t=>t.TeamId).ToList();
             // Python prepares the first round in advance. Retain its participants,
             // dates and match IDs; only generate later rounds under the .NET engine.
             var imported=course.Fixtures.Where(f=>f.Division==0&&f.Group=="Copa"&&f.LegacyMatchId.HasValue).OrderBy(f=>f.Sequence).ToArray();
@@ -207,7 +255,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
                 active=course.Gender==Gender.F?active.Where(t=>!entered.Contains(t)).ToList():[];
                 foreach(var f in imported)
                 {
-                    if(!f.Played)Play(f,true);
+                    if(!f.Played){CheckRound(f);Play(f,true);}
                     active.Add(f.HomeGoals>f.AwayGoals||(f.HomeGoals==f.AwayGoals&&f.HomePenalties>f.AwayPenalties)?f.HomeId:f.AwayId);
                 }
                 previousRound=imported.Max(f=>f.Matchday);
@@ -235,7 +283,7 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
                     if(seeded&&teams[home].Division<teams[away].Division)(home,away)=(away,home);
                     var f=new Fixture{CourseId=course.Id,Sequence=course.Fixtures.Count+1,Division=0,
                         Group=group,Matchday=stage,Stage=label,HomeId=home,AwayId=away};
-                    Play(f,true);course.Fixtures.Add(f);
+                    f=Append(f,true,false);
                     winners.Add(f.HomeGoals>f.AwayGoals||(f.HomeGoals==f.AwayGoals&&f.HomePenalties>f.AwayPenalties)?home:away);
                 }
                 return winners;
@@ -259,11 +307,30 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
 
     }
 
+    private sealed class RoundBoundary:Exception { }
+
+    public async Task<CourseStep> Step(Guid id,int revision,CancellationToken ct)
+    {
+        var course=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
+        if(course.Revision!=revision)throw new InvalidOperationException("El curso ha cambiado. Revisa la jornada actual antes de continuar.");
+        if(course.Status==CourseStatus.Completed)throw new InvalidOperationException("El curso ya está finalizado.");
+        var played=course.Fixtures.Where(f=>f.Played).Select(f=>f.Sequence).ToHashSet();
+        await RunLoaded(course,ct,null,true);
+        var added=course.Fixtures.Where(f=>f.Played&&!played.Contains(f.Sequence)).OrderBy(f=>f.Sequence).ToArray();
+        var first=added.FirstOrDefault();
+        return new(added.Length,first?.Division??1,first?.Group??"1",first?.Matchday??0,course.Status==CourseStatus.Completed);
+    }
+
     public async Task<Course> Run(Guid id,CancellationToken ct,PerformanceRecorder? profiler=null)
     {
         Course course;
         using(profiler?.Begin("Leer curso"))
             course=await store.Load(id,ct)??throw new KeyNotFoundException("Curso no encontrado.");
+        await RunLoaded(course,ct,profiler,false);
+        return course;
+    }
+    private async Task RunLoaded(Course course,CancellationToken ct,PerformanceRecorder? profiler,bool singleStep)
+    {
         if(course.ArchiveOnly)throw new InvalidOperationException("El curso importado es de solo lectura.");
         if(course.Status!=CourseStatus.Completed)
         {
@@ -273,11 +340,13 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             Course? previous=course.PreviousCourseId is {} previousId?await store.LoadCupHistory(previousId,ct):null;
             bool simulated;
             using(profiler?.Begin("Motor de partidos y actas"))
-                simulated=Simulate(course,ct,previous);
+                simulated=Simulate(course,ct,previous,singleStep:singleStep);
             if(simulated)
+            {
+                ++course.Revision;
                 using(profiler?.Begin("Guardar resultados y comprimir actas"))
                     await store.Save(ct);
+            }
         }
-        return course;
     }
 }

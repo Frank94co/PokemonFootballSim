@@ -148,6 +148,45 @@ Check(narrative.Headline.Contains("remonta")&&narrative.Paragraphs.Any(p=>p.Cont
 Check(JsonSerializer.Serialize(narrative)==JsonSerializer.Serialize(MatchNarrativeEngine.Domestic(nFixture,nHome,nAway,nReport,"JHT")),"Crónica determinista");
 var noAct=MatchNarrativeEngine.Domestic(nFixture,nHome,nAway,null,"JHT");
 Check(noAct.Paragraphs.Any(p=>p.Contains("no conserva"))&&!string.Join(" ",noAct.Paragraphs).Contains("Sato"),"No se inventa crónica histórica");
+// Beta 0.8: compare complete and interrupted regional calendars, including
+// independently reconstructed suspensions, rotation, cup draws and split.
+string MatchSignature(Fixture f)=>JsonSerializer.Serialize(new{f.Sequence,f.Division,f.Group,f.Matchday,f.Stage,f.HomeId,f.AwayId,f.HomeGoals,f.AwayGoals,f.HomePenalties,f.AwayPenalties,f.ReportJson});
+void CheckStepped(Course complete,Course stepped)
+{
+    CourseService.Simulate(complete);
+    int steps=0;
+    while(stepped.Status!=CourseStatus.Completed)
+    {
+        var before=stepped.Fixtures.Where(f=>f.Played).ToDictionary(f=>f.Sequence,MatchSignature);
+        CourseService.Simulate(stepped,singleStep:true);
+        Check(++steps<200,"Paso terminó");
+        Check(stepped.Fixtures.Where(f=>before.ContainsKey(f.Sequence)).All(f=>before[f.Sequence]==MatchSignature(f)),"Resultados publicados intactos");
+        var added=stepped.Fixtures.Where(f=>f.Played&&!before.ContainsKey(f.Sequence)).ToArray();
+        Check(added.Length>0||stepped.Status==CourseStatus.Completed,"Paso con trabajo");
+        Check(added.Select(f=>f.Matchday).Distinct().Count()<=1,"Una sola jornada");
+        Check(added.Where(f=>f.Division==0).Select(f=>f.Group).Distinct().Count()<=1,"Una sola ronda de copa");
+        // A serialization roundtrip emulates a freshly loaded graph at every step.
+        stepped=JsonSerializer.Deserialize<Course>(JsonSerializer.Serialize(stepped))!;
+    }
+    Check(complete.Fixtures.OrderBy(f=>f.Sequence).Select(MatchSignature).SequenceEqual(stepped.Fixtures.OrderBy(f=>f.Sequence).Select(MatchSignature)),"Equivalencia exacta de actas y resultados por etapas");
+    Check(complete.Table.OrderBy(r=>r.TeamId).Select(r=>(r.TeamId,r.Rank,r.Played,r.Points,r.GoalsFor,r.GoalsAgainst,r.Split))
+        .SequenceEqual(stepped.Table.OrderBy(r=>r.TeamId).Select(r=>(r.TeamId,r.Rank,r.Played,r.Points,r.GoalsFor,r.GoalsAgainst,r.Split))),"Equivalencia de clasificación");
+    Console.WriteLine($"Jornadas {complete.Region} {complete.Gender}: {steps} pasos equivalentes.");
+}
+CheckStepped(service.Create("ALO",Gender.M,2026,2026),service.Create("ALO",Gender.M,2026,2026));
+Course SplitTest()
+{
+    var c=service.Create("JHT",Gender.M,2026,2026);
+    c.Gender=Gender.F;c.Teams=c.Teams.Take(12).ToList();
+    foreach(var t in c.Teams){t.Division=1;t.Group="1";t.ParentId=null;t.CupEligible=true;}
+    var ids=c.Teams.Select(t=>t.TeamId).ToHashSet();
+    c.Players=c.Players.Where(p=>ids.Contains(p.TeamId)).ToList();
+    c.Table=c.Teams.Select(t=>new Standing{CourseId=c.Id,TeamId=t.TeamId,Division=1,Group="1"}).ToList();
+    c.Fixtures=Fixtures.RoundRobin(c.Id,c.Teams.OrderBy(t=>t.TeamId,StringComparer.Ordinal).ToArray(),3).ToList();
+    return c;
+}
+CheckStepped(SplitTest(),SplitTest());
+
 foreach(var f in Catalog.Federations)
 {
     var teams=catalog.Load(f.Code);
@@ -205,6 +244,18 @@ foreach(var gender in Enum.GetValues<Gender>())
     for(int i=0;i<cycles;i++)
     {
         CourseService.Simulate(course);
+        if(f.Code=="PAL"&&gender==Gender.M)
+        {
+            var replay=JsonSerializer.Deserialize<Course>(JsonSerializer.Serialize(course))!;
+            int start=replay.Fixtures.Where(m=>m.Group=="Copa de Paldea"&&m.Stage.Contains("· Ida")).Min(m=>m.Sequence);
+            replay.Fixtures.RemoveAll(m=>m.Sequence>=start);replay.Status=CourseStatus.Ready;
+            CourseService.Simulate(replay,singleStep:true);
+            Check(replay.Fixtures.Count(m=>m.Sequence>=start)==2&&replay.Fixtures.Where(m=>m.Sequence>=start).All(m=>m.Stage.Contains("· Ida")),"Paldea: las dos idas en una jornada");
+            CourseService.Simulate(replay,singleStep:true);
+            Check(replay.Fixtures.Count(m=>m.Sequence>=start)==4&&replay.Fixtures.Count(m=>m.Sequence>=start&&m.Stage.Contains("· Vuelta"))==2,"Paldea: las dos vueltas en otra jornada");
+            CourseService.Simulate(replay);
+            Check(course.Fixtures.OrderBy(m=>m.Sequence).Select(MatchSignature).SequenceEqual(replay.Fixtures.OrderBy(m=>m.Sequence).Select(MatchSignature)),"Paldea: reanudar y finalizar sin alterar actas");
+        }
         if(i==0){qualifiers[gender][f.Code]=FifpService.Qualification(course);national[gender].AddRange(FifpService.NationalTeams(gender,new[]{course}));}
         var original=course.Teams.ToDictionary(t=>t.TeamId);
         var cupGroups=course.Fixtures.Where(f=>f.Division==0).GroupBy(f=>f.Group).ToArray();

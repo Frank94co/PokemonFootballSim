@@ -45,6 +45,11 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
     public int Division { get; private set; }
     public string Group { get; private set; } = "";
     public int Day { get; private set; }
+    public int Revision {get;private set;}
+    public int LeaguePlayed {get;private set;}
+    public int LeagueTotal {get;private set;}
+    public int CupPlayed {get;private set;}
+    public int? NextLeagueDay {get;private set;}
     public int[] Divisions { get; private set; } = [];
     public string[] Groups { get; private set; } = [];
     public int[] Days { get; private set; } = [];
@@ -137,6 +142,12 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
         Selected=RegionalCourseSelector.Select(Courses,federation.Code,course,gender,year);
         if (Selected is null) return;
         var id = Selected.Id;
+        Revision=await db.Courses.Where(c=>c.Id==id).Select(c=>c.Revision).SingleAsync(ct);
+        var league=db.Fixtures.AsNoTracking().Where(f=>f.CourseId==id&&f.Stage=="Liga"&&f.Division>0);
+        LeagueTotal=await league.CountAsync(ct);
+        LeaguePlayed=await league.CountAsync(f=>f.HomeGoals!=null&&f.AwayGoals!=null,ct);
+        NextLeagueDay=await league.Where(f=>f.HomeGoals==null||f.AwayGoals==null).Select(f=>(int?)f.Matchday).MinAsync(ct);
+        CupPlayed=await db.Fixtures.CountAsync(f=>f.CourseId==id&&f.Division==0&&f.HomeGoals!=null&&f.AwayGoals!=null,ct);
         Teams = await db.Teams.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct);
         Club = Teams.ToDictionary(x=>x.TeamId);
         if(Selected.Region=="JHT"&&Selected.Gender==Gender.M){try{ReformPhase=JohtoRules.Phase(Teams);}catch(InvalidOperationException) when(Selected.ArchiveOnly){}}
@@ -193,7 +204,8 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
             DayLabels=labels.GroupBy(x=>x.Matchday).ToDictionary(g=>g.Key,g=>g.OrderBy(x=>x.Stage).First().Stage.Replace(" · Ida",""));
         }
         if(Division==-1){Days=[0,..Days];DayLabels[0]="Todos los playoffs";}
-        Day=day.HasValue&&Days.Contains(day.Value)?day.Value:Days.FirstOrDefault();
+        int? latestDay=Selected.Status==CourseStatus.Ready?await matches.Where(f=>f.HomeGoals!=null&&f.AwayGoals!=null).Select(f=>(int?)f.Matchday).MaxAsync(ct):null;
+        Day=day.HasValue&&Days.Contains(day.Value)?day.Value:latestDay??Days.FirstOrDefault();
         Fixtures=await matches.Where(x=>(Division==-1&&Day==0)||x.Matchday==Day).OrderBy(x=>x.Sequence).Select(x=>new Fixture{CourseId=x.CourseId,Sequence=x.Sequence,Division=x.Division,Group=x.Group,Matchday=x.Matchday,Stage=x.Stage,HomeId=x.HomeId,AwayId=x.AwayId,HomeGoals=x.HomeGoals,AwayGoals=x.AwayGoals,HomePenalties=x.HomePenalties,AwayPenalties=x.AwayPenalties}).ToListAsync(ct);
 
     }
@@ -272,6 +284,23 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
         }
         catch(Exception ex) when(ex is InvalidOperationException or KeyNotFoundException or DbUpdateException)
         { Message="No se pudo cerrar el curso: "+ex.Message;return RedirectToPage(new{course}); }
+    }
+    public async Task<IActionResult> OnPostStepAsync(Guid course,int? revision,int division,string? group,CancellationToken ct)
+    {
+        using var lease=gate.TryEnter();
+        if(lease is null){Message="Otra operación de simulación está activa.";return RedirectToPage(new{course});}
+        if(await GlobalActive(ct)){Message="Hay una ejecución en cola o activa.";return RedirectToPage(new{course});}
+        if(!ModelState.IsValid||!revision.HasValue){Message="Actualiza el formulario antes de simular.";return RedirectToPage(new{course});}
+        try
+        {
+            var result=await service.Step(course,revision.Value,ct);
+            Message=$"{result.Played} partidos guardados. "+(result.Completed?"Curso finalizado.":"El resto del curso permanece pendiente.");
+            if(result.Division==0)return RedirectToPage(new{course,division=0,group=result.Group,day=result.Matchday});
+            return RedirectToPage(new{course,division=division>0?division:result.Division,group,day=result.Matchday});
+        }
+        catch(DbUpdateConcurrencyException){Message="El curso ya se ha actualizado en otra sesión.";}
+        catch(Exception ex) when(ex is InvalidOperationException or KeyNotFoundException){Message=ex.Message;}
+        return RedirectToPage(new{course,division,group});
     }
     public async Task<IActionResult> OnPostSimulateAsync(Guid course,CancellationToken ct)
     {

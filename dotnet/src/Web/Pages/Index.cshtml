@@ -42,7 +42,7 @@ else
 @if(Model.Selected is {} c){
 var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 <section class="panel" style="--accent:@federation.Color">
-<div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><span class="status">@(c.ArchiveOnly?"Archivo · solo lectura":c.Status==CourseStatus.Completed?"Finalizado":"Preparado")</span></div>
+<div class="heading"><div><p class="muted">@federation.Name · @(c.Gender==Gender.M?"Masculina":"Femenina")</p><h2>Temporada @c.Year</h2></div><span class="status">@(c.ArchiveOnly?"Archivo · solo lectura":c.Status==CourseStatus.Completed?"Finalizado":Model.LeaguePlayed+Model.CupPlayed>0?"En curso":"Preparado")</span></div>
 <form method="get" class="filters">
 <input type="hidden" name="region" value="@c.Region">
 <label>Rama<select name="gender" onchange="this.form.submit()">
@@ -57,7 +57,25 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 </select></label><button>Consultar</button>
 </form>
 @if(c.ImportNote is not null){<p class="notice">@c.ImportNote</p>}
-@if(admin&&!c.ArchiveOnly&&c.Status!=CourseStatus.Completed){<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>}
+@if(c.Status!=CourseStatus.Completed&&!c.ArchiveOnly){
+<div class="panel">
+<h3>Progreso de la temporada</h3>
+<p><strong>@Model.LeaguePlayed / @Model.LeagueTotal</strong> partidos de liga · @Model.CupPlayed partidos de copa disputados.</p>
+<progress style="width:100%;accent-color:var(--accent)" value="@Model.LeaguePlayed" max="@Math.Max(1,Model.LeagueTotal)" aria-label="Progreso de liga"></progress>
+<p class="muted">@(Model.NextLeagueDay is int nextDay?$"Siguiente jornada de liga: {nextDay}":"Siguiente paso: ronda de copa o cierre del curso.")</p>
+@if(admin){
+<form method="post" asp-page-handler="Step" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';">
+<input type="hidden" name="course" value="@c.Id"><input type="hidden" name="revision" value="@Model.Revision">
+<input type="hidden" name="division" value="@Model.Division"><input type="hidden" name="group" value="@Model.Group">
+<button type="submit">@(Model.NextLeagueDay is int j?$"Simular jornada {j}":"Simular siguiente ronda")</button>
+</form>
+<details><summary>Finalizar temporada de una vez</summary>
+<p class="muted">Simula únicamente lo pendiente; conserva todos los resultados ya publicados.</p>
+<form method="post" asp-page-handler="Simulate" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Simulando…';"><input type="hidden" name="course" value="@c.Id"><button>Simular curso</button></form>
+</details>
+}
+</div>
+}
 @if(Model.ReformPhase is int phase){<p class="notice">Reforma de Johto · @(phase==5?"Pirámide definitiva":$"Fase {phase+1} de 6")</p>}
 <partial name="_CourseNav" model="c.Id" />
 <div class="season-actions">
