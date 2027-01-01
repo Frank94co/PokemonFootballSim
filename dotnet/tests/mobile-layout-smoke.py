@@ -41,7 +41,7 @@ async function test(width){
  if(forms.length<(mode==='fifp'?2:1))failures.push(width+': missing forms');
  for(const card of doc.querySelectorAll('.portal-region,.portal-metrics>div,.portal-result,.portal-champion')){
    const r=card.getBoundingClientRect();
-   if(card.scrollWidth>card.clientWidth+epsilon||r.left<0||r.right>root.clientWidth+epsilon)failures.push(width+': card overflow '+card.className);
+   if(card.scrollWidth>card.clientWidth+epsilon||r.left<0||r.right>root.clientWidth+epsilon)failures.push(width+': card overflow '+(card.className||card.tagName)+' ['+card.textContent.trim().replace(/\s+/g,' ').slice(0,100)+'] '+card.scrollWidth+'/'+card.clientWidth);
  }
  for(const form of forms){
    const bounds=form.getBoundingClientRect();
