@@ -16,6 +16,7 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
     private FootballDb ArchiveDb=>db;
     private IReadOnlyList<CourseSummary> AllCourses { get; set; } = [];
     public List<PortalRegion> PortalRegions {get;private set;}=[];
+    public HashSet<Guid> ActivePortalCourses {get;private set;}=[];
     public List<PortalChampion> PortalChampions {get;private set;}=[];
     public int RegisteredCourses=>AllCourses.Count;
     public int CompletedCourses=>AllCourses.Count(c=>c.Status==CourseStatus.Completed);
@@ -75,8 +76,14 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
     // Portal queries never select report or management payload columns.
     private async Task LoadPortalAsync(CancellationToken ct)
     {
+        var latestReady=AllCourses.Where(c=>c.Status==CourseStatus.Ready&&!c.ArchiveOnly)
+            .GroupBy(c=>new{c.Region,c.Gender}).Select(g=>g.OrderByDescending(c=>c.Year).First().Id).ToArray();
+        ActivePortalCourses=latestReady.Length==0?[]:(await db.Courses.AsNoTracking()
+            .Where(c=>latestReady.Contains(c.Id)&&c.Fixtures.Any(f=>f.HomeGoals!=null&&f.AwayGoals!=null))
+            .Select(c=>c.Id).ToListAsync(ct)).ToHashSet();
         CourseSummary? Preferred(string region,Gender gender)=>AllCourses.Where(c=>c.Region==region&&c.Gender==gender)
-            .OrderByDescending(c=>c.Status==CourseStatus.Completed).ThenByDescending(c=>c.Year).FirstOrDefault();
+            .OrderByDescending(c=>c.Status==CourseStatus.Completed||ActivePortalCourses.Contains(c.Id))
+            .ThenByDescending(c=>c.Year).FirstOrDefault();
         PortalRegions=Catalog.Federations.Select(f=>new PortalRegion(f,Preferred(f.Code,Gender.M),Preferred(f.Code,Gender.F))).ToList();
         InternationalEditions=await db.FifpEditions.AsNoTracking().CountAsync(ct);
         var latest=AllCourses.Where(c=>c.Status==CourseStatus.Completed&&c.Region!="ALO")

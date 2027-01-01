@@ -299,6 +299,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
                 assert con.execute("SELECT Sequence,HomeGoals,AwayGoals,ReportJson FROM Fixtures WHERE CourseId=? AND HomeGoals IS NOT NULL ORDER BY Sequence",(cid,)).fetchall()==published
             status,partial,_=request(client(),base+"/?course="+cid)
             assert status==200 and "En curso" in partial and "Simular jornada" not in partial
+            assert "En curso" in request(client(),base+"/")[1]
             # Reopen the real database in another process before resuming.
             process.terminate()
             process.wait(timeout=15)

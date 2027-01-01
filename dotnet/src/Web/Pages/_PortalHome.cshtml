@@ -30,7 +30,7 @@
     <a asp-page="/Index" asp-page-handler="Search">Filtros de búsqueda →</a>
 </section>
 <section class="portal-section" id="federaciones" aria-labelledby="portal-regions-title">
-    <div class="portal-section-head"><h2 id="portal-regions-title">Federaciones regionales</h2><p>Última temporada finalizada disponible por rama.</p></div>
+    <div class="portal-section-head"><h2 id="portal-regions-title">Federaciones regionales</h2><p>Temporada en curso o última finalizada por rama.</p></div>
     <div class="portal-regions">
         @foreach(var r in Model.PortalRegions)
         {
@@ -42,7 +42,7 @@
                     {
                         <a class="portal-branch" asp-page="/Index" asp-route-course="@course.Id">
                             <span>@IndexModel.BranchName(item.Item1)</span><strong>@course.Year <span aria-hidden="true">→</span></strong>
-                            @if(course.Status!=CourseStatus.Completed){<small>Preparada</small>}
+                            @if(course.Status!=CourseStatus.Completed){<small>@(Model.ActivePortalCourses.Contains(course.Id)?"En curso":"Preparada")</small>}
                         </a>
                     }
                     else
