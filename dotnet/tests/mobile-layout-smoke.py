@@ -16,10 +16,13 @@ css=pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
 page=re.sub(r'<link\b[^>]*href="[^"]*style\.css[^"]*"[^>]*>', "", page, flags=re.I)
 page=page.replace("</head>", "<style>"+css+"</style></head>",1)
 mode=sys.argv[3] if len(sys.argv)>3 else "fifp"
-assert mode in ("fifp","portal","search","archive","profile")
+assert mode in ("fifp","fifp-filters","portal","search","archive","profile")
 if mode=="fifp":
     assert 'name="year"' in page and 'name="seed"' in page
     assert 'name="kind"' in page and 'name="gender"' in page
+elif mode=="fifp-filters":
+    assert all(f'name="{name}"' in page for name in ("scope","gender","tournament","year"))
+    assert 'name="seed"' not in page # visitors do not see administrative fields
 elif mode=="archive":
     assert 'name="handler" value="Archive"' in page and 'name="federation"' in page
 elif mode=="profile":
@@ -41,7 +44,7 @@ async function test(width){
  const epsilon=1.5;
  const root=doc.documentElement;
  if(root.scrollWidth>root.clientWidth+epsilon)failures.push(width+': document overflow '+root.scrollWidth+'/'+root.clientWidth);
- const forms=[...doc.querySelectorAll(mode==='fifp'?'.admin-tools .filters':mode==='portal'?'.portal-quick-search':mode==='archive'?'.archive-filters':mode==='profile'?'.filters':'.portal-search-form')];
+ const forms=[...doc.querySelectorAll(mode==='fifp'?'.admin-tools .filters':mode==='fifp-filters'?'form[aria-label="Consultar competición internacional"]':mode==='portal'?'.portal-quick-search':mode==='archive'?'.archive-filters':mode==='profile'?'.filters':'.portal-search-form')];
  if(mode!=='profile'&&forms.length<(mode==='fifp'?2:1))failures.push(width+': missing forms');
  for(const card of doc.querySelectorAll(' .portal-region,.portal-metrics>div,.portal-result,.portal-champion,.profile-banner,.profile-related>a,.profile-xi-line>div')){
    const r=card.getBoundingClientRect();

@@ -103,8 +103,22 @@ public sealed class EfCourseStore(FootballDb db) : ICourseStore
         return await db.FifpEditions.AsNoTracking().Where(e=>e.Kind=="clubs"&&e.Gender==gender&&e.Year<year&&!ids.Contains(e.Id)).OrderBy(e=>e.Year).ToListAsync(ct);
     }
     public Task<Course?> LoadForExpansion(string region,Gender gender,int year,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).AsSplitQuery().Where(c=>c.Region==region&&c.Gender==gender&&c.Year<=year).OrderByDescending(c=>c.Year).FirstOrDefaultAsync(ct);
-    public Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)=>db.Courses.AsNoTracking().Include(c=>c.Teams).Include(c=>c.Table)
-        .Include(c=>c.Fixtures.Where(f=>f.Division==0&&f.Stage=="Final")).AsSplitQuery().SingleOrDefaultAsync(c=>c.Id==id,ct);
+    public async Task<Course?> LoadCupHistory(Guid id,CancellationToken ct)
+    {
+        // Only sporting entitlements are used to draw the next supercup;
+        // omit the previous course's management and compressed match reports.
+        var course=await db.Courses.AsNoTracking().Where(c=>c.Id==id)
+            .Select(c=>new Course{Id=c.Id,Region=c.Region,Gender=c.Gender,Year=c.Year,Seed=c.Seed,Status=c.Status,
+                PreviousCourseId=c.PreviousCourseId,ArchiveOnly=c.ArchiveOnly}).SingleOrDefaultAsync(ct);
+        if(course is null)return null;
+        course.Teams=await db.Teams.AsNoTracking().Where(t=>t.CourseId==id).ToListAsync(ct);
+        course.Table=await db.Standings.AsNoTracking().Where(t=>t.CourseId==id&&t.Division==1).ToListAsync(ct);
+        course.Fixtures=await db.Fixtures.AsNoTracking().Where(f=>f.CourseId==id&&f.Division==0&&f.Stage=="Final")
+            .Select(f=>new Fixture{CourseId=f.CourseId,Sequence=f.Sequence,Division=f.Division,Group=f.Group,Matchday=f.Matchday,
+                Stage=f.Stage,HomeId=f.HomeId,AwayId=f.AwayId,HomeGoals=f.HomeGoals,AwayGoals=f.AwayGoals,
+                HomePenalties=f.HomePenalties,AwayPenalties=f.AwayPenalties}).ToListAsync(ct);
+        return course;
+    }
     public async Task Add(Course course,CancellationToken ct)
     {
         db.Courses.Add(course);

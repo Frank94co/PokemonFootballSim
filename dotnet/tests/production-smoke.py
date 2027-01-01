@@ -441,7 +441,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             assert "No hay ediciones archivadas" in fifp(scope="national",gender="M",tournament="WC",year=2025)
             if os.environ.get("PFS_BROWSER_TEST")=="true":
                 fixture=folder/"fifp-filters-rendered.html";fixture.write_text(wc,encoding="utf-8")
-                subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css")],check=True)
+                subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css"),"fifp-filters"],check=True)
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("SELECT COUNT(*) FROM Courses").fetchone()[0]==1
                 con.execute("DELETE FROM FifpEditions WHERE Id IN (?,?,?)",(eid,cid2,nid))

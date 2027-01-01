@@ -343,7 +343,9 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
             var catalogTeams=catalog.Load(course.Region).ToDictionary(t=>t.Id,StringComparer.Ordinal);
             foreach(var t in course.Teams)
                 if(catalogTeams.TryGetValue(t.TeamId,out var original)){t.Territory??=original.Territory;t.Side??=original.Side;}
-            Course? previous=course.PreviousCourseId is {} previousId?await store.LoadCupHistory(previousId,ct):null;
+            // A league-only step never needs the previous season's cup history.
+            bool needsCupHistory=!singleStep||!course.Fixtures.Any(f=>f.Stage=="Liga"&&!f.Played);
+            Course? previous=needsCupHistory&&course.PreviousCourseId is {} previousId?await store.LoadCupHistory(previousId,ct):null;
             bool simulated;
             using(profiler?.Begin("Motor de partidos y actas"))
                 simulated=Simulate(course,ct,previous,singleStep:singleStep);
