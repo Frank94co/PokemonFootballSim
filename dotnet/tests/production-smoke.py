@@ -134,7 +134,16 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("SELECT count(*) FROM Courses").fetchone()[0]==0
                 assert con.execute("SELECT count(*) FROM SimulationJobs").fetchone()[0]==0
-            _,page,_=request(anon,base+"/Admin/Login")
+            # A rejected login must not authenticate even when the password is valid.
+            login_route=base+"/Admin/Login?ReturnUrl=%2FAdmin%2FGames"
+            status,_,headers=request(anon,login_route,{"UserName":"smoke","Password":password})
+            assert status==303,status
+            recovery=urllib.parse.urlsplit(headers["Location"])
+            assert recovery.path=="/Admin/Login" and urllib.parse.parse_qs(recovery.query)=={"sessionChanged":["1"],"ReturnUrl":["/Admin/Games"]}
+            assert request(anon,base+"/Jobs")[0] in (302,401,403)
+            _,page,headers=request(anon,base+headers["Location"])
+            assert "La sesión cambió" in page
+            assert any(c.name=="PFS.Csrf.v2" for h in anon.handlers if isinstance(h,urllib.request.HTTPCookieProcessor) for c in h.cookiejar)
             csrf=token(page)
             assert request(anon,base+"/Admin/Login",{"UserName":"smoke","Password":"wrong","__RequestVerificationToken":csrf})[0]==200
             assert request(anon,base+"/Jobs")[0] in (302,401,403)
@@ -143,6 +152,11 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             status,_,headers=request(anon,base+"/Admin/Login",{"UserName":"smoke","Password":password,
                 "ReturnUrl":"https://example.org/","__RequestVerificationToken":csrf})
             assert status==302 and not headers.get("Location","").startswith("https://example.org")
+            assert any(value.lower().startswith("pfs.admin.v2=") and "samesite=lax" in value.lower() and "httponly" in value.lower() for value in headers.get_all("Set-Cookie",[]))
+            # Same cookie jar, anonymous login token, now authenticated identity.
+            # Reproduces the claims-based mismatch reported after a deployment.
+            status,_,headers=request(anon,login_route,{"UserName":"smoke","Password":password,"__RequestVerificationToken":csrf})
+            assert status==303 and "sessionChanged=1" in headers["Location"]
             assert request(anon,base+"/Jobs")[0]==200
             if os.environ.get("PFS_BROWSER_TEST")=="true":
                 status,rendered,_=request(anon,base+"/Fifp")

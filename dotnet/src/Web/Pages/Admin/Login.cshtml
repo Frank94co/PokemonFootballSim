@@ -3,6 +3,10 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso administrativo · FIFP</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
 <body><partial name="_SiteNav" /><main class="shell">
 <section class="panel" style="max-width:480px;margin:2rem auto"><h1>Acceso administrativo</h1><p class="muted">La consulta de competiciones es pública. Solo el administrador puede simular.</p>
+@if (Request.Query["sessionChanged"] == "1")
+{
+    <p class="notice" role="status">La sesión cambió o el formulario caducó. Introduce tus credenciales de nuevo en este formulario actualizado.</p>
+}
 <form method="post"><input asp-for="ReturnUrl" type="hidden"><div asp-validation-summary="All" class="notice"></div>
 <label>Usuario<input asp-for="UserName" autocomplete="username" maxlength="100" required></label>
 <label>Contraseña<input asp-for="Password" type="password" autocomplete="current-password" maxlength="1024" required></label>

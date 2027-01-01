@@ -53,11 +53,14 @@ builder.Services.AddSingleton<SimulationGate>();
 builder.Services.AddSingleton<GameWork>();
 builder.Services.AddHostedService<GameWork>(sp=>sp.GetRequiredService<GameWork>());
 builder.Services.AddSingleton<ServerControl>();
-builder.Services.AddRazorPages(options=>options.Conventions.AuthorizePage("/Jobs",SiteAccess.AdminPolicy));
+builder.Services.AddRazorPages(options=>options.Conventions.AuthorizePage("/Jobs",SiteAccess.AdminPolicy))
+    .AddMvcOptions(options=>options.Filters.Add(new LoginAntiforgeryRecovery()));
 builder.Services.AddAuthentication(SiteAccess.Scheme).AddCookie(SiteAccess.Scheme,options=>
 {
     options.LoginPath="/Admin/Login";options.AccessDeniedPath="/Admin/Login";
-    options.Cookie.Name="PFS.Admin";options.Cookie.HttpOnly=true;options.Cookie.SameSite=SameSiteMode.Strict;
+    // A fresh cookie name retires the old Strict-policy browser sessions once.
+    // Lax sends the same identity on external top-level GETs and subsequent same-site POSTs.
+    options.Cookie.Name="PFS.Admin.v2";options.Cookie.HttpOnly=true;options.Cookie.SameSite=SameSiteMode.Lax;
     options.Cookie.SecurePolicy=access.Public&&!access.AllowInsecureLoopback?CookieSecurePolicy.Always:CookieSecurePolicy.SameAsRequest;
     options.ExpireTimeSpan=TimeSpan.FromHours(8);options.SlidingExpiration=false;
     options.Events.OnValidatePrincipal=access.ValidateCookie;
@@ -65,7 +68,7 @@ builder.Services.AddAuthentication(SiteAccess.Scheme).AddCookie(SiteAccess.Schem
 builder.Services.AddAuthorization(o=>o.AddPolicy(SiteAccess.AdminPolicy,p=>p.RequireRole(SiteAccess.AdminRole)));
 builder.Services.AddAntiforgery(o=>
 {
-    o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Strict;
+    o.Cookie.Name="PFS.Csrf.v2";o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Lax;
     o.Cookie.SecurePolicy=access.Public&&!access.AllowInsecureLoopback?CookieSecurePolicy.Always:CookieSecurePolicy.SameAsRequest;
 });
 if(access.KeysDirectory is {} keys)
