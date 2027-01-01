@@ -144,6 +144,11 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
                 "ReturnUrl":"https://example.org/","__RequestVerificationToken":csrf})
             assert status==302 and not headers.get("Location","").startswith("https://example.org")
             assert request(anon,base+"/Jobs")[0]==200
+            if os.environ.get("PFS_BROWSER_TEST")=="true":
+                status,rendered,_=request(anon,base+"/Fifp")
+                assert status==200
+                fixture=folder/"fifp-rendered.html";fixture.write_text(rendered,encoding="utf-8")
+                subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css")],check=True)
             status,control_page,_=request(anon,base+"/Admin/Control")
             assert status==200 and "Centro de control" in control_page and "Memoria del proceso" in control_page
             status,diagnostics,_=request(anon,base+"/Admin/Control?handler=Diagnostics")
@@ -160,7 +165,10 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
                 with saved.open("wb") as target:shutil.copyfileobj(response,target)
             with closing(sqlite3.connect(saved)) as con:assert con.execute("PRAGMA quick_check").fetchone()[0]=="ok"
             assert request(anon,base+"/Admin/Control?handler=Backup&name=..%2Ftest.db")[0]==404
-            assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true"})[0]==400
+            bad_status,bad_page,bad_headers=request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true"})
+            assert bad_status==400 and "Solicitud no válida (400)" in bad_page and "no-store" in bad_headers["Cache-Control"]
+            assert 'href="/Fifp"' in bad_page
+            assert request(anon,base+"/Fifp")[0]==200
             assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true","__RequestVerificationToken":token(control_page)})[0]==302
             assert request(client(),base+"/Fifp")[0]==503
             assert request(client(),base+"/Lab?handler=Start",configuration)[0]==503
@@ -173,6 +181,7 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             assert request(anon,base+"/?handler=Initialize",{"region":"ALO","gender":"F","year":"2026","seed":"2026"})[0]==400
             status,page,_=request(anon,base+"/?region=ALO")
             assert status==200 and "Inicializar Alola" in page
+            assert re.search(r'/style\.css\?v=[^"]+',page), "CSS sin versión"
             status,_,_=request(anon,base+"/?handler=Initialize",{"region":"ALO","gender":"F","year":"2026","seed":"2026","__RequestVerificationToken":token(page)})
             assert status==302
             with closing(sqlite3.connect(db)) as con:

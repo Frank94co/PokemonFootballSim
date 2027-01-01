@@ -151,6 +151,26 @@ app.Use(async (ctx,next)=>
     ctx.Response.Headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()";
     await next();
 });
+// Empty 400 responses (including rejected antiforgery tokens) get a safe
+// recovery page. Never retry the original POST or relax the security check.
+// A rejection before ASP.NET's pipeline (proxy or Kestrel) is not handled here.
+app.UseStatusCodePages(async status=>
+{
+    var ctx=status.HttpContext;
+    if(ctx.Response.StatusCode!=400)return;
+    ctx.Response.Headers["Cache-Control"]="no-store";
+    ctx.Response.ContentType="text/html; charset=utf-8";
+    await ctx.Response.WriteAsync("""
+        <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Solicitud no válida · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+        <body><main class="shell"><section class="panel"><h1>Solicitud no válida (400)</h1>
+        <p>La solicitud no pudo validarse. Si tenías una página abierta antes de un cambio de sesión o una actualización, abre de nuevo el formulario.</p>
+        <p>No se volverá a enviar la solicitud automáticamente.</p>
+        <p><a href="/Fifp">Volver a la FIFP</a> · <a href="/Admin/Login">Acceso administrativo</a></p>
+        <p class="muted">Si sucede también al abrir una página nueva, informa al administrador con la hora y la dirección de la página.</p>
+        </section></main></body></html>
+        """);
+});
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();

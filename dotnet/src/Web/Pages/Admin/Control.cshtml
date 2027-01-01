@@ -3,7 +3,7 @@
 @using PokemonFootballSim.Web.Pages
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Centro de control · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+<title>Centro de control · FIFP</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
 <body><partial name="_SiteNav" />
 <main class="shell control-page">
 <div class="heading"><h1>Centro de control</h1><span class="tag @(Model.Maintenance?"playoff":"up")">@(Model.Maintenance?"Mantenimiento":"Consulta habilitada")</span></div>

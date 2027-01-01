@@ -31,6 +31,8 @@ jobs:
       - name: Engine tests
         run: dotnet run --no-build --project tests/Engine.Tests
       - name: Storage and production tests
+        env:
+          PFS_BROWSER_TEST: ${{ matrix.runner == 'ubuntu-24.04' }}
         run: |
           python3 tests/storage-smoke.py
           python3 tests/performance-codec-smoke.py

@@ -95,3 +95,36 @@ header .site-head{display:block;padding-block:12px}
 .danger-zone{border:1px solid #e4baba;border-radius:8px;padding:8px 12px;color:#832333;background:#fff7f7}
 .danger-button{background:#a32635;color:white}
 @media(max-width:600px){.game-copy-actions form,.game-backup .filters label,.danger-zone .filters label{flex:1 1 100%}.game-copy-actions button,.game-backup button,.danger-zone button{width:100%}}
+
+/* Mobile form layout: labels and native controls must shrink within their column.
+   No horizontal clipping: wide tables retain their own scroll container. */
+.shell,.panel,.filters,.season-actions,.game-copy-actions,.game-backup,.heading>*{min-width:0}
+.panel,.game-backup,.notice{overflow-wrap:anywhere}
+.filters>label,.season-actions>label{flex:1 1 150px;min-width:0;max-width:100%}
+label{min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+label>input:not([type=checkbox]):not([type=radio]):not([type=hidden]),label>select,label>textarea{
+ width:100%;min-width:0;max-width:100%;box-sizing:border-box
+}
+.filters>button,.season-actions>form,.game-copy-actions>form{min-width:0;max-width:100%}
+button{white-space:normal;overflow-wrap:anywhere}
+.table-scroll{min-width:0;max-width:100%;overflow-x:auto}
+@media(max-width:650px){
+ .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px}
+ .filters>label{width:100%;min-width:0}
+ .filters>button,.filters>input:not([type=hidden]),.filters>p,.filters>div{grid-column:1/-1}
+ .season-actions>form{flex:1 1 100%;width:100%}
+ .season-actions>form>button{width:100%}
+ .season-actions>label{flex:1 1 100%}
+ label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{font-size:1rem;min-height:44px}
+ .match{grid-template-columns:minmax(0,1fr) minmax(54px,auto) minmax(0,1fr)}
+ .match>span,.match>div{min-width:0;overflow-wrap:anywhere}
+ .management-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+}
+@media(max-width:480px){
+ .filters{grid-template-columns:minmax(0,1fr)}
+ .shell{padding-inline:12px}
+ .panel{padding:14px}
+ .panel .panel{padding:12px}
+ h1{font-size:clamp(1.35rem,6.2vw,1.7rem);overflow-wrap:anywhere}
+ .filters button{min-height:44px}
+}

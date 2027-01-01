@@ -1,6 +1,6 @@
 @page
 @model CareerModel
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trayectoria · FIFP</title><link rel="stylesheet" href="/style.css"></head><body style="--accent:@Model.Color"><partial name="_SiteNav" /><main class="shell">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trayectoria · FIFP</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head><body style="--accent:@Model.Color"><partial name="_SiteNav" /><main class="shell">
 <partial name="_CourseNav" model="Model.CourseId" />
 <a asp-page="/Index" asp-route-course="@Model.CourseId">← Volver al curso</a>
 @if(Model.Player is {} player){

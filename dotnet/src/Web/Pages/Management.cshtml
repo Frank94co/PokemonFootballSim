@@ -6,7 +6,7 @@
     string StatusClass(string status)=>status=="Solvente"?"up":status=="Intervenido"?"down":"playoff";
 }
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestión de clubes · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestión de clubes · FIFP</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
 <body class="management-page" style="--accent:@(Catalog.Federations.FirstOrDefault(f=>f.Code==Model.Region)?.Color ?? "#174a7c")"><partial name="_SiteNav" />
 <main class="shell">
 <h1>Gestión de clubes</h1>

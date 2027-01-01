@@ -1,7 +1,7 @@
 @page
 @model PokemonFootballSim.Web.Pages.Admin.GamesModel
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partidas · FIFP</title><link rel="stylesheet" href="/style.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partidas · FIFP</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
 <body>@if(Model.TransitionTarget is null){<partial name="_SiteNav" />}else{<header><div class="shell"><span class="brand">FIFP <span>Football Simulator</span></span></div></header>}
 <main class="shell control-page">
 @if(Model.TransitionTarget is {} target){

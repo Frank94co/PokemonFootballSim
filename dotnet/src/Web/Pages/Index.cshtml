@@ -2,7 +2,7 @@
 @model IndexModel
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@(Model.Federation?.Name ?? "FIFP") | Football Simulator</title><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@(Model.Federation?.Name ?? "FIFP") | Football Simulator</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
 <body style="--accent:@(Model.Federation?.Color ?? "#174a7c")">
 <partial name="_SiteNav" />
 <main class="shell">
