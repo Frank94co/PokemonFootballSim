@@ -23,12 +23,30 @@
 }
 @if(Model.Editions.Count>0){
 <section class="panel">
-<form method="get" class="filters"><label>Edición archivada<select name="id" onchange="this.form.submit()">@foreach(var e in Model.Editions){<option value="@e.Id" selected="@(e.Id==Model.EditionId)">@FifpModel.KindName(e.Kind) · @e.Gender · @e.Year</option>}</select></label><button>Consultar</button></form>
+@if(Model.Selection is {} selection){
+<form method="get" class="filters" aria-label="Consultar competición internacional">
+<label>Modalidad<select name="scope" onchange="this.form.elements.tournament.value='';this.form.elements.year.value='';this.form.submit()">
+<option value="clubs" selected="@(selection.Scope=="clubs")">Clubes</option>
+<option value="national" selected="@(selection.Scope=="national")">Selecciones</option>
+</select></label>
+<label>Rama<select name="gender" onchange="this.form.elements.year.value='';this.form.submit()">
+@foreach(var branch in Enum.GetValues<Gender>()){<option value="@branch" selected="@(selection.Gender==branch)">@(branch==Gender.M?"Masculina":"Femenina")</option>}
+</select></label>
+<label>Competición<select name="tournament" onchange="this.form.elements.year.value='';this.form.submit()">
+@foreach(var key in selection.Competitions){<option value="@key" selected="@(selection.Competition==key)">@InternationalEngine.Label(key)</option>}
+</select></label>
+<label>Temporada<select name="year" onchange="this.form.submit()">
+@if(selection.Years.Length==0){<option value="">Sin ediciones</option>}
+@foreach(var season in selection.Years){<option value="@season" selected="@(selection.Edition?.Year==season)">@season</option>}
+</select></label>
+<button>Consultar</button>
+</form>
+}
+@if(Model.SelectionNotice is not null){<p class="notice">@Model.SelectionNotice</p>}
 @if(Model.Edition is {} edition&&Model.Tournament is {} t){
 <div class="heading"><h2>@FifpModel.KindName(edition.Kind) · @edition.Year · @(edition.Gender==Gender.M?"Masculina":"Femenina")</h2></div>
-<nav class="regions" aria-label="Torneos">@foreach(var k in edition.Tournaments.Keys){<a class="@(k==t.Key?"active-region":"")" asp-route-id="@Model.EditionId" asp-route-tournament="@k">@InternationalEngine.Label(k)</a>}</nav>
 <p><a asp-page="/Statistics" asp-route-edition="@Model.EditionId" asp-route-tournament="@t.Key">Estadísticas del torneo →</a></p>
-<div class="heading"><h3>@InternationalEngine.Label(t.Key)</h3><div class="status">Campeón: @Model.Teams[t.Champion].Name</div></div>
+<div class="heading"><h3>@InternationalEngine.Label(t.Key)</h3>@if(Model.Teams.TryGetValue(t.Champion,out var champion)){<div class="status">Campeón: @champion.Name</div>}</div>
 @if(t.Groups.Count>0){
 <form method="get" class="filters"><input type="hidden" name="id" value="@Model.EditionId"><input type="hidden" name="tournament" value="@t.Key"><label>Fase<select name="stage" onchange="this.form.submit()">@foreach(var s in t.Matches.Select(m=>m.Stage).Distinct()){<option value="@s" selected="@(Model.Stage==s)">@s</option>}</select></label><label>Grupo<select name="group" onchange="this.form.submit()">@foreach(var g in t.Groups.Keys){<option value="@g" selected="@(Model.Group==g)">@g</option>}</select></label><button>Ver</button></form>
 @if(Model.Stage=="Grupos"&&t.Tables.TryGetValue(Model.Group,out var table)){
@@ -67,5 +85,5 @@
 @{int rank=0;}@foreach(var (region,coef) in ed.Coefficients.OrderByDescending(x=>x.Value)){<tr><td>@(++rank)</td><td>@FifpModel.RegionName(region)</td><td>@coef.ToString("0.000")</td>@foreach(var k in InternationalEngine.Keys(ed.Gender)){<td>@ed.Slots[region][k]</td>}<td>@ed.Contribution[region].ToString("0.000")</td></tr>}
 </tbody></table></div><p class="muted">Ventana móvil de cinco campañas; la tabla refleja las plazas de esta edición después de reasignar vacantes.</p></section>}
 }
-<section class="panel"><h2>Cursos domésticos disponibles</h2><div class="table-scroll"><table><thead><tr><th>Federación</th><th>Rama</th><th>Año</th><th>Estado</th></tr></thead><tbody>@foreach(var c in Model.Domestic.OrderByDescending(c=>c.Year).ThenBy(c=>c.Region)){<tr><td><a asp-page="/Index" asp-route-course="@c.Id">@FifpModel.RegionName(c.Region)</a></td><td>@c.Gender</td><td>@c.Year</td><td>@(c.Status==CourseStatus.Completed?"Finalizado":"Pendiente")</td></tr>}</tbody></table></div></section>
+<details class="panel"><summary>Cursos domésticos de referencia · @Model.DomesticReferenceYear</summary><div class="table-scroll"><table><thead><tr><th>Federación</th><th>Rama</th><th>Año</th><th>Estado</th></tr></thead><tbody>@foreach(var c in Model.DomesticReference){<tr><td><a asp-page="/Index" asp-route-course="@c.Id">@FifpModel.RegionName(c.Region)</a></td><td>@c.Gender</td><td>@c.Year</td><td>@(c.Status==CourseStatus.Completed?"Finalizado":"Pendiente")</td></tr>}</tbody></table></div></details>
 </main></body></html>

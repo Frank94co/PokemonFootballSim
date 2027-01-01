@@ -145,16 +145,22 @@ public sealed class CourseService(Catalog catalog, ICourseStore store)
         var squads=course.Players.GroupBy(p=>p.TeamId).ToDictionary(g=>g.Key,g=>(IReadOnlyList<Player>)g.ToArray());
         var table=course.Table.ToDictionary(t=>t.TeamId,StringComparer.Ordinal);
         var states=new Dictionary<(int Division,string Group),CompetitionMatchState>();
+        // A late cup round must not deserialize the entire league history.
+        // Take a snapshot of previously played fixtures and restore a ledger
+        // only when the next match actually needs that competition.
+        var archivedByCompetition=course.Fixtures.Where(f=>f.Played)
+            .ToLookup(f=>(f.Division,f.Group));
         CompetitionMatchState State(Fixture f)
         {
             var key=(f.Division,f.Group);
             if(!states.TryGetValue(key,out var state))
+            {
                 states[key]=state=new(DisciplinePolicy.Domestic(course.Region,f.Division,f.Group));
+                foreach(var previousMatch in archivedByCompetition[key].OrderBy(m=>m.Sequence))
+                    if(SportArchive.Read(previousMatch.ReportJson) is {} archived)state.Record(archived);
+            }
             return state;
         }
-        // Normally a course is atomic; imported/resumed matches can already exist.
-        foreach(var f in course.Fixtures.Where(f=>f.Played).OrderBy(f=>f.Sequence))
-            if(SportArchive.Read(f.ReportJson) is {} archived)State(f).Record(archived);
         // Matchdays are sporting rounds, not invented civil dates. All divisions
         // advance together; the cup phase follows the league phase.
         var league=course.Fixtures.Where(x=>x.Stage=="Liga"&&!x.Played).OrderBy(x=>x.Sequence).ToArray();

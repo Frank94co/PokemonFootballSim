@@ -46,6 +46,10 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
     public int Division { get; private set; }
     public string Group { get; private set; } = "";
     public int Day { get; private set; }
+    public int? LatestPlayedDay {get;private set;}
+    public bool HistoricalDay {get;private set;}
+    public bool FutureDay=>Division>0&&Day>(LatestPlayedDay??0);
+    public string? HistoricalNotice {get;private set;}
     public int Revision {get;private set;}
     public int LeaguePlayed {get;private set;}
     public int LeagueTotal {get;private set;}
@@ -149,12 +153,16 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
         Selected=RegionalCourseSelector.Select(Courses,federation.Code,course,gender,year);
         if (Selected is null) return;
         var id = Selected.Id;
-        Revision=await db.Courses.Where(c=>c.Id==id).Select(c=>c.Revision).SingleAsync(ct);
-        var league=db.Fixtures.AsNoTracking().Where(f=>f.CourseId==id&&f.Stage=="Liga"&&f.Division>0);
-        LeagueTotal=await league.CountAsync(ct);
-        LeaguePlayed=await league.CountAsync(f=>f.HomeGoals!=null&&f.AwayGoals!=null,ct);
-        NextLeagueDay=await league.Where(f=>f.HomeGoals==null||f.AwayGoals==null).Select(f=>(int?)f.Matchday).MinAsync(ct);
-        CupPlayed=await db.Fixtures.CountAsync(f=>f.CourseId==id&&f.Division==0&&f.HomeGoals!=null&&f.AwayGoals!=null,ct);
+        if(Selected.Status!=CourseStatus.Completed)
+        {
+            Revision=await db.Courses.Where(c=>c.Id==id).Select(c=>c.Revision).SingleAsync(ct);
+            var league=db.Fixtures.AsNoTracking().Where(f=>f.CourseId==id&&f.Stage=="Liga"&&f.Division>0);
+            var progress=await league.GroupBy(f=>f.CourseId).Select(g=>new{
+                Total=g.Count(),Played=g.Count(f=>f.HomeGoals!=null&&f.AwayGoals!=null),
+                Next=g.Min(f=>f.HomeGoals==null||f.AwayGoals==null?(int?)f.Matchday:null)}).SingleOrDefaultAsync(ct);
+            LeagueTotal=progress?.Total??0;LeaguePlayed=progress?.Played??0;NextLeagueDay=progress?.Next;
+            CupPlayed=await db.Fixtures.CountAsync(f=>f.CourseId==id&&f.Division==0&&f.HomeGoals!=null&&f.AwayGoals!=null,ct);
+        }
         Teams = await db.Teams.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct);
         Club = Teams.ToDictionary(x=>x.TeamId);
         if(Selected.Region=="JHT"&&Selected.Gender==Gender.M){try{ReformPhase=JohtoRules.Phase(Teams);}catch(InvalidOperationException) when(Selected.ArchiveOnly){}}
@@ -169,50 +177,76 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
         var playedPlayoffs=await db.Fixtures.AsNoTracking().Where(x=>x.CourseId==id&&x.Division==-1)
             .Select(x=>new Fixture{CourseId=x.CourseId,Sequence=x.Sequence,Division=x.Division,Group=x.Group,Matchday=x.Matchday,Stage=x.Stage,HomeId=x.HomeId,AwayId=x.AwayId}).ToListAsync(ct);
         PlayoffCount=playedPlayoffs.Count;
-        var snapshot=new Course{Id=id,Region=Selected.Region,Gender=Selected.Gender,Year=Selected.Year,Seed=Selected.Seed,Status=Selected.Status,Teams=Teams,
-            Table=await db.Standings.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct)};
-        snapshot.Fixtures=await QualificationFixtures([id],ct);
-        IReadOnlyDictionary<string,int>? projected=Successor is null?null:Destinations;
-        IReadOnlyList<Fixture> displayPlayoffs=playedPlayoffs;
-        bool provisional=false;
-        HashSet<string>? uncertain=null;
-        if(SiteAccess.IsAdmin(User)&&!Selected.ArchiveOnly&&Successor is null&&playedPlayoffs.Count==0&&Selected.Status==CourseStatus.Completed)
-        {
-            try
-            {
-                var plan=TableConventions.Project(snapshot,catalog,ct);
-                projected=plan.Destinations;uncertain=plan.Uncertain;
-                displayPlayoffs=plan.Playoffs;provisional=true;
-                PendingPlayoffs=plan.Playoffs.GroupBy(f=>f.Stage.Split(" · ")[0])
-                    .ToDictionary(g=>g.Key,g=>g.SelectMany(f=>new[]{f.HomeId,f.AwayId}).Distinct().ToList());
-                PendingPlayoffCount=PendingPlayoffs.Values.SelectMany(x=>x).Distinct().Count();
-                DomesticNotice="Previsión reglamentaria: los playoffs y los ajustes por filiales se confirman al preparar el curso siguiente.";
-            }
-            catch(InvalidOperationException){DomesticNotice="No se pudo calcular la previsión de movimientos de este curso. Los resultados guardados no se modificaron.";}
-        }
-        else if(Selected.ArchiveOnly)DomesticNotice="Curso histórico importado: solo se muestran los movimientos conservados en el historial.";
-        else if(Selected.Status==CourseStatus.Completed&&Successor is null&&playedPlayoffs.Count==0&&!SiteAccess.IsAdmin(User))DomesticNotice="La previsión de movimientos se confirma al preparar el siguiente curso.";
-        else if(Selected.Status!=CourseStatus.Completed)DomesticNotice="Las zonas se calculan al finalizar la liga. Todavía no hay posiciones deportivas confirmadas.";
-        Marks=TableConventions.Domestic(snapshot,projected,displayPlayoffs,provisional,uncertain);
-        if(Selected.Status==CourseStatus.Completed && (division is null || division>0))await AddInternational(snapshot,ct);
         Divisions = Teams.Select(x=>x.Division).Distinct().Order().ToArray();
         if(await db.Fixtures.AnyAsync(x=>x.CourseId==id&&x.Division==0,ct))Divisions=[..Divisions,0];
         if(playedPlayoffs.Count>0)Divisions=[..Divisions,-1];
         Division = division.HasValue && Divisions.Contains(division.Value)?division.Value:Divisions[0];
         Groups = Division<=0?await db.Fixtures.Where(x=>x.CourseId==id&&x.Division==Division).Select(x=>x.Group).Distinct().Order().ToArrayAsync(ct):Teams.Where(x=>x.Division==Division).Select(x=>x.Group).Distinct().OrderBy(g=>int.TryParse(g,out int n)?n:0).ThenBy(g=>g).ToArray();
         Group = group is not null&&Groups.Contains(group)?group:Groups[0];
-        Table = await db.Standings.AsNoTracking().Where(x=>x.CourseId==id&&x.Division==Division&&x.Group==Group)
-            .OrderBy(x=>x.Rank).ThenBy(x=>x.TeamId).ToListAsync(ct);
         var matches=db.Fixtures.AsNoTracking().Where(x=>x.CourseId==id&&x.Division==Division&&x.Group==Group);
-        Days=await matches.Select(x=>x.Matchday).Distinct().Order().ToArrayAsync(ct);
+        // A single small round summary provides both navigation and the latest score.
+        var rounds=await matches.GroupBy(f=>f.Matchday).Select(g=>new{
+            Day=g.Key,Played=g.Count(f=>f.HomeGoals!=null&&f.AwayGoals!=null)}).OrderBy(r=>r.Day).ToListAsync(ct);
+        Days=rounds.Select(r=>r.Day).ToArray();
+        LatestPlayedDay=rounds.Where(r=>r.Played>0).Select(r=>(int?)r.Day).LastOrDefault();
         if(Division<=0)
         {
             var labels=await matches.Select(x=>new{x.Matchday,x.Stage}).Distinct().ToListAsync(ct);
             DayLabels=labels.GroupBy(x=>x.Matchday).ToDictionary(g=>g.Key,g=>g.OrderBy(x=>x.Stage).First().Stage.Replace(" · Ida",""));
         }
         if(Division==-1){Days=[0,..Days];DayLabels[0]="Todos los playoffs";}
-        int? latestDay=Selected.Status==CourseStatus.Ready?await matches.Where(f=>f.HomeGoals!=null&&f.AwayGoals!=null).Select(f=>(int?)f.Matchday).MaxAsync(ct):null;
-        Day=day.HasValue&&Days.Contains(day.Value)?day.Value:latestDay??Days.FirstOrDefault();
+        Day=day.HasValue&&Days.Contains(day.Value)?day.Value:Division>0?LatestPlayedDay??Days.FirstOrDefault():Division==-1?0:LatestPlayedDay??Days.FirstOrDefault();
+        HistoricalDay=Division>0&&LatestPlayedDay.HasValue&&Day<LatestPlayedDay.Value;
+        if(Division>0)
+        {
+            var groupRows=await db.Standings.AsNoTracking().Where(x=>x.CourseId==id&&x.Division==Division&&x.Group==Group)
+                .OrderBy(x=>x.Rank).ThenBy(x=>x.TeamId).ToListAsync(ct);
+            if(HistoricalDay)
+            {
+                // At most the selected group's scores; no historical report blobs.
+                var scores=await matches.Where(f=>f.Stage=="Liga"&&f.HomeGoals!=null&&f.AwayGoals!=null)
+                    .Select(f=>new Fixture{Division=f.Division,Group=f.Group,Matchday=f.Matchday,Stage=f.Stage,
+                        HomeId=f.HomeId,AwayId=f.AwayId,HomeGoals=f.HomeGoals,AwayGoals=f.AwayGoals}).ToListAsync(ct);
+                Table=LeagueTable.AtMatchday(groupRows,scores,Day).ToList();
+                var check=LeagueTable.AtMatchday(groupRows,scores,int.MaxValue).ToDictionary(r=>r.TeamId);
+                if(groupRows.Any(r=>!check.TryGetValue(r.TeamId,out var q)||q.Played!=r.Played||q.Points!=r.Points||q.GoalsFor!=r.GoalsFor||q.GoalsAgainst!=r.GoalsAgainst))
+                    HistoricalNotice="Reconstrucción con los marcadores conservados. El archivo no reproduce exactamente la tabla oficial actual (pueden faltar partidos o ajustes de puntos).";
+                DomesticNotice="Clasificación al cierre de la jornada seleccionada. No se muestran los movimientos ni las plazas confirmados después.";
+                Marks=TableConventions.Domestic(new Course{Id=id,Region=Selected.Region,Gender=Selected.Gender,Teams=Teams,Table=Table},null,[],true);
+            }
+            else
+            {
+                Table=groupRows;
+                var snapshot=new Course{Id=id,Region=Selected.Region,Gender=Selected.Gender,Year=Selected.Year,Seed=Selected.Seed,Status=Selected.Status,Teams=Teams,
+                    Table=(SiteAccess.IsAdmin(User)&&Selected.Status==CourseStatus.Completed&&Successor is null&&!Selected.ArchiveOnly&&playedPlayoffs.Count==0)
+                        ?await db.Standings.AsNoTracking().Where(x=>x.CourseId==id).ToListAsync(ct)
+                        :groupRows};
+                if(Selected.Status==CourseStatus.Completed)snapshot.Fixtures=await QualificationFixtures([id],ct);
+                IReadOnlyDictionary<string,int>? projected=Successor is null?null:Destinations;
+                IReadOnlyList<Fixture> displayPlayoffs=playedPlayoffs;
+                bool provisional=false;
+                HashSet<string>? uncertain=null;
+                if(SiteAccess.IsAdmin(User)&&!Selected.ArchiveOnly&&Successor is null&&playedPlayoffs.Count==0&&Selected.Status==CourseStatus.Completed)
+                {
+                    try
+                    {
+                        var plan=TableConventions.Project(snapshot,catalog,ct);
+                        projected=plan.Destinations;uncertain=plan.Uncertain;
+                        displayPlayoffs=plan.Playoffs;provisional=true;
+                        PendingPlayoffs=plan.Playoffs.GroupBy(f=>f.Stage.Split(" · ")[0])
+                            .ToDictionary(g=>g.Key,g=>g.SelectMany(f=>new[]{f.HomeId,f.AwayId}).Distinct().ToList());
+                        PendingPlayoffCount=PendingPlayoffs.Values.SelectMany(x=>x).Distinct().Count();
+                        DomesticNotice="Previsión reglamentaria: los playoffs y los ajustes por filiales se confirman al preparar el curso siguiente.";
+                    }
+                    catch(InvalidOperationException){DomesticNotice="No se pudo calcular la previsión de movimientos de este curso. Los resultados guardados no se modificaron.";}
+                }
+                else if(Selected.ArchiveOnly)DomesticNotice="Curso histórico importado: solo se muestran los movimientos conservados en el historial.";
+                else if(Selected.Status==CourseStatus.Completed&&Successor is null&&playedPlayoffs.Count==0&&!SiteAccess.IsAdmin(User))DomesticNotice="La previsión de movimientos se confirma al preparar el siguiente curso.";
+                else if(Selected.Status!=CourseStatus.Completed)DomesticNotice="Las zonas se calculan al finalizar la liga. Todavía no hay posiciones deportivas confirmadas.";
+                Marks=TableConventions.Domestic(snapshot,projected,displayPlayoffs,provisional,uncertain);
+                if(Selected.Status==CourseStatus.Completed)await AddInternational(snapshot,ct);
+            }
+        }
         Fixtures=await matches.Where(x=>(Division==-1&&Day==0)||x.Matchday==Day).OrderBy(x=>x.Sequence).Select(x=>new Fixture{CourseId=x.CourseId,Sequence=x.Sequence,Division=x.Division,Group=x.Group,Matchday=x.Matchday,Stage=x.Stage,HomeId=x.HomeId,AwayId=x.AwayId,HomeGoals=x.HomeGoals,AwayGoals=x.AwayGoals,HomePenalties=x.HomePenalties,AwayPenalties=x.AwayPenalties}).ToListAsync(ct);
 
     }
@@ -239,6 +273,9 @@ public sealed partial class IndexModel(FootballDb db, CourseService service, ICo
             if(snapshot.ArchiveOnly||Selected?.ArchiveOnly==true){InternationalNotice="Historial Python: no se proyectan plazas nuevas sin una edición archivada.";return;}
             try
             {
+                // Only the projection (not an already archived FIFP edition) needs other groups.
+                if(snapshot.Table.Count(r=>r.Division==1)!=snapshot.Teams.Count(t=>t.Division==1))
+                    snapshot.Table=await db.Standings.AsNoTracking().Where(r=>r.CourseId==snapshot.Id&&r.Division==1).ToListAsync(ct);
                 var domestic=new Dictionary<string,DomesticQualification>{{snapshot.Region,FifpService.Qualification(snapshot,projection:true)}};
                 var others=AllCourses.Where(c=>c.Id!=snapshot.Id&&c.Gender==snapshot.Gender&&c.Year==snapshot.Year&&c.Status==CourseStatus.Completed&&!c.ArchiveOnly).ToArray();
                 var ids=others.Select(c=>c.Id).ToArray();

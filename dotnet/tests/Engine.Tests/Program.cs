@@ -24,6 +24,30 @@ Check(RegionalCourseSelector.Select(selectSet,"JHT",selectM.Id,null,null)==selec
 Check(RegionalCourseSelector.Select(selectSet,"JHT",selectOther.Id,Gender.M,null)==selectM,"Selector no cruza regiones");
 Check(RegionalCourseSelector.Select(selectSet,"HON",null,Gender.M,null) is null,"Selector región sin cursos");
 
+// Beta 0.9: snapshots never use later standings or split memberships.
+var historicalRows=new[]{new Standing{TeamId="a",Division=3,Group="1",Split="B",Played=38,Points=99},
+    new Standing{TeamId="b",Division=3,Group="1",Split="A",Played=38,Points=99}};
+Fixture HistoricalGame(int day,int h,int a,string stage="Liga")=>new(){Division=3,Group="1",Stage=stage,Matchday=day,HomeId="a",AwayId="b",HomeGoals=h,AwayGoals=a};
+var historicalScores=new[]{HistoricalGame(1,2,0),HistoricalGame(2,0,4),HistoricalGame(33,1,0),HistoricalGame(34,9,0),HistoricalGame(1,8,0,"Copa")};
+var j1=LeagueTable.AtMatchday(historicalRows,historicalScores,1);
+Check(j1[0].TeamId=="a"&&j1[0].Points==3&&j1[0].Played==1&&j1.All(r=>r.Split is null),"Jornada histórica sin resultados futuros ni split anticipado");
+var j2=LeagueTable.AtMatchday(historicalRows,historicalScores,2);
+Check(j2[0].TeamId=="b"&&j2[0].GoalDifference==2&&j2[0].Played==2,"Clasificación histórica por diferencia de gol");
+var j33=LeagueTable.AtMatchday(historicalRows,historicalScores,33);
+Check(j33[0].TeamId=="b"&&j33[0].Split=="A"&&j33[1].Points==6,"Split en J33");
+Check(historicalRows.All(r=>r.Points==99&&r.Played==38),"Reconstrucción no modifica la tabla guardada");
+var clubsM=new FifpSummary(Guid.NewGuid(),"clubs",Gender.M,2027,1);
+var clubsF=new FifpSummary(Guid.NewGuid(),"clubs",Gender.F,2026,1);
+var worldF=new FifpSummary(Guid.NewGuid(),"worldcup",Gender.F,2025,1);
+var nationsF=new FifpSummary(Guid.NewGuid(),"nations",Gender.F,2027,1);
+FifpSummary[] fifpNav=[clubsM,clubsF,worldF,nationsF];
+Check(FifpNavigation.Select(fifpNav,null,"national",Gender.F,"WC",2025).Edition==worldF,"FIFP mundial femenino por filtros");
+Check(FifpNavigation.Select(fifpNav,null,"national",Gender.F,"WC",2027).Years.SequenceEqual(new[]{2025}),"FIFP filtra años por competición");
+Check(FifpNavigation.Select(fifpNav,null,"clubs",Gender.F,"CO",2027).Competition=="CL","FIFP no muestra Conference femenina");
+Check(FifpNavigation.Select(fifpNav,nationsF.Id,"clubs",Gender.M,"CL",2025).Edition==nationsF,"FIFP enlace directo antiguo");
+Check(FifpNavigation.Select(fifpNav,null,"national",Gender.M,"WC",2025).Edition is null,"FIFP combinación sin archivos");
+Console.WriteLine("Clasificaciones por jornada y navegación FIFP: OK.");
+
 // Alpha 9: the archive counts only recorded evidence. Substitution and goal
 // for the same player never count as two appearances; shootouts and own goals
 // cannot increase an individual's goal total.

@@ -324,6 +324,29 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
                 actual=con.execute("SELECT TeamId,Points,Played FROM Standings WHERE CourseId=? AND Division=1 AND Played>0 ORDER BY Points DESC,TeamId",(cid,)).fetchall()
                 assert count>0 and len(actual)>1
                 assert con.execute("SELECT Sequence,HomeGoals,AwayGoals,ReportJson FROM Fixtures WHERE CourseId=? AND Matchday=1 AND Division>0 ORDER BY Sequence",(cid,)).fetchall()==published
+            # A past matchday must show the score-derived standings, not the final table.
+            with closing(sqlite3.connect(db)) as con:
+                early=con.execute("SELECT HomeId,AwayId,HomeGoals,AwayGoals FROM Fixtures WHERE CourseId=? AND Division=1 AND Matchday=1",(cid,)).fetchall()
+                lastday=con.execute("SELECT MAX(Matchday) FROM Fixtures WHERE CourseId=? AND Division=1",(cid,)).fetchone()[0]
+                saved=con.execute("SELECT TeamId,Points,Played FROM Standings WHERE CourseId=? ORDER BY TeamId",(cid,)).fetchall()
+            expected={tid:[0,0] for tid,_,_ in saved}
+            for h,a,hg,ag in early:
+                expected[h][0]+=3 if hg>ag else 1 if hg==ag else 0
+                expected[a][0]+=3 if ag>hg else 1 if hg==ag else 0
+                expected[h][1]+=1;expected[a][1]+=1
+            def league(day=None):
+                route=base+"/?"+urllib.parse.urlencode({"course":cid,**({"day":day} if day else {})})
+                status,page,_=request(client(),route)
+                assert status==200,(status,log.read_text(errors="replace")[-3500:])
+                rows={html.unescape(tid):(int(pts),int(pj)) for tid,pts,pj in re.findall(r'data-standing-club="([^"]+)" data-points="(\d+)" data-played="(\d+)"',page)}
+                return html.unescape(page),rows
+            page,early_rows=league(1)
+            assert early_rows=={k:tuple(v) for k,v in expected.items()} and "Clasificación tras la jornada 1" in page
+            assert "mark-CL" not in page and "mark-down" not in page
+            page,final_rows=league()
+            assert final_rows=={tid:(pts,pj) for tid,pts,pj in saved} and f"Clasificación actual · jornada {lastday}" in page
+            with closing(sqlite3.connect(db)) as con:
+                assert con.execute("SELECT TeamId,Points,Played FROM Standings WHERE CourseId=? ORDER BY TeamId",(cid,)).fetchall()==saved
             def archive(**kwargs):
                 return request(client(),base+"/?"+urllib.parse.urlencode({"handler":"Archive",**kwargs}))
             status,body,_=archive(federation="ALO",gender="F",division=1)
@@ -389,9 +412,39 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
                 con.execute("INSERT INTO FifpEditions(Id,Kind,Gender,Year,Seed,Payload) VALUES(?,?,?,?,?,?)",(cid2,"clubs",1,2027,2026,json.dumps(payload)))
                 con.commit()
             assert 'data-club-international="CL"' in profile("/ClubHistory",club=tid,view="international")
+            # The synthetic archive above has deliberately incomplete coefficient
+            # metadata. Prepare complete navigation fixtures without inventing real editions.
+            payload["Gender"]=1;payload["Year"]=2027;payload["Kind"]="clubs"
+            payload["Coefficients"]={};payload["Contribution"]={};payload["Slots"]={}
+            payload["Tournaments"]["IL"]=json.loads(json.dumps(payload["Tournaments"]["CL"]))
+            payload["Tournaments"]["IL"]["Key"]="IL"
+            national=json.loads(json.dumps(payload));national["Kind"]="worldcup";national["Year"]=2025
+            national["Tournaments"]={"WC":national["Tournaments"]["CL"]};national["Tournaments"]["WC"]["Key"]="WC"
+            nl=json.loads(json.dumps(national));nl["Kind"]="nations";nl["Year"]=2027
+            nl["Tournaments"]={"NL":nl["Tournaments"]["WC"]};nl["Tournaments"]["NL"]["Key"]="NL"
+            nid=str(uuid.uuid4()).upper()
+            with closing(sqlite3.connect(db)) as con:
+                con.execute("UPDATE FifpEditions SET Payload=? WHERE Id=?",(json.dumps(payload),cid2))
+                con.execute("UPDATE FifpEditions SET Payload=?, Year=2025 WHERE Id=?",(json.dumps(national),eid))
+                con.execute("INSERT INTO FifpEditions(Id,Kind,Gender,Year,Seed,Payload) VALUES(?,?,?,?,?,?)",(nid,"nations",1,2027,2026,json.dumps(nl)))
+                con.commit()
+            def fifp(**kwargs):
+                status,page,_=request(client(),base+"/Fifp?"+urllib.parse.urlencode(kwargs))
+                assert status==200,(status,log.read_text(errors="replace")[-3500:])
+                return html.unescape(page)
+            wc=fifp(scope="national",gender="F",tournament="WC",year=2025)
+            assert all(f'name="{name}"' in wc for name in ("scope","gender","tournament","year"))
+            assert "Mundial · 2025 · Femenina" in wc and 'name="id" onchange' not in wc
+            assert "Liga de Naciones · 2027 · Femenina" in fifp(id=nid,tournament="NL")
+            assert "International League" in fifp(scope="clubs",gender="F",tournament="IL",year=2027)
+            assert "no consta en la edición 2027" in fifp(scope="clubs",gender="F",tournament="SC",year=2027)
+            assert "No hay ediciones archivadas" in fifp(scope="national",gender="M",tournament="WC",year=2025)
+            if os.environ.get("PFS_BROWSER_TEST")=="true":
+                fixture=folder/"fifp-filters-rendered.html";fixture.write_text(wc,encoding="utf-8")
+                subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css")],check=True)
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("SELECT COUNT(*) FROM Courses").fetchone()[0]==1
-                con.execute("DELETE FROM FifpEditions WHERE Id IN (?,?)",(eid,cid2))
+                con.execute("DELETE FROM FifpEditions WHERE Id IN (?,?,?)",(eid,cid2,nid))
                 con.commit()
             _,control_page,_=request(anon,base+"/Admin/Control")
             assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true","__RequestVerificationToken":token(control_page)})[0]==302

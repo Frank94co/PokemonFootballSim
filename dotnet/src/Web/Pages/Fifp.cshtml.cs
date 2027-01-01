@@ -12,6 +12,10 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
     public IReadOnlyList<FifpSummary> Editions {get;private set;}=[];
     public IReadOnlyList<CourseSummary> Domestic {get;private set;}=[];
     public InternationalEdition? Edition {get;private set;}
+    public FifpSelection? Selection {get;private set;}
+    public string? SelectionNotice {get;private set;}
+    public IEnumerable<CourseSummary> DomesticReference=>Domestic.Where(c=>c.Year==(Selection?.Edition?.Year-1??GlobalYear)).OrderBy(c=>c.Region).ThenBy(c=>c.Gender);
+    public int DomesticReferenceYear=>Selection?.Edition?.Year-1??GlobalYear;
     public Guid EditionId {get;private set;}
     public InternationalTournament? Tournament {get;private set;}
     public string Stage {get;private set;}="";
@@ -23,20 +27,26 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
     public int DefaultYear {get;private set;}=2027;
     public static string KindName(string k)=>k switch{"clubs"=>"Clubes","worldcup"=>"Mundial","nations"=>"Liga de Naciones",_=>k};
     public static string RegionName(string r)=>Catalog.Federations.FirstOrDefault(f=>f.Code==r)?.Name??r;
-    public async Task<IActionResult> OnGetAsync(Guid? id,string? tournament,string? stage,string? group,int? match,string? club,CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(Guid? id,string? scope,Gender? gender,string? tournament,int? year,string? stage,string? group,int? match,string? club,CancellationToken ct)
     {
         Domestic=await domestic.List(ct);
         GlobalYear=Domestic.GroupBy(c=>(c.Region,c.Gender)).Select(g=>g.Max(c=>c.Year)).DefaultIfEmpty(2026).Min();
         DefaultYear=Domestic.Where(c=>c.Status==CourseStatus.Completed).Select(c=>c.Year+1).DefaultIfEmpty(2027).Max();
         Editions=await store.List(ct);
-        var selected=Editions.FirstOrDefault(e=>e.Id==id)??Editions.FirstOrDefault();
-        if(selected is null)return Page();
+        Selection=FifpNavigation.Select(Editions,id,scope,gender,tournament,year);
+        var selected=Selection.Edition;
+        if(selected is null){SelectionNotice="No hay ediciones archivadas para esta competición y rama.";return Page();}
         var archived=await store.Load(selected.Id,ct);
         if(archived is null)return NotFound();
         EditionId=archived.Id;Edition=FifpService.Decode(archived);
-        Tournament=Edition.Tournaments.GetValueOrDefault(tournament??"")??Edition.Tournaments.Values.First();
+        Tournament=Edition.Tournaments.GetValueOrDefault(Selection.Competition);
+        if(Tournament is null)
+        {
+            SelectionNotice=$"{InternationalEngine.Label(Selection.Competition)} no consta en la edición {Edition.Year}. Selecciona otra temporada o competición.";
+            return Page();
+        }
         Teams=Tournament.Entrants.ToDictionary(t=>t.Id);
-        Stage=Tournament.Matches.Any(m=>m.Stage==stage)?stage!:Tournament.Matches[0].Stage;
+        Stage=Tournament.Matches.Any(m=>m.Stage==stage)?stage!:Tournament.Matches.FirstOrDefault()?.Stage??"";
         Group=Tournament.Groups.ContainsKey(group??"")?group!:Tournament.Groups.Keys.FirstOrDefault()??"";
         if(match.HasValue)Match=Tournament.Matches.FirstOrDefault(m=>m.Number==match.Value);
         if(club is not null)Club=Teams.GetValueOrDefault(club);

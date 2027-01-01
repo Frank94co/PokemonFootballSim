@@ -89,28 +89,31 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 </div>
 @if(c.Region=="JHT" && c.Gender==Gender.F){<p class="muted">La pirámide femenina se amplía gradualmente al cierre de las temporadas.</p>}
 
-@if(Model.PlayoffCount>0){
+@if(!Model.HistoricalDay&&Model.PlayoffCount>0){
 <div class="playoff-banner"><div><strong>Playoffs disputados</strong><small>@Model.PlayoffCount partidos · consulta los cruces, marcadores y fichas.</small></div><a class="playoff-link" asp-route-course="@c.Id" asp-route-division="-1" asp-route-day="0">Ver todos los playoffs →</a></div>
-}else if(Model.PendingPlayoffCount>0){
+}else if(!Model.HistoricalDay&&Model.PendingPlayoffCount>0){
 <div class="playoff-banner"><div><strong>Playoffs pendientes</strong><small>@Model.PendingPlayoffCount clubes en la previsión · se disputan al preparar el próximo curso.</small></div>
 <details><summary>Ver aspirantes por eliminatoria</summary>@foreach(var p in Model.PendingPlayoffs){<h4>@p.Key</h4><ul>@foreach(var id in p.Value){<li>@Model.Club[id].Name <span class="tag">D@(Model.Club[id].Division)</span></li>}</ul>}</details></div>
 }
 <form method="get" class="filters"><input type="hidden" name="course" value="@c.Id">
-<label>Competición<select name="division" onchange="this.form.submit()">@foreach(var x in Model.Divisions){<option value="@x" selected="@(x==Model.Division)">@(x==-1?"Playoffs":x==0?"Copa":"División "+x)</option>}</select></label>
-<label>@(Model.Division<=0?"Torneo":"Grupo")<select name="group" onchange="this.form.submit()">@foreach(var x in Model.Groups){<option selected="@(x==Model.Group)">@x</option>}</select></label>
+<label>Competición<select name="division" onchange="this.form.elements.day.value='';this.form.submit()">@foreach(var x in Model.Divisions){<option value="@x" selected="@(x==Model.Division)">@(x==-1?"Playoffs":x==0?"Copa":"División "+x)</option>}</select></label>
+<label>@(Model.Division<=0?"Torneo":"Grupo")<select name="group" onchange="this.form.elements.day.value='';this.form.submit()">@foreach(var x in Model.Groups){<option selected="@(x==Model.Group)">@x</option>}</select></label>
 <label>Jornada / ronda<select name="day" onchange="this.form.submit()">@foreach(var x in Model.Days){<option selected="@(x==Model.Day)" value="@x">@(Model.DayLabels.GetValueOrDefault(x)??x.ToString())</option>}</select></label><button>Consultar</button></form>
 <p><a asp-page="/Statistics" asp-route-course="@c.Id" asp-route-division="@Model.Division" asp-route-group="@Model.Group">Estadísticas de esta competición / grupo →</a></p>
 @if(Model.Table.Count>0){
-<h3>Clasificación</h3>
+<div class="heading"><h3>@(Model.HistoricalDay?$"Clasificación tras la jornada {Model.Day}":Model.LatestPlayedDay is int last?$"Clasificación actual · jornada {last}":"Clasificación · sin partidos disputados")</h3>
+@if(Model.HistoricalDay||Model.FutureDay){<a asp-route-course="@c.Id" asp-route-division="@Model.Division" asp-route-group="@Model.Group">Ir a jornada actual →</a>}</div>
+@if(Model.FutureDay){<p class="notice">La jornada @Model.Day aún no tiene resultados. Se muestra la clasificación actual.</p>}
+@if(Model.HistoricalNotice is not null){<p class="notice">@Model.HistoricalNotice</p>}
 <div class="legend" aria-label="Convenciones de la clasificación">
-<span class="tag winner">Campeón / líder</span><span class="tag up">↑ Ascenso</span><span class="tag down">↓ Descenso / baja</span><span class="tag playoff">Playoff ascenso</span><span class="tag playoff-down">Playoff permanencia</span>
+<span class="tag winner">@(Model.HistoricalDay?"Líder":"Campeón / líder")</span>@if(!Model.HistoricalDay){<span class="tag up">↑ Ascenso</span><span class="tag down">↓ Descenso / baja</span><span class="tag playoff">Playoff ascenso</span><span class="tag playoff-down">Playoff permanencia</span>
 @if(Model.Division==1||Model.International.Count>0){<span class="tag CL">CL · Champions League</span><span class="tag IL">IL · International League</span>@if(c.Gender==Gender.M){<span class="tag CO">CO · Conference League</span>}}
-<span class="tag provisional">Previsión · sin confirmar</span>
+<span class="tag provisional">Previsión · sin confirmar</span>}
 </div>
 @if(Model.DomesticNotice is not null){<p class="convention-note">@Model.DomesticNotice</p>}
 @if(Model.InternationalNotice is not null){<p class="convention-note">@Model.InternationalNotice</p>}
 @if(Model.Table.Any(r=>r.Split!=null)){<p class="muted">A: grupo de campeonato · B: grupo de permanencia (posiciones fijas tras J33).</p>}<div class="table-scroll"><table class="league-table"><thead><tr><th>Pos.</th><th>Club</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
-@foreach(var r in Model.Table){<tr class="standing-row mark-@Model.RowCode(r.TeamId)"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td><a asp-page="/ClubHistory" asp-route-course="@c.Id" asp-route-club="@r.TeamId">@Model.Club[r.TeamId].Name</a> <small><a asp-page="/Management" asp-route-course="@c.Id" asp-route-club="@r.TeamId">Gestión</a></small>
+@foreach(var r in Model.Table){<tr class="standing-row mark-@Model.RowCode(r.TeamId)" data-standing-club="@r.TeamId" data-points="@r.Points" data-played="@r.Played" data-rank="@r.Rank"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td><a asp-page="/ClubHistory" asp-route-course="@c.Id" asp-route-club="@r.TeamId">@Model.Club[r.TeamId].Name</a> <small><a asp-page="/Management" asp-route-course="@c.Id" asp-route-club="@r.TeamId">Gestión</a></small>
 <div class="club-marks">
 @if(r.Split is not null){<span class="tag">@r.Split</span>}
 @if(Model.Marks.TryGetValue(r.TeamId,out var marks)){
