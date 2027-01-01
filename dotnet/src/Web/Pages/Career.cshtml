@@ -1,16 +1,53 @@
 @page
 @model CareerModel
+@using PokemonFootballSim.Engine
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trayectoria · FIFP</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head><body style="--accent:@Model.Color"><partial name="_SiteNav" /><main class="shell">
 <partial name="_CourseNav" model="Model.CourseId" />
 <a asp-page="/Index" asp-route-course="@Model.CourseId">← Volver al curso</a>
 @if(Model.Player is {} player){
-<h1>@player.FirstName @player.LastName</h1>
+<header class="profile-banner" data-career-player="@player.Id">
+<p>@IndexModel.BranchName(Model.Gender) · Inscripción @Model.Year</p><h1>@player.FirstName @player.LastName</h1>
+<div class="profile-banner-meta"><span>@IndexModel.PositionName(player.Position)</span><span>Nacimiento: @player.BirthYear</span>@if(player.Nationality is {} nation){<span>@FifpModel.RegionName(nation)</span>}</div>
+</header>
+<nav class="profile-tabs" aria-label="Ficha del futbolista">
+@foreach(var t in new[]{("career","Trayectoria y palmarés"),("market","Mercado y carrera"),("international","FIFP internacional")}){<a asp-page="/Career" asp-route-course="@Model.CourseId" asp-route-player="@player.Id" asp-route-view="@t.Item1" aria-current="@(Model.View==t.Item1?"page":null)">@t.Item2</a>}
+</nav>
+@if(Model.View=="career"){
 <section class="panel"><h2>Trayectoria doméstica</h2>
-<p>@player.Position · Nacimiento: @player.BirthYear @if(player.Nationality is {} nation){<span>· @FifpModel.RegionName(nation)</span>}</p>
-<div class="management-stats"><article><small>Temporadas registradas</small><strong>@Model.Seasons.Select(s=>s.Year).Distinct().Count()</strong></article><article><small>PJ registrados</small><strong>@Model.Seasons.Sum(s=>s.Appearances)</strong></article><article><small>Goles registrados</small><strong>@Model.Seasons.Sum(s=>s.Goals)</strong></article></div>
-<p class="muted">Se consultan inscripciones con la misma identidad y rama, incluso en otras regiones. No incluye FIFP ni periodos sin inscripción archivada. PJ, goles y tarjetas proceden únicamente de las actas identificables, no de estimaciones. Las columnas nuevas solo cubren partidos de la alfa 9.1 o posterior.</p>
+<div class="management-stats"><article><small>Temporadas registradas</small><strong>@Model.Seasons.Select(s=>s.Year).Distinct().Count()</strong></article><article><small>PJ registrados</small><strong>@Model.Seasons.Sum(s=>s.Appearances)</strong></article><article><small>Goles registrados</small><strong>@Model.Seasons.Sum(s=>s.Goals)</strong></article><article><small>Minutos con cobertura</small><strong>@Model.Seasons.Sum(s=>s.Minutes)</strong></article><article><small>Asistencias registradas</small><strong>@Model.Seasons.Sum(s=>s.Assists)</strong></article></div>
+<p class="muted">Se consultan inscripciones con la misma identidad y rama, incluso en otras regiones. No incluye FIFP ni periodos sin inscripción archivada. PJ, goles y tarjetas proceden únicamente de las actas identificables, no de estimaciones. Minutos y asistencias requieren fichas detalladas.</p>
 <div class="table-scroll"><table><thead><tr><th>Año</th><th>Club</th><th>Región</th><th>D</th><th>Edad</th><th>Nivel</th><th>PJ</th><th>Tit.</th><th>Goles</th><th>Min.</th><th>Asist.</th><th>G/90</th><th>PC</th><th>TA</th><th>TR</th><th>Actas / partidos del club</th></tr></thead><tbody>
-@foreach(var s in Model.Seasons){<tr><td>@s.Year</td><td><a asp-page="/Statistics" asp-route-course="@s.CourseId" asp-route-club="@s.TeamId">@s.Team</a></td><td>@FifpModel.RegionName(s.Region)</td><td>@s.Division</td><td>@s.Age</td><td>@s.Overall.ToString("0.0")</td><td>@s.Appearances</td><td>@s.Starts</td><td>@s.Goals</td><td>@(s.DetailedAppearances>0?s.Minutes.ToString():"—")</td><td>@(s.DetailedAppearances>0?s.Assists.ToString():"—")</td><td>@(s.GoalsPer90?.ToString("0.00")??"—")</td><td>@(s.DetailedAppearances>0?s.CleanSheets.ToString():"—")</td><td>@s.Yellow</td><td>@s.Red</td><td>@s.Reports / @s.Matches</td></tr>}
+@foreach(var s in Model.Seasons){<tr><td>@s.Year</td><td><a asp-page="/ClubHistory" asp-route-course="@s.CourseId" asp-route-club="@s.TeamId">@s.Team</a></td><td>@FifpModel.RegionName(s.Region)</td><td>@s.Division</td><td>@s.Age</td><td>@s.Overall.ToString("0.0")</td><td>@s.Appearances</td><td>@s.Starts</td><td>@s.Goals</td><td>@(s.DetailedAppearances>0?s.Minutes.ToString():"—")</td><td>@(s.DetailedAppearances>0?s.Assists.ToString():"—")</td><td>@(s.GoalsPer90?.ToString("0.00")??"—")</td><td>@(s.DetailedAppearances>0?s.CleanSheets.ToString():"—")</td><td>@s.Yellow</td><td>@s.Red</td><td>@s.Reports / @s.Matches</td></tr>}
 </tbody></table></div></section>
+<section class="panel"><h2>Palmarés por inscripción</h2>
+<p class="muted">Participación en la plantilla del curso ganador, no certifica que el futbolista disputase una final ni un partido de esa competición. Se distinguen primeros puestos de grupo de finales coperas.</p>
+@if(Model.Trophies.Count==0){<p>No hay primeros puestos ni finales ganadas en sus cursos inscritos.</p>}else{
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>Club</th><th>Competición</th></tr></thead><tbody>
+@foreach(var t in Model.Trophies.OrderByDescending(t=>t.Year)){<tr><td>@t.Year</td><td>@t.Team</td><td>@if(t.Sequence is int seq){<a asp-page="/Match" asp-route-course="@t.CourseId" asp-route-sequence="@seq">@t.Competition</a>}else{@t.Competition}</td></tr>}
+</tbody></table></div>}
+</section>
+}else if(Model.View=="market"){
+<section class="panel"><h2>Inscripciones y evolución</h2>
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>Club</th><th>Región</th><th>División</th><th>Nivel</th></tr></thead><tbody>
+@foreach(var s in Model.Registrations){<tr><td>@s.Year</td><td><a asp-page="/ClubHistory" asp-route-course="@s.CourseId" asp-route-club="@s.TeamId">@s.Team</a></td><td>@FifpModel.RegionName(s.Region)</td><td>@s.Division</td><td>@s.Overall.ToString("0.0")</td></tr>}
+</tbody></table></div></section>
+<section class="panel"><h2>Movimientos registrados</h2>
+<p class="muted">Se consultan hasta 40 instantáneas de inscripción y sus sucesoras; @Model.MarketSnapshots con datos de mercado de @Model.AvailableMarketSnapshots localizadas. Los movimientos interregionales duplicados se consolidan. Ausencia de una inscripción no demuestra retiro.</p>
+@if(Model.Movements.Any(m=>m.Kind=="Retiro")){<p class="notice">Retirada registrada en @Model.Movements.Where(m=>m.Kind=="Retiro").Max(m=>m.Year).</p>}
+@if(Model.Movements.Count==0){<p>No hay movimientos de mercado identificados.</p>}else{
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>Tipo</th><th>Origen</th><th>Destino</th><th>Importe</th></tr></thead><tbody>
+@foreach(var m in Model.Movements){<tr><td>@m.Year</td><td>@m.Kind</td><td>@Model.ClubName(m.From)</td><td>@Model.ClubName(m.To)</td><td>@m.Fee.ToString("N0")</td></tr>}
+</tbody></table></div>}
+</section>
+}else{
+<section class="panel"><h2>Participaciones y títulos FIFP</h2>
+<p class="muted">Se comprueba la identidad en la convocatoria archivada. Un título indica pertenencia al plantel campeón; las apariciones proceden de actas. No se cuentan goles de las tandas.</p>
+<div class="management-stats"><article><small>PJ internacionales registrados</small><strong>@Model.International.Sum(r=>r.Appearances)</strong></article><article><small>Goles registrados</small><strong>@Model.International.Sum(r=>r.Goals)</strong></article><article><small>Plantillas campeonas</small><strong>@Model.International.Count(r=>r.Champion)</strong></article></div>
+@if(Model.International.Count==0){<p>No hay convocatorias identificadas en las ediciones asociadas a sus cursos.</p>}else{
+<div class="table-scroll"><table><thead><tr><th>Año</th><th>Competición</th><th>Club / Selección</th><th>PJ</th><th>Goles</th><th>Min.</th><th>Actas / partidos</th><th>Título</th></tr></thead><tbody>
+@foreach(var r in Model.International){<tr data-career-international="@r.Tournament"><td>@r.Year</td><td><a asp-page="/Fifp" asp-route-id="@r.EditionId" asp-route-tournament="@r.Tournament">@InternationalEngine.Label(r.Tournament)</a></td><td>@r.Team <small>@FifpModel.RegionName(r.Region)</small></td><td>@r.Appearances</td><td>@r.Goals</td><td>@r.Minutes</td><td>@r.Reports / @r.Matches</td><td>@(r.Champion?"Campeón":"—")</td></tr>}
+</tbody></table></div>}
+</section>
+}
 }else{<h1>Trayectoria no disponible</h1><p class="notice">El acta conserva este identificador, pero no hay inscripción del jugador en el curso seleccionado. No se reconstruirá una identidad ni una trayectoria ficticia.</p>}
 </main></body></html>

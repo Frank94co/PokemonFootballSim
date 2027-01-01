@@ -302,17 +302,60 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             if os.environ.get("PFS_BROWSER_TEST")=="true":
                 fixture=folder/"archive-rendered.html";fixture.write_text(club_body,encoding="utf-8")
                 subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css"),"archive"],check=True)
+            # Club profile and career tabs, on the same genuinely simulated season.
+            with closing(sqlite3.connect(db)) as con:
+                pid,tid=con.execute("SELECT Id,TeamId FROM Players WHERE CourseId=? ORDER BY Id LIMIT 1",(cid,)).fetchone()
+                group=con.execute("SELECT [Group] FROM Standings WHERE CourseId=? AND TeamId=?",(cid,tid)).fetchone()[0]
+            def profile(path,**kwargs):
+                status,result,_=request(client(),base+path+"?"+urllib.parse.urlencode({"course":cid,**kwargs}))
+                assert status==200,(path,kwargs,status,result[:800],log.read_text(errors="replace")[-3500:])
+                return result
+            club_profile=profile("/ClubHistory",club=tid)
+            assert 'data-club-profile=' in club_profile and "Palmar" in club_profile and "Trayectoria en la pir" in club_profile
+            squad=profile("/ClubHistory",club=tid,view="squad")
+            assert f'data-profile-player="{html.escape(pid,quote=True)}"' in squad
+            finance=profile("/ClubHistory",club=tid,view="finance")
+            assert 'data-profile-finance="2026"' in finance
+            assert "Participaciones FIFP" in profile("/ClubHistory",club=tid,view="international")
+            career=profile("/Career",player=pid)
+            assert 'data-career-player=' in career and "Palmar" in career
+            assert "Movimientos registrados" in profile("/Career",player=pid,view="market")
+            assert "Participaciones y t" in profile("/Career",player=pid,view="international")
+            awards=profile("/Statistics",division=1,group=group)
+            assert 'data-best-xi="11"' in awards and "Bota de Oro" in awards
+            if os.environ.get("PFS_BROWSER_TEST")=="true":
+                for label,rendered in (("club-profile",squad),("player-profile",career),("best-xi",awards)):
+                    fixture=folder/(label+"-rendered.html");fixture.write_text(rendered,encoding="utf-8")
+                    subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css"),"profile"],check=True)
             # A small synthetic FIFP payload exercises the summary projection, without seeding nine leagues.
             eid=str(uuid.uuid4()).upper()
-            payload={"Tournaments":{"WC":{"Key":"WC","Entrants":[{"Id":"A","Name":"Alola","Region":"ALO"},{"Id":"B","Name":"Johto","Region":"JHT"}],"Champion":"A","Matches":[{"HomeId":"A","AwayId":"B","HomeGoals":2,"AwayGoals":0,"Report":{"ignored":"large"}}]}},"Coefficients":{"ALO":6.5},"Contribution":{"ALO":2.5}}
+            import base64,gzip
+            with closing(sqlite3.connect(db)) as con:
+                first,last,birth=con.execute("SELECT FirstName,LastName,BirthYear FROM Players WHERE CourseId=? AND Id=?",(cid,pid)).fetchone()
+                home,away,hg,ag,raw=con.execute("SELECT HomeId,AwayId,HomeGoals,AwayGoals,ReportJson FROM Fixtures WHERE CourseId=? AND (HomeId=? OR AwayId=?) AND ReportJson IS NOT NULL LIMIT 1",(cid,tid,tid)).fetchone()
+            if raw.startswith("pfs:gzip:v1:"): raw=gzip.decompress(base64.b64decode(raw[len("pfs:gzip:v1:"):])).decode()
+            squad=[{"Id":pid,"FirstName":first,"LastName":last,"BirthYear":birth}]
+            entrants=[{"Id":x,"Name":name,"Region":region,"Squad":squad if x==tid else []} for x,name,region in ((home,"Alola","ALO"),(away,"Johto","JHT"))]
+            payload={"Tournaments":{"WC":{"Key":"WC","Entrants":entrants,"Champion":tid,"Matches":[{"HomeId":home,"AwayId":away,"HomeGoals":hg,"AwayGoals":ag,"Report":json.loads(raw),"Stage":"Final"}]}},"Coefficients":{"ALO":6.5},"Contribution":{"ALO":2.5}}
             with closing(sqlite3.connect(db)) as con:
                 con.execute("INSERT INTO FifpEditions(Id,Kind,Gender,Year,Seed,Payload) VALUES(?,?,?,?,?,?)",(eid,"worldcup",1,2027,2026,json.dumps(payload)))
                 con.commit()
             status,world,_=archive(scope="international",kind="worldcup",gender="F")
             assert status==200 and "data-archive-matches=\"1\"" in world and "Alola" in world and "Johto" in world and "Coeficiente" in world, (status,world[:800],log.read_text(errors="replace")[-3500:])
+            assert 'data-career-international="WC"' in profile("/Career",player=pid,view="international")
+            cid2=str(uuid.uuid4()).upper()
+            payload["Tournaments"]["CL"]=payload["Tournaments"].pop("WC")
+            payload["Tournaments"]["CL"]["Key"]="CL"
+            # Use the recorded region of our tested club, not the synthetic WC opponent's region.
+            for entrant in entrants:
+                entrant["Region"]="ALO" if entrant["Id"]==tid else "JHT"
+            with closing(sqlite3.connect(db)) as con:
+                con.execute("INSERT INTO FifpEditions(Id,Kind,Gender,Year,Seed,Payload) VALUES(?,?,?,?,?,?)",(cid2,"clubs",1,2027,2026,json.dumps(payload)))
+                con.commit()
+            assert 'data-club-international="CL"' in profile("/ClubHistory",club=tid,view="international")
             with closing(sqlite3.connect(db)) as con:
                 assert con.execute("SELECT COUNT(*) FROM Courses").fetchone()[0]==1
-                con.execute("DELETE FROM FifpEditions WHERE Id=?",(eid,))
+                con.execute("DELETE FROM FifpEditions WHERE Id IN (?,?)",(eid,cid2))
                 con.commit()
             _,control_page,_=request(anon,base+"/Admin/Control")
             assert request(anon,base+"/Admin/Control?handler=Maintenance",{"enabled":"true","__RequestVerificationToken":token(control_page)})[0]==302

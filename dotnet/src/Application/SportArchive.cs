@@ -15,6 +15,7 @@ public sealed class RecordedPlayer
     public int Yellow { get; set; }
     public int Red { get; set; }
     public int Starts { get; set; }
+    public Position? Role {get;set;}
     public int Minutes {get;set;}
     public int DetailedAppearances {get;set;}
     public int DetailedGoals {get;set;}
@@ -51,10 +52,12 @@ public sealed class SportArchive
         foreach(var side in new[]{report.Home,report.Away})
         {
             var appeared=new HashSet<string>(StringComparer.Ordinal);
-            var knownNames=side.Starting.Concat(side.Bench??[]).Where(p=>!string.IsNullOrWhiteSpace(p.Id)).DistinctBy(p=>p.Id).ToDictionary(p=>p.Id,p=>p.Name);
+            var known=side.Starting.Concat(side.Bench??[]).Where(p=>!string.IsNullOrWhiteSpace(p.Id)).DistinctBy(p=>p.Id).ToDictionary(p=>p.Id);
+            var knownNames=known.ToDictionary(x=>x.Key,x=>x.Value.Name);
             foreach(var p in side.Starting.Where(p=>!string.IsNullOrWhiteSpace(p.Id)).DistinctBy(p=>p.Id))
             {
                 var row=Get(side.TeamId,p.Id,p.Name);
+                row.Role=p.Position;
                 row.Starts++;
                 if(appeared.Add(p.Id))row.Appearances++;
             }
@@ -91,6 +94,7 @@ public sealed class SportArchive
                 {
                     if(!knownNames.TryGetValue(id,out var name))continue;
                     var row=Get(side.TeamId,id,name);
+                    row.Role=known[id].Position;
                     row.Minutes+=mins;row.DetailedAppearances++;
                     int conceded=side.TeamId==report.Home.TeamId?awayGoals:homeGoals;
                     if(conceded==0&&mins==report.DurationMinutes&&side.Starting.Any(p=>p.Id==id&&p.Position==Position.GK))
@@ -111,7 +115,7 @@ public sealed class SportArchive
         }
         IOrderedEnumerable<RecordedPlayer> Rank(Func<RecordedPlayer,int> key)=>pool.OrderByDescending(key)
             .ThenBy(p=>p.Minutes).ThenBy(p=>p.PlayerId,StringComparer.Ordinal).ThenBy(p=>p.TeamId,StringComparer.Ordinal);
-        Add("Máximo goleador",Rank(p=>p.Goals).Where(p=>p.Goals>0),p=>$"{p.Goals} goles");
+        Add("Bota de Oro · Máximo goleador",Rank(p=>p.Goals).Where(p=>p.Goals>0),p=>$"{p.Goals} goles");
         Add("Máximo asistente",Rank(p=>p.Assists).Where(p=>p.Assists>0),p=>$"{p.Assists} asistencias");
         Add("Mejor guardameta por porterías a cero",Rank(p=>p.CleanSheets).Where(p=>p.CleanSheets>0),p=>$"{p.CleanSheets} porterías a cero");
         int minimum=Math.Min(450,pool.Select(p=>p.Minutes).DefaultIfEmpty().Max()/2);
@@ -119,6 +123,27 @@ public sealed class SportArchive
             .OrderByDescending(p=>p.Performance).ThenByDescending(p=>p.Minutes).ThenBy(p=>p.PlayerId,StringComparer.Ordinal).ThenBy(p=>p.TeamId,StringComparer.Ordinal),
             p=>$"{p.Performance:0.00} puntos/90");
         return result;
+    }
+
+
+    // This is a reproducible statistical selection, not a tactical rating.
+    // No XI is issued when a report/lineup or positional coverage is missing.
+    public IReadOnlyList<RecordedPlayer> BestXI()
+    {
+        if(Matches==0||DetailedReports!=Matches||FullLineups!=Matches)return [];
+        int minimum=Math.Min(450,Math.Max(1,Players.Select(p=>p.Minutes).DefaultIfEmpty().Max()/2));
+        var eligible=Players.Where(p=>p.Role.HasValue&&p.Minutes>=minimum).ToArray();
+        var eleven=new List<RecordedPlayer>();
+        foreach(var (role,count) in new[]{(Position.GK,1),(Position.DEF,4),(Position.MID,3),(Position.FWD,3)})
+        {
+            var candidates=eligible.Where(p=>p.Role==role)
+                .OrderByDescending(p=>role==Position.GK?p.CleanSheets:p.Performance)
+                .ThenByDescending(p=>p.Minutes).ThenByDescending(p=>p.Goals)
+                .ThenBy(p=>p.PlayerId,StringComparer.Ordinal).ThenBy(p=>p.TeamId,StringComparer.Ordinal).Take(count).ToArray();
+            if(candidates.Length!=count)return [];
+            eleven.AddRange(candidates);
+        }
+        return eleven;
     }
 
     private RecordedPlayer Get(string team,string id,string name)

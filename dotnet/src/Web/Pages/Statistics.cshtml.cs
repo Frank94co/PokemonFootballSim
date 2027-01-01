@@ -27,7 +27,7 @@ public sealed class StatisticsModel(FootballDb db):PageModel
     public int Total {get;private set;}
     public RecordedPlayer[] Rows {get;private set;}=[];
     public const int PageSize=50;
-    public bool AwardsAvailable=>string.IsNullOrEmpty(Club)&&(Edition is not null||Course?.Status==CourseStatus.Completed&&Division.HasValue&&!string.IsNullOrEmpty(Group));
+    public bool AwardsAvailable=>string.IsNullOrEmpty(Club)&&(Edition is not null||Course?.Status==CourseStatus.Completed&&(Division is >0||Division==0&&!string.IsNullOrEmpty(Group)));
     public async Task<IActionResult> OnGetAsync(Guid? course,Guid? edition,string? tournament,int? division,string? group,string? club,string? sort,int p=1,CancellationToken ct=default)
     {
         Division=division;Group=group;Club=club;

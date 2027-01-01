@@ -21,6 +21,16 @@ else{<a asp-page="/Fifp" asp-route-id="@Model.Edition?.Id" asp-route-tournament=
 <h3>Premios estadísticos</h3><div class="management-stats">@foreach(var award in awards){<article><small>@award.Title</small><strong>@award.Player.Name</strong><small>@Model.Names.GetValueOrDefault(award.Player.TeamId,award.Player.TeamId) · @award.Value</small></article>}</div>
 <p class="muted">Desempates por menos minutos e identificador; índice del jugador destacado: (3 goles + 2 asistencias + 2 porterías a cero − 0,25 amarillas − rojas) por 90, con mínimo de minutos. No constituye una valoración táctica completa.</p>
 }
+@if(Model.AwardsAvailable&&Model.Stats.BestXI() is {Count:11} eleven){
+<h3>Once ideal estadístico · 4-3-3</h3>
+<div class="profile-xi" data-best-xi="11">
+@foreach(var role in new[]{Position.FWD,Position.MID,Position.DEF,Position.GK}){
+<div class="profile-xi-line" aria-label="@IndexModel.PositionName(role)">
+@foreach(var p in eleven.Where(p=>p.Role==role)){<div><small>@IndexModel.PositionName(role)</small><strong>@p.Name</strong><small>@Model.Names.GetValueOrDefault(p.TeamId,p.TeamId)</small></div>}
+</div>}
+</div>
+<p class="muted">Selección 4-3-3 por posición registrada y minutos mínimos. Guardameta por porterías a cero; jugadores de campo por el índice de rendimiento ofensivo y disciplinario. No se disponen de métricas defensivas completas, por lo que no es una evaluación táctica ni un premio oficial persistido.</p>
+}else if(Model.AwardsAvailable){<p class="muted">Once ideal no disponible: se requieren actas completas, minutos y suficientes futbolistas en cada posición.</p>}
 <p class="muted">Minutos, asistencias, porterías a cero y goles/90 solo se calculan en actas de la alfa 9.1 en adelante. Goles/90 usa únicamente goles de esas actas. — indica falta de cobertura. Portería a cero: guardameta titular que completa el partido sin encajar.</p>
 <form method="get" class="filters"><input type="hidden" name="course" value="@Model.Course?.Id"><input type="hidden" name="edition" value="@Model.Edition?.Id"><input type="hidden" name="tournament" value="@Model.Tournament"><input type="hidden" name="division" value="@Model.Division"><input type="hidden" name="group" value="@Model.Group">
 <label>Club<select name="club"><option value="">Todos</option>@foreach(var team in Model.Names.OrderBy(t=>t.Value)){<option value="@team.Key" selected="@(team.Key==Model.Club)">@team.Value</option>}</select></label>

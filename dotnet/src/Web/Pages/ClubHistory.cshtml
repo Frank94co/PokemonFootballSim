@@ -1,19 +1,75 @@
 @page
 @model ClubHistoryModel
 @using PokemonFootballSim.Engine
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Historia · @Model.Name</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@Model.Name · Ficha del club</title><link rel="stylesheet" href="~/style.css" asp-append-version="true"></head>
 <body style="--accent:@Model.Color"><partial name="_SiteNav" /><main class="shell">
 <partial name="_CourseNav" model="Model.CourseId" />
-<a asp-page="/Index" asp-route-course="@Model.CourseId">← Volver a la competición</a><h1>@Model.Name</h1>
+<a asp-page="/Index" asp-route-course="@Model.CourseId">← Volver a la competición</a>
+<header class="profile-banner" data-club-profile="@Model.Club">
+<p>@IndexModel.RegionName(Model.Region) · @IndexModel.BranchName(Model.Gender) · @Model.Year</p>
+<h1>@Model.Name</h1>
+<div class="profile-banner-meta"><span>@(string.IsNullOrWhiteSpace(Model.City)?"Ciudad no registrada":Model.City)</span><span>División @Model.Division</span>@if(!string.IsNullOrWhiteSpace(Model.Stadium)){<span>@Model.Stadium</span>}</div>
+</header>
+<nav class="profile-tabs" aria-label="Ficha del club">
+@foreach(var tab in new[]{("profile","Identidad y trayectoria"),("squad","Plantilla"),("finance","Economía y ciclo de vida"),("international","FIFP internacional")}){
+<a asp-page="/ClubHistory" asp-route-course="@Model.CourseId" asp-route-club="@Model.Club" asp-route-view="@tab.Item1" aria-current="@(Model.View==tab.Item1?"page":null)">@tab.Item2</a>}
+</nav>
+@if(Model.View=="profile"){
+<section class="panel"><h2>Identidad institucional</h2>
+<dl class="profile-facts"><div><dt>Institución</dt><dd>@(Model.Institution??"No registrada en catálogo")</dd></div><div><dt>Ciudad</dt><dd>@(string.IsNullOrWhiteSpace(Model.City)?"—":Model.City)</dd></div><div><dt>Estadio</dt><dd>@(Model.Stadium??"Sin dato registrado")</dd></div></dl>
+@if(!string.IsNullOrWhiteSpace(Model.History)){<h3>Historia del club</h3><p class="profile-story">@Model.History</p>}else{<p class="muted">No hay una reseña histórica registrada en el catálogo para este identificador.</p>}
+@if(Model.Sections.Count>0){<h3>Secciones y filiales en @Model.Year</h3><div class="profile-related">
+@foreach(var s in Model.Sections){<a asp-page="/ClubHistory" asp-route-course="@s.CourseId" asp-route-club="@s.Id"><strong>@s.Name</strong><small>@s.Label · @IndexModel.BranchName(s.Gender) · D@s.Division</small></a>}
+</div>}
+@if(Model.Rivals.Count>0){<h3>Rivalidades confirmadas</h3><div class="profile-related">
+@foreach(var r in Model.Rivals){<a asp-page="/ClubHistory" asp-route-course="@r.CourseId" asp-route-club="@r.Id"><strong>@r.Name</strong><small>@r.Label</small></a>}
+</div>}
+@if(Model.Neighbours.Count>0){<h3>Otros clubes de la ciudad</h3><div class="profile-related">
+@foreach(var r in Model.Neighbours){<a asp-page="/ClubHistory" asp-route-course="@r.CourseId" asp-route-club="@r.Id"><strong>@r.Name</strong><small>División @r.Division</small></a>}
+</div><p class="muted">La proximidad geográfica no implica una rivalidad histórica.</p>}
+</section>
+<section class="panel"><h2>Palmarés doméstico</h2>
+<p class="muted">Primeros puestos de grupo y finales coperas inequívocas. No se atribuye un campeonato regional a un ganador de liga insular ni se fusionan refundaciones.</p>
+@if(Model.Trophies.Count==0){<p>No hay primeros puestos ni finales ganadas registradas.</p>}else{
+<div class="profile-related">@foreach(var g in Model.Trophies.GroupBy(t=>t.Competition).OrderByDescending(g=>g.Count()).ThenBy(g=>g.Key)){<div><strong>@g.Count() · @g.Key</strong><small>@string.Join(", ",g.Select(t=>t.Year).OrderDescending())</small></div>}</div>
+<details><summary>Historial por temporada</summary><div class="table-scroll"><table><thead><tr><th>Año</th><th>Competición</th></tr></thead><tbody>@foreach(var t in Model.Trophies.OrderByDescending(t=>t.Year)){<tr><td>@t.Year</td><td>@if(t.Sequence is int seq){<a asp-page="/Match" asp-route-course="@t.CourseId" asp-route-sequence="@seq">@t.Competition</a>}else{<a asp-page="/Index" asp-route-course="@t.CourseId">@t.Competition</a>}</td></tr>}</tbody></table></div></details>}
+</section>
 <section class="panel"><h2>Trayectoria en la pirámide</h2>
 <div class="management-stats"><article><small>Cursos registrados</small><strong>@Model.Seasons.Count</strong></article><article><small>Ascensos confirmados</small><strong>@Model.Seasons.Count(s=>s.Movement=="Ascenso")</strong></article><article><small>Descensos confirmados</small><strong>@Model.Seasons.Count(s=>s.Movement=="Descenso")</strong></article></div>
-<p class="muted">Los movimientos se comprueban en el curso sucesor enlazado. No se confunden previsiones con ascensos efectivos ni se fusionan clubes refundados con identificador distinto.</p>
+<p class="muted">Los movimientos se comprueban en el curso sucesor enlazado.</p>
 <div class="table-scroll"><table><thead><tr><th>Año</th><th>División</th><th>Grupo</th><th>Pos.</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>Pts</th><th>Movimiento</th></tr></thead><tbody>
 @foreach(var s in Model.Seasons){<tr><td><a asp-page="/Statistics" asp-route-course="@s.CourseId" asp-route-club="@Model.Club">@s.Year</a></td><td>@s.Division</td><td>@s.Group</td><td>@(s.Rank>0?s.Rank.ToString():"—")</td><td>@s.Played</td><td>@s.Won</td><td>@s.Drawn</td><td>@s.Lost</td><td>@s.Points</td><td>@s.Movement</td></tr>}
 </tbody></table></div></section>
+}else if(Model.View=="squad"){
+<section class="panel"><h2>Plantilla inscrita · @Model.Year</h2>
+@if(Model.Squad.Count==0){<p>No se conserva una plantilla de esta temporada.</p>}else{
+<div class="profile-related">
+@foreach(var p in Model.Squad){<a asp-page="/Career" asp-route-course="@Model.CourseId" asp-route-player="@p.Id" data-profile-player="@p.Id"><strong>@p.Number · @p.FirstName @p.LastName</strong><small>@IndexModel.PositionName(p.Position) · @(Model.Year-p.BirthYear) años · @p.Overall.ToString("0.0")</small></a>}
+</div>}
+<p><a asp-page="/Statistics" asp-route-course="@Model.CourseId" asp-route-club="@Model.Club">Estadísticas de la plantilla →</a></p>
+</section>
+}else if(Model.View=="finance"){
+<section class="panel"><h2>Evolución económica</h2>
+<p class="muted">Créditos simulados. Las cuentas liquidadas corresponden al ejercicio indicado, mientras que caja y deuda son del curso de registro. Se muestran hasta las doce últimas instantáneas relevantes.</p>
+@if(Model.FinanceTruncated){<p class="notice">Existen instantáneas anteriores a este intervalo.</p>}
+@if(Model.Finances.Count==0){<p>No se conservan cuentas de gestión para esta entidad.</p>}else{
+<div class="profile-facts"><div><dt>Alta económica registrada</dt><dd>@(Model.Finances.FirstOrDefault(f=>f.Founded.HasValue)?.Founded?.ToString()??"—")</dd></div><div><dt>Propiedad registrada</dt><dd>@(Model.Finances.FirstOrDefault(f=>f.Owner is not null)?.Owner??"—")</dd></div></div>
+<div class="table-scroll"><table><thead><tr><th>Curso</th><th>Estado</th><th>Caja</th><th>Deuda</th><th>Ejercicio</th><th>Ingresos</th><th>Gastos</th><th>Resultado</th></tr></thead><tbody>
+@foreach(var f in Model.Finances){<tr data-profile-finance="@f.SnapshotYear"><td>@f.SnapshotYear</td><td>@(f.Status??"—")</td><td>@(f.Balance?.ToString("N0")??"—")</td><td>@(f.Debt?.ToString("N0")??"—")</td><td>@(f.SettledYear?.ToString()??"—")</td><td>@(f.Income?.ToString("N0")??"—")</td><td>@(f.Expenses?.ToString("N0")??"—")</td><td>@(f.Result?.ToString("N0")??"—")</td></tr>}
+</tbody></table></div>}
+<p><a asp-page="/Management" asp-route-course="@Model.CourseId" asp-route-club="@Model.Club">Gestión económica del curso seleccionado →</a></p></section>
+<section class="panel"><h2>Ciclo de vida</h2>
+@if(Model.Lifecycle.Count==0){<p>No hay acontecimientos registrados en las instantáneas consultadas.</p>}else{
+@foreach(var e in Model.Lifecycle.OrderByDescending(e=>e.Year)){<div class="profile-event"><strong>@e.Year · @e.Kind</strong><p>@e.Description</p>@if(e.Related is {} related){<a asp-page="/ClubHistory" asp-route-course="@related.CourseId" asp-route-club="@related.Id">@related.Name →</a>}</div>}
+}
+</section>
+}else{
 <section class="panel"><h2>Participaciones FIFP</h2>
 @if(Model.Entries.Count==0){<p>No hay participaciones internacionales archivadas.</p>}else{
+<div class="profile-related">@foreach(var g in Model.Entries.Where(e=>e.Result=="Campeón").GroupBy(e=>e.Tournament)){<div><strong>@g.Count() · @InternationalEngine.Label(g.Key)</strong><small>@string.Join(", ",g.Select(t=>t.Year).OrderDescending())</small></div>}</div>
 <div class="table-scroll"><table><thead><tr><th>Año</th><th>Torneo</th><th>Última fase / resultado</th><th>PJ</th><th>GF</th><th>GC</th></tr></thead><tbody>
-@foreach(var entry in Model.Entries){<tr><td>@entry.Year</td><td><a asp-page="/Fifp" asp-route-id="@entry.EditionId" asp-route-tournament="@entry.Tournament">@InternationalEngine.Label(entry.Tournament)</a></td><td>@entry.Result</td><td>@entry.Played</td><td>@entry.GoalsFor</td><td>@entry.GoalsAgainst</td></tr>}
+@foreach(var entry in Model.Entries){<tr data-club-international="@entry.Tournament"><td>@entry.Year</td><td><a asp-page="/Fifp" asp-route-id="@entry.EditionId" asp-route-tournament="@entry.Tournament">@InternationalEngine.Label(entry.Tournament)</a></td><td>@entry.Result</td><td>@entry.Played</td><td>@entry.GoalsFor</td><td>@entry.GoalsAgainst</td></tr>}
 </tbody></table></div>}
-</section></main></body></html>
+</section>
+}
+</main></body></html>

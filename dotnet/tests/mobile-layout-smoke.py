@@ -16,12 +16,14 @@ css=pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
 page=re.sub(r'<link\b[^>]*href="[^"]*style\.css[^"]*"[^>]*>', "", page, flags=re.I)
 page=page.replace("</head>", "<style>"+css+"</style></head>",1)
 mode=sys.argv[3] if len(sys.argv)>3 else "fifp"
-assert mode in ("fifp","portal","search","archive")
+assert mode in ("fifp","portal","search","archive","profile")
 if mode=="fifp":
     assert 'name="year"' in page and 'name="seed"' in page
     assert 'name="kind"' in page and 'name="gender"' in page
 elif mode=="archive":
     assert 'name="handler" value="Archive"' in page and 'name="federation"' in page
+elif mode=="profile":
+    assert 'class="profile-banner"' in page or 'data-best-xi="11"' in page
 else:
     assert 'name="q"' in page and 'name="handler" value="Search"' in page
 # The iframe's own viewport drives the media queries, even on a wide headless display.
@@ -39,9 +41,9 @@ async function test(width){
  const epsilon=1.5;
  const root=doc.documentElement;
  if(root.scrollWidth>root.clientWidth+epsilon)failures.push(width+': document overflow '+root.scrollWidth+'/'+root.clientWidth);
- const forms=[...doc.querySelectorAll(mode==='fifp'?'.admin-tools .filters':mode==='portal'?'.portal-quick-search':mode==='archive'?'.archive-filters':'.portal-search-form')];
- if(forms.length<(mode==='fifp'?2:1))failures.push(width+': missing forms');
- for(const card of doc.querySelectorAll('.portal-region,.portal-metrics>div,.portal-result,.portal-champion')){
+ const forms=[...doc.querySelectorAll(mode==='fifp'?'.admin-tools .filters':mode==='portal'?'.portal-quick-search':mode==='archive'?'.archive-filters':mode==='profile'?'.filters':'.portal-search-form')];
+ if(mode!=='profile'&&forms.length<(mode==='fifp'?2:1))failures.push(width+': missing forms');
+ for(const card of doc.querySelectorAll(' .portal-region,.portal-metrics>div,.portal-result,.portal-champion,.profile-banner,.profile-related>a,.profile-xi-line>div')){
    const r=card.getBoundingClientRect();
    if(card.scrollWidth>card.clientWidth+epsilon||r.left<0||r.right>root.clientWidth+epsilon)failures.push(width+': card overflow '+(card.className||card.tagName)+' ['+card.textContent.trim().replace(/\s+/g,' ').slice(0,100)+'] '+card.scrollWidth+'/'+card.clientWidth);
  }

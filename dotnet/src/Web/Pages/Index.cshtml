@@ -92,7 +92,7 @@ var federation=Catalog.Federations.Single(f=>f.Code==c.Region);
 @if(Model.DomesticNotice is not null){<p class="convention-note">@Model.DomesticNotice</p>}
 @if(Model.InternationalNotice is not null){<p class="convention-note">@Model.InternationalNotice</p>}
 @if(Model.Table.Any(r=>r.Split!=null)){<p class="muted">A: grupo de campeonato · B: grupo de permanencia (posiciones fijas tras J33).</p>}<div class="table-scroll"><table class="league-table"><thead><tr><th>Pos.</th><th>Club</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
-@foreach(var r in Model.Table){<tr class="standing-row mark-@Model.RowCode(r.TeamId)"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td><a asp-page="/Management" asp-route-course="@c.Id" asp-route-club="@r.TeamId">@Model.Club[r.TeamId].Name</a> <small><a asp-page="/ClubHistory" asp-route-course="@c.Id" asp-route-club="@r.TeamId">Historial</a></small>
+@foreach(var r in Model.Table){<tr class="standing-row mark-@Model.RowCode(r.TeamId)"><td>@(r.Rank==0?"–":r.Rank.ToString())</td><td><a asp-page="/ClubHistory" asp-route-course="@c.Id" asp-route-club="@r.TeamId">@Model.Club[r.TeamId].Name</a> <small><a asp-page="/Management" asp-route-course="@c.Id" asp-route-club="@r.TeamId">Gestión</a></small>
 <div class="club-marks">
 @if(r.Split is not null){<span class="tag">@r.Split</span>}
 @if(Model.Marks.TryGetValue(r.TeamId,out var marks)){
