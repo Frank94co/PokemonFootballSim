@@ -74,7 +74,7 @@ var club=Model.Teams[row.TeamId];var status=Model.GroupStatus(row);
 @if(status!=""){<span class="tag @FifpModel.GroupStatusCode(status)">@status</span>}</td><td>@row.Played</td><td>@row.Won</td><td>@row.Drawn</td><td>@row.Lost</td><td>@row.GoalsFor</td><td>@row.GoalsAgainst</td><td>@row.GoalDifference</td><td><strong>@row.Points</strong></td></tr>
 }
 </tbody></table></div>
-@{var comparison=view.Thirds.Length>0?view.Thirds:view.Seconds;}
+var comparison=view.Thirds.Length>0?view.Thirds:view.Seconds;
 @if(comparison.Length>0){
 <h3>@(view.Thirds.Length>0?"Mejores terceros":"Mejores segundos") · Jornada @view.Day</h3>
 <p class="muted">@view.ComparisonSlots plazas para la siguiente ronda. @(view.FinalDay?"Clasificación confirmada por los cruces archivados.":"Clasificación provisional con los resultados hasta esta jornada.")</p>
@@ -88,7 +88,7 @@ var row=comparison[i];var club=Model.Teams[row.TeamId];var status=Model.GroupSta
 }
 }
 <h3>@(Model.GroupView is {Day:>0} current?$"Jornada {current.Day} · Grupo {Model.Group}":Model.Stage)</h3>
-@{var visibleMatches=Model.GroupView is {} selectedDay?selectedDay.Matches.Where(m=>m.Group==Model.Group):t.Matches.Where(m=>m.Stage==Model.Stage&&(m.Group is null||m.Group==Model.Group));}
+var visibleMatches=Model.GroupView is {} selectedDay?selectedDay.Matches.Where(m=>m.Group==Model.Group):t.Matches.Where(m=>m.Stage==Model.Stage&&(m.Group is null||m.Group==Model.Group));
 @if(!visibleMatches.Any()){<p class="muted">No hay partidos archivados en esta jornada o fase.</p>}
 @foreach(var m in visibleMatches.OrderBy(m=>m.Date).ThenBy(m=>m.Number)){
 <div class="muted playoff-label">@m.Date.ToString("dd/MM/yyyy") @(m.Leg==1?"· Ida":m.Leg==2?"· Vuelta":"") @if(m.Venue is not null){<span> · @m.Venue</span>}</div>
