@@ -46,21 +46,56 @@
 @if(Model.Edition is {} edition&&Model.Tournament is {} t){
 <div class="heading"><h2>@FifpModel.KindName(edition.Kind) · @edition.Year · @(edition.Gender==Gender.M?"Masculina":"Femenina")</h2></div>
 <p><a asp-page="/Statistics" asp-route-edition="@Model.EditionId" asp-route-tournament="@t.Key">Estadísticas del torneo →</a></p>
-<div class="heading"><h3>@InternationalEngine.Label(t.Key)</h3>@if(Model.Teams.TryGetValue(t.Champion,out var champion)){<div class="status">Campeón: @champion.Name</div>}</div>
+<div class="heading"><h3>@InternationalEngine.Label(t.Key)</h3>@if(Model.GroupView is not {FinalDay:false}&&Model.Teams.TryGetValue(t.Champion,out var champion)){<div class="status">Campeón: @champion.Name</div>}</div>
 @if(t.Groups.Count>0){
-<form method="get" class="filters"><input type="hidden" name="id" value="@Model.EditionId"><input type="hidden" name="tournament" value="@t.Key"><label>Fase<select name="stage" onchange="this.form.submit()">@foreach(var s in t.Matches.Select(m=>m.Stage).Distinct()){<option value="@s" selected="@(Model.Stage==s)">@s</option>}</select></label><label>Grupo<select name="group" onchange="this.form.submit()">@foreach(var g in t.Groups.Keys){<option value="@g" selected="@(Model.Group==g)">@g</option>}</select></label><button>Ver</button></form>
-@if(Model.Stage=="Grupos"&&t.Tables.TryGetValue(Model.Group,out var table)){
-<h3>Clasificación · Grupo @Model.Group</h3><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
-@foreach(var row in table){var club=Model.Teams[row.TeamId];<tr class="@(row.Rank==1?"champion":"")"><td>@row.Rank</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-club="@club.Id">@club.Name</a><small class="region-mark">@FifpModel.RegionName(club.Region)</small></td><td>@row.Played</td><td>@row.Won</td><td>@row.Drawn</td><td>@row.Lost</td><td>@row.GoalsFor</td><td>@row.GoalsAgainst</td><td>@row.GoalDifference</td><td><strong>@row.Points</strong></td></tr>}
-</tbody></table></div>}
+<form method="get" class="filters" aria-label="Consultar fase y jornada internacional">
+<input type="hidden" name="id" value="@Model.EditionId"><input type="hidden" name="tournament" value="@t.Key">
+<label>Fase<select name="stage" onchange="this.form.submit()">@foreach(var s in t.Matches.Select(m=>m.Stage).Distinct()){<option value="@s" selected="@(Model.Stage==s)">@s</option>}</select></label>
+@if(Model.GroupView is {} groupView){
+<label>Grupo<select name="group" onchange="this.form.submit()">@foreach(var g in t.Groups.Keys.Order()){<option value="@g" selected="@(Model.Group==g)">@g</option>}</select></label>
+@if(groupView.Dates.Length>0){
+<label>Jornada<select name="day" onchange="this.form.submit()">@for(int i=1;i<=groupView.Dates.Length;i++){<option value="@i" selected="@(groupView.Day==i)">Jornada @i · @groupView.Dates[i-1].ToString("dd/MM")</option>}</select></label>
 }
-<h3>@Model.Stage</h3>
-@foreach(var m in t.Matches.Where(m=>m.Stage==Model.Stage&&(m.Group is null||m.Group==Model.Group)).OrderBy(m=>m.Date).ThenBy(m=>m.Number)){
+}
+<button>Ver</button></form>
+@if(Model.GroupView is {} view&&view.Tables.TryGetValue(Model.Group,out var table)){
+<h3>Clasificación · Grupo @Model.Group @if(view.Day>0){<span>· Jornada @view.Day</span>}</h3>
+@if(view.IncompleteHistory){<p class="notice">El archivo no reproduce todos los datos de la tabla oficial. Las jornadas anteriores se reconstruyen con los marcadores conservados.</p>}
+@if(view.FinalDay&&view.NextStage is not null){
+<div class="legend"><span class="tag up">Clasificado · @view.NextStage</span><span class="tag down">Eliminado</span></div>
+}else if(view.FinalDay&&t.Key=="NL"){
+<div class="legend"><span class="tag winner">Campeón</span><span class="tag up">Ascenso</span><span class="tag down">Descenso</span></div>
+}
+<div class="table-scroll"><table class="league-table" data-fifp-table="group"><thead><tr><th>Pos.</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
+@foreach(var row in table){
+var club=Model.Teams[row.TeamId];var status=Model.GroupStatus(row);
+<tr class="standing-row mark-@FifpModel.GroupStatusCode(status)" data-team="@row.TeamId" data-played="@row.Played" data-points="@row.Points" data-qualified="@(status=="Clasificado"?"true":status=="Eliminado"?"false":"")">
+<td>@row.Rank</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-day="@Model.Day" asp-route-club="@club.Id">@club.Name</a><small class="region-mark">@FifpModel.RegionName(club.Region)</small>
+@if(status!=""){<span class="tag @FifpModel.GroupStatusCode(status)">@status</span>}</td><td>@row.Played</td><td>@row.Won</td><td>@row.Drawn</td><td>@row.Lost</td><td>@row.GoalsFor</td><td>@row.GoalsAgainst</td><td>@row.GoalDifference</td><td><strong>@row.Points</strong></td></tr>
+}
+</tbody></table></div>
+@{var comparison=view.Thirds.Length>0?view.Thirds:view.Seconds;}
+@if(comparison.Length>0){
+<h3>@(view.Thirds.Length>0?"Mejores terceros":"Mejores segundos") · Jornada @view.Day</h3>
+<p class="muted">@view.ComparisonSlots plazas para la siguiente ronda. @(view.FinalDay?"Clasificación confirmada por los cruces archivados.":"Clasificación provisional con los resultados hasta esta jornada.")</p>
+<div class="table-scroll"><table class="league-table" data-fifp-table="comparison"><thead><tr><th>Pos.</th><th>Equipo</th><th>Grupo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>
+@for(int i=0;i<comparison.Length;i++){
+var row=comparison[i];var club=Model.Teams[row.TeamId];var status=Model.GroupStatus(row);
+<tr class="standing-row mark-@FifpModel.GroupStatusCode(status)" data-team="@row.TeamId" data-played="@row.Played" data-points="@row.Points" data-qualified="@(status=="Clasificado"?"true":status=="Eliminado"?"false":"")"><td>@(i+1)</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@row.Group" asp-route-day="@Model.Day" asp-route-club="@club.Id">@club.Name</a><small class="region-mark">@FifpModel.RegionName(club.Region)</small>@if(status!=""){<span class="tag @FifpModel.GroupStatusCode(status)">@status</span>}</td><td>@row.Group</td><td>@row.Played</td><td>@row.Won</td><td>@row.Drawn</td><td>@row.Lost</td><td>@row.GoalsFor</td><td>@row.GoalsAgainst</td><td>@row.GoalDifference</td><td><strong>@row.Points</strong></td></tr>
+}
+</tbody></table></div>
+}
+}
+}
+<h3>@(Model.GroupView is {Day:>0} current?$"Jornada {current.Day} · Grupo {Model.Group}":Model.Stage)</h3>
+@{var visibleMatches=Model.GroupView is {} selectedDay?selectedDay.Matches.Where(m=>m.Group==Model.Group):t.Matches.Where(m=>m.Stage==Model.Stage&&(m.Group is null||m.Group==Model.Group));}
+@if(!visibleMatches.Any()){<p class="muted">No hay partidos archivados en esta jornada o fase.</p>}
+@foreach(var m in visibleMatches.OrderBy(m=>m.Date).ThenBy(m=>m.Number)){
 <div class="muted playoff-label">@m.Date.ToString("dd/MM/yyyy") @(m.Leg==1?"· Ida":m.Leg==2?"· Vuelta":"") @if(m.Venue is not null){<span> · @m.Venue</span>}</div>
-<a class="match" asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-match="@m.Number"><span>@Model.Teams[m.HomeId].Name<small>@FifpModel.RegionName(Model.Teams[m.HomeId].Region)</small></span><strong>@m.HomeGoals : @m.AwayGoals @if(m.AggregateHome.HasValue){<small>Global @m.AggregateHome : @m.AggregateAway</small>}@if(m.HomePenalties.HasValue){<small>Pen. @m.HomePenalties : @m.AwayPenalties</small>}</strong><span>@Model.Teams[m.AwayId].Name<small>@FifpModel.RegionName(Model.Teams[m.AwayId].Region)</small></span></a>
+<a class="match" asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-day="@Model.Day" asp-route-match="@m.Number"><span>@Model.Teams[m.HomeId].Name<small>@FifpModel.RegionName(Model.Teams[m.HomeId].Region)</small></span><strong>@m.HomeGoals : @m.AwayGoals @if(m.AggregateHome.HasValue){<small>Global @m.AggregateHome : @m.AggregateAway</small>}@if(m.HomePenalties.HasValue){<small>Pen. @m.HomePenalties : @m.AwayPenalties</small>}</strong><span>@Model.Teams[m.AwayId].Name<small>@FifpModel.RegionName(Model.Teams[m.AwayId].Region)</small></span></a>
 }
 @if(Model.Match is {} match){
-<section class="panel" id="ficha"><div class="heading"><h2>Ficha técnica</h2><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group">Cerrar</a></div><div class="match"><b>@Model.Teams[match.HomeId].Name</b><strong>@match.HomeGoals : @match.AwayGoals</strong><b>@Model.Teams[match.AwayId].Name</b></div>
+<section class="panel" id="ficha"><div class="heading"><h2>Ficha técnica</h2><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-day="@Model.Day">Cerrar</a></div><div class="match"><b>@Model.Teams[match.HomeId].Name</b><strong>@match.HomeGoals : @match.AwayGoals</strong><b>@Model.Teams[match.AwayId].Name</b></div>
 @if(match.AggregateHome.HasValue){<p>Global: @match.AggregateHome : @match.AggregateAway</p>}@if(match.HomePenalties.HasValue){<p>Penaltis: @match.HomePenalties : @match.AwayPenalties</p>}
 @{var chronicle=MatchNarrativeEngine.International(match,Model.Teams[match.HomeId],Model.Teams[match.AwayId],t.Key);}
 <article class="chronicle"><h3>Crónica del partido</h3><h4>@chronicle.Headline</h4>@foreach(var paragraph in chronicle.Paragraphs){<p>@paragraph</p>}<small>Crónica automática basada en el acta y el marcador archivados.</small></article>
@@ -76,8 +111,8 @@
 }
 </section>}
 @if(Model.Club is {} selected){
-<section class="panel"><div class="heading"><h3>@selected.Name · @FifpModel.RegionName(selected.Region)</h3><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group">Cerrar</a></div><p>@selected.Qualification</p><ul class="players">@foreach(var p in selected.Squad.OrderBy(p=>p.Number)){<li><b>@p.Number</b> @if(edition.Kind=="clubs"&&selected.DomesticCourseId!=Guid.Empty){<a asp-page="/Career" asp-route-course="@selected.DomesticCourseId" asp-route-player="@p.Id">@(p.FirstName+" "+p.LastName)</a>}else{@(p.FirstName+" "+p.LastName)}<small>@p.Position · @WorldMarket.Nation(p,selected.Region) · @p.Overall.ToString("0.0")</small></li>}</ul></section>}
-<details><summary>Participantes (@t.Entrants.Length)</summary><div class="table-scroll"><table><thead><tr><th>Región</th><th>Equipo</th><th>Acceso</th></tr></thead><tbody>@foreach(var club in t.Entrants.OrderBy(x=>x.Region).ThenBy(x=>x.Name)){<tr><td>@FifpModel.RegionName(club.Region)</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-club="@club.Id">@club.Name</a></td><td>@club.Qualification</td></tr>}</tbody></table></div></details>
+<section class="panel"><div class="heading"><h3>@selected.Name · @FifpModel.RegionName(selected.Region)</h3><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-day="@Model.Day">Cerrar</a></div><p>@selected.Qualification</p><ul class="players">@foreach(var p in selected.Squad.OrderBy(p=>p.Number)){<li><b>@p.Number</b> @if(edition.Kind=="clubs"&&selected.DomesticCourseId!=Guid.Empty){<a asp-page="/Career" asp-route-course="@selected.DomesticCourseId" asp-route-player="@p.Id">@(p.FirstName+" "+p.LastName)</a>}else{@(p.FirstName+" "+p.LastName)}<small>@p.Position · @WorldMarket.Nation(p,selected.Region) · @p.Overall.ToString("0.0")</small></li>}</ul></section>}
+<details><summary>Participantes (@t.Entrants.Length)</summary><div class="table-scroll"><table><thead><tr><th>Región</th><th>Equipo</th><th>Acceso</th></tr></thead><tbody>@foreach(var club in t.Entrants.OrderBy(x=>x.Region).ThenBy(x=>x.Name)){<tr><td>@FifpModel.RegionName(club.Region)</td><td><a asp-route-id="@Model.EditionId" asp-route-tournament="@t.Key" asp-route-stage="@Model.Stage" asp-route-group="@Model.Group" asp-route-day="@Model.Day" asp-route-club="@club.Id">@club.Name</a></td><td>@club.Qualification</td></tr>}</tbody></table></div></details>
 }
 </section>
 @if(Model.Edition is {} ed&&ed.Coefficients.Count>0){

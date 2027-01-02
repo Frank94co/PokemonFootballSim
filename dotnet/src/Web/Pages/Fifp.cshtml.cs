@@ -20,6 +20,20 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
     public InternationalTournament? Tournament {get;private set;}
     public string Stage {get;private set;}="";
     public string Group {get;private set;}="";
+    public InternationalStandings? GroupView {get;private set;}
+    public int? Day=>GroupView?.Day;
+    public string GroupStatus(Standing row)
+    {
+        if(GroupView is not {FinalDay:true} view||Tournament is null)return "";
+        if(view.NextStage is not null)return view.Qualified.Contains(row.TeamId)?"Clasificado":"Eliminado";
+        if(Tournament.Key!="NL")return "";
+        if(row.TeamId==Tournament.Champion)return "Campeón";
+        if(Edition?.NextLeagues is not {} next)return "";
+        int old=Array.IndexOf(new[]{"A","B","C"},row.Group);
+        int target=Array.FindIndex(next,g=>g.Contains(row.TeamId));
+        return old<0||target<0?"":target<old?"Ascenso":target>old?"Descenso":"";
+    }
+    public static string GroupStatusCode(string status)=>status switch{"Clasificado" or "Ascenso"=>"up","Eliminado" or "Descenso"=>"down","Campeón"=>"winner",_=>""};
     public InternationalGame? Match {get;private set;}
     public InternationalTeam? Club {get;private set;}
     public Dictionary<string,InternationalTeam> Teams {get;private set;}=[];
@@ -27,7 +41,7 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
     public int DefaultYear {get;private set;}=2027;
     public static string KindName(string k)=>k switch{"clubs"=>"Clubes","worldcup"=>"Mundial","nations"=>"Liga de Naciones",_=>k};
     public static string RegionName(string r)=>Catalog.Federations.FirstOrDefault(f=>f.Code==r)?.Name??r;
-    public async Task<IActionResult> OnGetAsync(Guid? id,string? scope,Gender? gender,string? tournament,int? year,string? stage,string? group,int? match,string? club,CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(Guid? id,string? scope,Gender? gender,string? tournament,int? year,string? stage,string? group,int? match,string? club,int? day,CancellationToken ct)
     {
         Domestic=await domestic.List(ct);
         GlobalYear=Domestic.GroupBy(c=>(c.Region,c.Gender)).Select(g=>g.Max(c=>c.Year)).DefaultIfEmpty(2026).Min();
@@ -46,9 +60,18 @@ public sealed class FifpModel(IFifpStore store,FifpService service,ICourseStore 
             return Page();
         }
         Teams=Tournament.Entrants.ToDictionary(t=>t.Id);
-        Stage=Tournament.Matches.Any(m=>m.Stage==stage)?stage!:Tournament.Matches.FirstOrDefault()?.Stage??"";
-        Group=Tournament.Groups.ContainsKey(group??"")?group!:Tournament.Groups.Keys.FirstOrDefault()??"";
         if(match.HasValue)Match=Tournament.Matches.FirstOrDefault(m=>m.Number==match.Value);
+        Stage=Tournament.Matches.Any(m=>m.Stage==stage)?stage!:Match?.Stage??Tournament.Matches.FirstOrDefault()?.Stage??"";
+        Group=Tournament.Groups.ContainsKey(group??"")?group!:Match?.Group??Tournament.Groups.Keys.FirstOrDefault()??"";
+        if(Stage=="Grupos")
+        {
+            GroupView=new InternationalStandings(Tournament,day);
+            if(day is null&&Match is {Stage:"Grupos"} game)
+            {
+                int index=Array.IndexOf(GroupView.Dates,game.Date);
+                if(index>=0)GroupView=new InternationalStandings(Tournament,index+1);
+            }
+        }
         if(club is not null)Club=Teams.GetValueOrDefault(club);
         return Page();
     }

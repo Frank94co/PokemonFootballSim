@@ -488,6 +488,25 @@ foreach(var g in Enum.GetValues<Gender>())
         Check(t.Matches.All(m=>m.Report.Home.Starting.Count==11&&m.Report.Away.Starting.Count==11),"Fichas FIFP");
         foreach(var m in t.Matches){CheckEvents(m.Report,m.HomeGoals,m.AwayGoals);CheckTanda(m.Report,m.HomePenalties,m.AwayPenalties);}
     }
+    foreach(var t in edition.Tournaments.Values)
+    {
+        var before=JsonSerializer.Serialize(t);
+        var firstDay=new InternationalStandings(t,1);
+        var finalDay=new InternationalStandings(t,null);
+        Check(firstDay.Dates.Length==6&&!firstDay.FinalDay&&firstDay.Qualified.Count==0,"FIFP primera jornada sin clasificados futuros");
+        Check(firstDay.Tables.Values.All(rows=>rows.All(r=>r.Played==1))&&firstDay.Matches.Count==t.Groups.Count*2,"FIFP partidos y tabla jornada 1");
+        for(int day=1;day<=6;day++)
+        {
+            var snapshot=new InternationalStandings(t,day);
+            Check(snapshot.Tables.Values.All(rows=>rows.All(r=>r.Played==day)),"FIFP acumulado de jornada "+day);
+        }
+        Check(finalDay.FinalDay&&!finalDay.IncompleteHistory&&finalDay.Qualified.Count==16,"FIFP dieciséis clasificados a octavos");
+        Check(finalDay.Tables.Values.All(rows=>rows.Take(2).All(r=>finalDay.Qualified.Contains(r.TeamId))),"FIFP primeros y segundos clasificados");
+        Check(finalDay.Thirds.Length==(g==Gender.F?6:0),"FIFP terceros solo en torneos de seis grupos");
+        if(g==Gender.F)Check(finalDay.Thirds.Take(4).All(r=>finalDay.Qualified.Contains(r.TeamId))&&finalDay.Thirds.Skip(4).All(r=>!finalDay.Qualified.Contains(r.TeamId)),"FIFP cuatro mejores terceros");
+        Check(new InternationalStandings(t,999).Day==6&&new InternationalStandings(t,-10).Day==1,"FIFP jornada fuera de rango");
+        Check(JsonSerializer.Serialize(t)==before,"FIFP proyección no modifica archivo");
+    }
     var serialized=JsonSerializer.Serialize(edition);
     Check(serialized==JsonSerializer.Serialize(InternationalEngine.Clubs(g,2027,2026,qualifiers[g],[])),"Semilla FIFP");
     Check(JsonSerializer.Deserialize<InternationalEdition>(serialized)!.Tournaments.Count==edition.Tournaments.Count,"Archivo FIFP");
@@ -518,6 +537,18 @@ foreach(var g in Enum.GetValues<Gender>())
     {
         var n=InternationalEngine.Nations(kind,g,2027,2026,national[g].ToArray(),[]);
         Check(n.Tournaments.Values.All(t=>t.Matches.All(m=>m.Report.Home.Starting.Count==11&&m.Report.Away.Starting.Count==11)),"Selecciones FIFP");
+        var tournament=n.Tournaments.Values.Single();
+        var early=new InternationalStandings(tournament,1);
+        var end=new InternationalStandings(tournament,null);
+        Check(early.Tables.Values.All(rows=>rows.Sum(r=>r.Played)==2),"FIFP descanso selecciones");
+        Check(!end.IncompleteHistory&&end.FinalDay&&end.Dates.Length==(kind=="worldcup"?3:6),"FIFP jornadas selecciones");
+        if(kind=="worldcup")
+        {
+            Check(end.Seconds.Length==3&&end.Qualified.Count==4&&end.Qualified.Contains(end.Seconds[0].TeamId)&&end.Seconds.Skip(1).All(r=>!end.Qualified.Contains(r.TeamId)),"Mundial mejor segundo");
+            Check(end.Tables.Values.All(rows=>rows.All(r=>r.Played==2)),"Mundial dos partidos por selección");
+        }
+        else Check(end.Qualified.Count==0&&end.NextStage is null&&end.Tables.Values.All(rows=>rows.All(r=>r.Played==4)),"Naciones sin fase eliminatoria");
+
     }
     if(Environment.GetEnvironmentVariable("PFS_FIFP_TEST_EXPORT") is {} path&&g==Gender.M)File.WriteAllText(path,serialized);
     Console.WriteLine($"FIFP {g}: clubes 2027/2028, grupos, fichas y selecciones OK");

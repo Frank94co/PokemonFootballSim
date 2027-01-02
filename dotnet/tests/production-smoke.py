@@ -175,8 +175,8 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             status,diagnostics,_=request(anon,base+"/Admin/Control?handler=Diagnostics")
             diagnostics=json.loads(diagnostics)
             assert status==200 and diagnostics["schemaVersion"]==1 and diagnostics["resources"]["workingSet"]>0
-            assert diagnostics["applicationVersion"].split("+",1)[0]=="2.0.0", diagnostics.get("applicationVersion")
-            assert 'data-application-version="2.0.0' in control_page
+            assert diagnostics["applicationVersion"].split("+",1)[0]=="2.1.0", diagnostics.get("applicationVersion")
+            assert 'data-application-version="2.1.0' in control_page
             assert diagnostics["backupKeep"]==2 and not diagnostics["maintenance"]
             assert str(folder) not in json.dumps(diagnostics) and hashed not in json.dumps(diagnostics)
             name=diagnostics["backups"][0]["name"]
@@ -441,6 +441,33 @@ with tempfile.TemporaryDirectory(prefix="pfs-alpha121-") as tmp:
             assert "International League" in fifp(scope="clubs",gender="F",tournament="IL",year=2027)
             assert "no consta en la edición 2027" in fifp(scope="clubs",gender="F",tournament="SC",year=2027)
             assert "No hay ediciones archivadas" in fifp(scope="national",gender="M",tournament="WC",year=2025)
+            # Three national groups with one bye per round; the best runner-up
+            # qualifies through the actual semifinals, not the group ranking alone.
+            groups={g:[g+str(i) for i in range(1,4)] for g in "ABC"}
+            teams=[{"Id":x,"Name":"Selección "+x,"Region":"ALO","Squad":[]} for ids in groups.values() for x in ids]
+            games=[]
+            for g,ids in groups.items():
+                a,b,c=ids
+                for day,h,v,hg,ag in [(1,a,b,2,0),(2,b,c,1,0),(3,c,a,0,1)]:
+                    games.append({"Number":len(games)+1,"HomeId":h,"AwayId":v,"HomeGoals":hg,"AwayGoals":ag,"Stage":"Grupos","Group":g,"Date":f"2025-06-{day+9:02d}"})
+            for h,v in [("A1","B1"),("C1","B2")]:
+                games.append({"Number":len(games)+1,"HomeId":h,"AwayId":v,"HomeGoals":1,"AwayGoals":0,"Stage":"Semifinal","Date":"2025-06-25"})
+            national["Tournaments"]["WC"]={"Key":"WC","Entrants":teams,"Groups":groups,"Matches":games,"Champion":"A1"}
+            with closing(sqlite3.connect(db)) as con:
+                con.execute("UPDATE FifpEditions SET Payload=? WHERE Id=?",(json.dumps(national),eid))
+                con.commit()
+            earlier=fifp(id=eid,tournament="WC",group="A",day=1)
+            last=fifp(id=eid,tournament="WC",group="B")
+            assert 'name="day"' in earlier and 'Mejores segundos' in earlier
+            assert 'data-team="A1" data-played="1" data-points="3" data-qualified=""' in earlier
+            assert 'data-team="A3" data-played="0" data-points="0" data-qualified=""' in earlier
+            assert 'data-qualified="true"' not in earlier and 'Campeón: Selección A1' not in earlier
+            assert 'data-team="B2" data-played="2" data-points="3" data-qualified="true"' in last
+            assert 'data-team="A2" data-played="2" data-points="3" data-qualified="false"' in last
+            assert 'data-team="B3" data-played="2" data-points="0" data-qualified="false"' in last
+            assert 'day=1' in earlier
+            assert 'name="day"' not in fifp(id=eid,tournament="WC",stage="Semifinal")
+            wc=earlier
             if os.environ.get("PFS_BROWSER_TEST")=="true":
                 fixture=folder/"fifp-filters-rendered.html";fixture.write_text(wc,encoding="utf-8")
                 subprocess.run(["python3",str(ROOT/"tests/mobile-layout-smoke.py"),str(fixture),str(ROOT/"src/Web/wwwroot/style.css"),"fifp-filters"],check=True)
